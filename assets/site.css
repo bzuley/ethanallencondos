@@ -1,0 +1,98 @@
+/* Ethan Allen Condos — independent homeowner resource */
+:root{
+  color-scheme:light dark;
+  --bg:#ffffff; --ink:#17221c; --soft:#4d5b53; --line:#d6dfd9; --panel:#f4f7f5;
+  --brand:#1f4d33; --brand-ink:#ffffff; --accent:#9a3412; --hl:#fff3c4;
+  --max:1120px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101813;--ink:#e6ede8;--soft:#a8b6ad;--line:#2b3a31;--panel:#16211a;--brand:#173a27;--accent:#fdba74;--hl:#4a3f12}
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:clamp(23px,3.4vw,30px);margin-top:1.6em}
+h3{font-size:19px;margin-top:1.3em}
+p,li{max-width:72ch}
+img,svg{max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:9}
+
+.notice{background:var(--hl);color:var(--ink);font-size:14px;text-align:center;padding:8px 16px}
+header.top{background:var(--brand);color:var(--brand-ink)}
+.bar{display:flex;align-items:center;gap:12px;max-width:var(--max);margin:0 auto;padding:14px 16px 6px}
+.brand{text-decoration:none;font-weight:800;font-size:21px;margin-right:auto;line-height:1.2}
+.brand span{display:block;font-weight:400;font-size:14px;opacity:.85}
+#menuBtn{display:none;background:none;color:inherit;border:2px solid currentColor;border-radius:8px;min-height:44px;padding:0 14px;font:600 16px inherit}
+nav#siteNav{display:flex;flex-wrap:wrap;gap:2px;max-width:var(--max);margin:0 auto;padding:0 10px}
+nav#siteNav a{text-decoration:none;padding:10px;border-radius:6px;font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav#siteNav a[aria-current=page]{background:var(--brand-ink);color:#1f4d33}
+form.search{display:flex;gap:8px;max-width:var(--max);margin:0 auto;padding:8px 16px 14px}
+form.search input{flex:1;font-size:16px;padding:10px 12px;border-radius:8px;border:0;min-height:44px}
+form.search button,.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;font:600 16px inherit;padding:0 16px;min-height:44px;cursor:pointer}
+@media (prefers-color-scheme:dark){form.search button,.btn{color:#1a0f05}}
+@media (max-width:860px){
+  #menuBtn{display:block}
+  nav#siteNav{display:none;flex-direction:column;padding:0 10px 8px}
+  nav#siteNav.open{display:flex}
+}
+
+main{max-width:var(--max);margin:0 auto;padding:28px 16px 48px}
+.lede{font-size:19px;color:var(--soft)}
+.cite{font-size:14px;color:var(--soft)}
+.missing{display:block;border:1px dashed var(--soft);border-radius:8px;padding:10px 14px;color:var(--soft);font-size:15px;margin:10px 0}
+.missing::before{content:"Not yet available: ";font-weight:700}
+.label{display:inline-block;font-size:13px;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+.law{background:#dbeafe;color:#1e3a8a}.doc{background:#dcfce7;color:#14532d}.practice{background:#fef3c7;color:#78350f}
+@media (prefers-color-scheme:dark){.law{background:#1e3a8a;color:#dbeafe}.doc{background:#14532d;color:#dcfce7}.practice{background:#78350f;color:#fef3c7}}
+.key{font-size:14px;color:var(--soft);margin:8px 0 20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin-top:0}
+a.card{display:block;text-decoration:none}
+a.card span{color:var(--soft);font-size:15px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:16px 0}
+.toc a{display:flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;background:var(--panel)}
+section{border-top:1px solid var(--line);margin-top:28px}
+section:first-of-type{border-top:0;margin-top:0}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filters input,.filters select{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.filters input{flex:1 1 220px}
+.results li{margin:0 0 14px}
+.results small{color:var(--soft)}
+
+/* Authority diagram */
+.authority{display:grid;gap:10px;margin:16px 0}
+.authority .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.node{border:2px solid var(--brand);border-radius:10px;padding:12px;background:var(--panel)}
+.node b{display:block}
+.node small{color:var(--soft);display:block;margin-top:4px}
+.node.ext{border-style:dashed}
+.arrow{text-align:center;color:var(--soft);font-size:14px}
+.arrow::before{content:"↓ ";font-size:18px}
+
+/* Fee chart */
+.bars{display:grid;gap:6px;margin:12px 0}
+.bars .b{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:15px}
+.bars .fill{height:22px;background:var(--brand);border-radius:4px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+
+.events li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;margin-bottom:12px}
+.events time{font-weight:700}
+
+footer{background:var(--panel);border-top:1px solid var(--line);font-size:15px}
+footer .wrap{max-width:var(--max);margin:0 auto;padding:24px 16px}
+@media print{header.top,.notice,form.search,#menuBtn{display:none}}

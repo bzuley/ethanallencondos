@@ -1,0 +1,16 @@
+{
+  "_howto": "Only publish business contact information for organizations and officers acting in their official roles. Do not publish homeowners' personal phone numbers or emails without consent.",
+  "board": [
+    {"office": "President", "name": "", "term": "", "source": ""},
+    {"office": "Vice President", "name": "", "term": "", "source": ""},
+    {"office": "Treasurer", "name": "", "term": "", "source": ""},
+    {"office": "Secretary", "name": "", "term": "", "source": ""}
+  ],
+  "organizations": [
+    {"id": "board", "name": "Ethan Allen Condominium Association Board", "role": "The association's executive board. Acts for the association except where the law or governing documents reserve a decision to the owners.", "source": ""},
+    {"id": "pma", "name": "Property Management Associates", "role": "Property management company. Its duties and authority are set by its management contract with the association, which has not yet been obtained for this site.", "source": ""},
+    {"id": "cht", "name": "Champlain Housing Trust", "role": "Nonprofit community land trust. Its relationship to particular units or to the association is set by recorded documents not yet obtained for this site.", "website": "https://www.getahome.org", "source": ""},
+    {"id": "upper-tier", "name": "Upper Tier Association", "role": "Association with authority over matters shared beyond the Ethan Allen Condominium. Its governing documents have not yet been obtained for this site.", "source": ""},
+    {"id": "town", "name": "Town of Essex municipal offices", "role": "Land records (where the Declaration and amendments are recorded), zoning and permits, public works, and non-emergency police and fire. Confirm whether the property lies in the Town of Essex or the City of Essex Junction.", "source": ""}
+  ]
+}

@@ -1,0 +1,114 @@
+// Shared scripts: menu, search, and renderers for the data files in /data.
+// All data is inserted as text (escaped), never as raw HTML.
+{
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (id) => document.getElementById(id);
+  const getJSON = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+  const money = (n) => n == null ? "—" : "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Dates in data files are YYYY-MM-DD; parse as local dates, not UTC.
+  const parse = (d) => { const [y, m, dd] = String(d).split("-").map(Number); return new Date(y, (m || 1) - 1, dd || 1); };
+  const fmt = (d) => d ? parse(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: d.length > 7 ? "numeric" : undefined }) : "Date not recorded";
+  const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+  const fail = (el, what) => { if (el) el.innerHTML = `<p class="missing">${esc(what)} could not be loaded.</p>`; };
+
+  // Menu
+  const btn = $("menuBtn"), nav = $("siteNav");
+  btn?.addEventListener("click", () => btn.setAttribute("aria-expanded", nav.classList.toggle("open")));
+
+  const params = new URLSearchParams(location.search);
+  if ($("q") && params.get("q") && location.pathname.endsWith("search.html")) $("q").value = params.get("q");
+
+  // Site-wide search (search.html)
+  if ($("searchResults")) {
+    const q = (params.get("q") || "").trim();
+    const out = $("searchResults");
+    if (!q) out.innerHTML = "<p>Type a word or phrase in the search box above.</p>";
+    else getJSON("search-index.json").then((idx) => {
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = idx.map((e) => {
+        const t = e.title.toLowerCase(), x = e.text.toLowerCase();
+        let score = 0;
+        for (const w of terms) { if (!t.includes(w) && !x.includes(w)) return null; score += (t.includes(w) ? 5 : 0) + x.split(w).length - 1; }
+        return { e, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score);
+      $("searchCount").textContent = `${hits.length} result${hits.length === 1 ? "" : "s"} for “${q}”`;
+      out.innerHTML = hits.length ? `<ol class="results">${hits.map(({ e }) => {
+        const x = e.text, i = x.toLowerCase().indexOf(terms[0]);
+        const snip = (i > 60 ? "…" : "") + x.slice(Math.max(0, i - 60), i + 160) + "…";
+        return `<li><a href="${esc(e.url)}">${esc(e.title)}</a><br><small>${esc(snip)}</small></li>`;
+      }).join("")}</ol>` : "<p>No matches. Try a different word, or browse the <a href=\"documents.html\">Document library</a>.</p>";
+    }).catch(() => fail(out, "The search index"));
+  }
+
+  // Document library (documents.html), and "recent additions" on the home page
+  if ($("docList") || $("recentDocs")) getJSON("data/documents.json").then(({ categories, documents }) => {
+    const link = (d) => d.file ? `<a href="${esc(d.file)}">${esc(d.title)}</a>` : `${esc(d.title)} <em>(file not yet available)</em>`;
+    if ($("recentDocs")) {
+      const recent = documents.filter((d) => d.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 5);
+      $("recentDocs").innerHTML = recent.length ? `<ul>${recent.map((d) => `<li>${link(d)} <small class="cite">— ${esc(d.category)}, added ${esc(fmt(d.added))}</small></li>`).join("")}</ul>` : `<p class="missing">No documents have been posted yet.</p>`;
+    }
+    if (!$("docList")) return;
+    const sel = $("docCat"), box = $("docSearch");
+    sel.innerHTML = `<option value="">All categories</option>` + categories.map((c) => `<option>${esc(c)}</option>`).join("");
+    if (params.get("q")) box.value = params.get("q");
+    if (params.get("cat")) sel.value = params.get("cat");
+    const draw = () => {
+      const q = box.value.trim().toLowerCase(), c = sel.value;
+      const html = categories.filter((cat) => !c || cat === c).map((cat) => {
+        // Chronological within each category, newest first; undated items last.
+        const items = documents.filter((d) => d.category === cat && (!q || `${d.title} ${d.summary || ""} ${d.date || ""}`.toLowerCase().includes(q)))
+          .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        if (q && !items.length) return "";
+        const id = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Document</th><th>Source / notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${esc(d.date ? fmt(d.date) : "Undated")}</td><td>${link(d)}</td><td>${esc(d.summary || "")}${d.source ? ` <small class="cite">Source: ${esc(d.source)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">No ${esc(cat.toLowerCase())} have been obtained for this archive yet.</p>`}</section>`;
+      }).join("");
+      $("docList").innerHTML = html || "<p>No documents match that search.</p>";
+    };
+    box.addEventListener("input", draw); sel.addEventListener("change", draw); draw();
+  }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
+
+  // Fee tracker and financial comparisons (finances.html)
+  if ($("feeTracker")) getJSON("data/finances.json").then(({ fees, budgets, note }) => {
+    const out = $("feeTracker");
+    const rows = fees.filter((f) => f.monthly != null).sort((a, b) => a.year - b.year);
+    if (!rows.length) out.innerHTML = `<p class="missing">${esc(note || "No historical fee data has been entered yet.")}</p>`;
+    else {
+      const max = Math.max(...rows.map((r) => r.monthly));
+      out.innerHTML = `<p class="cite">Monthly common charge${rows[0].unitType ? ` (${esc(rows[0].unitType)})` : ""}, by fiscal year.</p><div class="bars" role="img" aria-label="Monthly HOA fee by year">${rows.map((r, i) => {
+        const prev = rows[i - 1], ch = prev ? ((r.monthly - prev.monthly) / prev.monthly * 100) : null;
+        return `<div class="b"><span>${esc(r.year)}</span><span class="fill" style="width:${(r.monthly / max * 100).toFixed(1)}%"></span><span class="v">${money(r.monthly)}${ch == null ? "" : `<br><small>${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</small>`}</span></div>`;
+      }).join("")}</div><div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th><th>Source</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}</td><td class="num">${money(r.monthly)}</td><td>${esc(r.source || "Source not recorded")}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+    const b = $("budgetCompare");
+    const years = budgets.filter((y) => y.lines && y.lines.length).sort((a, b) => a.year - b.year);
+    if (!years.length) { b.innerHTML = `<p class="missing">No adopted budgets have been entered yet, so year-to-year comparisons cannot be shown.</p>`; return; }
+    const cats = [...new Set(years.flatMap((y) => y.lines.map((l) => l.category)))];
+    const val = (y, c) => y.lines.find((l) => l.category === c)?.amount;
+    b.innerHTML = `<div class="scroll"><table><thead><tr><th>Category</th>${years.map((y) => `<th class="num">${esc(y.year)}</th>`).join("")}</tr></thead><tbody>${cats.map((c) => `<tr><td>${esc(c)}</td>${years.map((y) => `<td class="num">${money(val(y, c))}</td>`).join("")}</tr>`).join("")}<tr><th>Total</th>${years.map((y) => `<th class="num">${money(y.lines.reduce((s, l) => s + (l.amount || 0), 0))}</th>`).join("")}</tr></tbody></table></div><p class="cite">Sources: ${years.map((y) => `${esc(y.year)}: ${esc(y.source || "not recorded")}`).join("; ")}</p>`;
+  }).catch(() => { fail($("feeTracker"), "Fee data"); fail($("budgetCompare"), "Budget data"); });
+
+  // Calendar (calendar.html) and upcoming meetings (index.html)
+  if ($("calendarList") || $("upcoming")) getJSON("data/calendar.json").then(({ events, recurring }) => {
+    const today = todayStr();
+    const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}</div></li>`;
+    const future = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+    if ($("upcoming")) $("upcoming").innerHTML = future.length ? `<ul class="events" style="list-style:none;padding:0">${future.slice(0, 4).map(li).join("")}</ul>` : `<p class="missing">No upcoming meeting dates have been published or confirmed.</p>`;
+    if (!$("calendarList")) return;
+    const typeSel = $("calType");
+    const types = [...new Set(events.map((e) => e.type))];
+    typeSel.innerHTML = `<option value="">All types</option>` + types.map((t) => `<option>${esc(t)}</option>`).join("");
+    const draw = () => {
+      const t = typeSel.value, up = events.filter((e) => e.date >= today && (!t || e.type === t)).sort((a, b) => a.date.localeCompare(b.date));
+      const past = events.filter((e) => e.date < today && (!t || e.type === t)).sort((a, b) => b.date.localeCompare(a.date));
+      $("calendarList").innerHTML = `<h2>Upcoming</h2>${up.length ? `<ul class="events" style="list-style:none;padding:0">${up.map(li).join("")}</ul>` : `<p class="missing">No upcoming dates of this type have been published or confirmed.</p>`}<h2>Past</h2>${past.length ? `<ul class="events" style="list-style:none;padding:0">${past.map(li).join("")}</ul>` : "<p>None recorded.</p>"}`;
+    };
+    typeSel.addEventListener("change", draw); draw();
+    if ($("recurring")) $("recurring").innerHTML = recurring.length ? `<ul>${recurring.map((r) => `<li><strong>${esc(r.title)}</strong>: ${esc(r.schedule)}${r.source ? ` <small class="cite">Source: ${esc(r.source)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="missing">No recurring schedules (trash, recycling, snow removal, regular board meetings) have been confirmed yet.</p>`;
+  }).catch(() => { fail($("calendarList"), "The calendar"); fail($("upcoming"), "Upcoming meetings"); });
+
+  // Contacts and board (contact.html, governance.html)
+  if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
+    if ($("boardList")) $("boardList").innerHTML = board.length ? `<div class="scroll"><table><thead><tr><th>Office</th><th>Name</th><th>Term</th><th>Source</th></tr></thead><tbody>${board.map((m) => `<tr><td>${esc(m.office)}</td><td>${m.name ? esc(m.name) : "<em>Not confirmed</em>"}</td><td>${esc(m.term || "Not recorded")}</td><td>${esc(m.source || "")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">Current board members and officers have not been confirmed.</p>`;
+    if ($("contacts")) $("contacts").innerHTML = organizations.map((o) => `<div class="card" id="${esc(o.id)}"><h3>${esc(o.name)}</h3><p>${esc(o.role)}</p>${["phone", "email", "address", "website"].map((k) => o[k] ? `<p><strong>${k[0].toUpperCase() + k.slice(1)}:</strong> ${k === "website" ? `<a href="${esc(o[k])}">${esc(o[k])}</a>` : k === "email" ? `<a href="mailto:${esc(o[k])}">${esc(o[k])}</a>` : k === "phone" ? `<a href="tel:${esc(o[k].replace(/[^0-9+]/g, ""))}">${esc(o[k])}</a>` : esc(o[k])}</p>` : "").join("")}${!o.phone && !o.email && !o.address ? `<p class="missing">Contact details have not been confirmed.</p>` : ""}${o.source ? `<p class="cite">Source: ${esc(o.source)}</p>` : ""}</div>`).join("");
+  }).catch(() => { fail($("contacts"), "Contacts"); fail($("boardList"), "Board list"); });
+}

@@ -1,0 +1,6 @@
+{
+  "_howto": "fees: one row per fiscal year with the monthly common charge and where the figure came from. budgets: one entry per adopted budget with line items. Leave monthly null if the figure is unknown.",
+  "note": "No historical fee data has been entered yet. Figures will be added only from adopted budgets, assessment notices or other association records, with the source shown.",
+  "fees": [],
+  "budgets": []
+}

@@ -1,0 +1,14 @@
+{
+  "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. Leave file empty if the document is known to exist but no copy is available.",
+  "categories": [
+    "Declaration", "Bylaws", "Public Offering Statement", "Rules and regulations",
+    "Meeting minutes", "Meeting agendas", "Budgets", "Financial reports",
+    "Contracts", "Insurance documents", "Association policies", "Relevant Vermont statutes"
+  ],
+  "documents": [
+    {"category": "Relevant Vermont statutes", "title": "Vermont Common Interest Ownership Act, 27A V.S.A. (full text)", "date": "", "file": "https://legislature.vermont.gov/statutes/title/27A", "summary": "Official online text, Vermont Legislature. Applies in full to communities created on or after January 1, 1999; parts apply to older communities (§ 1-204).", "source": "Vermont Legislature", "added": "2026-12-12"},
+    {"category": "Relevant Vermont statutes", "title": "Condominium Ownership Act, 27 V.S.A. chapter 15 (full text)", "date": "", "file": "https://legislature.vermont.gov/statutes/chapter/27/015", "summary": "Official online text. Governs condominiums created before 1999, together with the parts of 27A listed in 27A V.S.A. § 1-204.", "source": "Vermont Legislature", "added": "2026-12-12"},
+    {"category": "Declaration", "title": "Declaration of Condominium, Ethan Allen Condominium", "date": "", "file": "", "summary": "Recorded in the Essex land records. Recording date and book/page not yet confirmed.", "source": ""},
+    {"category": "Bylaws", "title": "Bylaws of the Ethan Allen Condominium Association", "date": "", "file": "", "summary": "Not yet obtained.", "source": ""}
+  ]
+}
