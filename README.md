@@ -16,6 +16,10 @@ Independent homeowner resource for the Ethan Allen Condominium, Essex, Vermont. 
 
 Pushing to `main` builds and uploads the site to Namecheap via `.github/workflows/deploy.yml`.
 
+## Coming-soon mode
+
+While the file `COMING_SOON` exists in the repo root, the live site shows only `src/coming-soon.html`. Delete `COMING_SOON` to publish the full site.
+
 ## One-time setup
 
 1. In cPanel, **FTP Accounts**: create an account whose directory is the `ethanallencondos.org` document root.

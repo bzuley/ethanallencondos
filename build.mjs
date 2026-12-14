@@ -22,6 +22,15 @@ const layout = readFileSync("src/layout.html", "utf8");
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
+// While a file named COMING_SOON exists in the repo root, publish only the
+// coming-soon page. Delete that file to publish the full site.
+if (existsSync("COMING_SOON")) {
+  cpSync("src/coming-soon.html", "dist/index.html");
+  cpSync(".htaccess", "dist/.htaccess");
+  console.log("Built coming-soon page only (delete COMING_SOON to publish the full site).");
+  process.exit(0);
+}
+
 const strip = (html) =>
   html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/g, " ")
