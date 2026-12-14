@@ -22,13 +22,20 @@ const layout = readFileSync("src/layout.html", "utf8");
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
-// While a file named COMING_SOON exists in the repo root, publish only the
-// coming-soon page. Delete that file to publish the full site.
+// While a file named COMING_SOON exists in the repo root, the domain shows only the
+// coming-soon page, and the full site is built into a private, unindexed preview
+// folder named by the "preview=" line in that file. Delete COMING_SOON to launch.
+let OUT = "dist";
+let preview = false;
 if (existsSync("COMING_SOON")) {
   cpSync("src/coming-soon.html", "dist/index.html");
   cpSync(".htaccess", "dist/.htaccess");
-  console.log("Built coming-soon page only (delete COMING_SOON to publish the full site).");
-  process.exit(0);
+  const token = (readFileSync("COMING_SOON", "utf8").match(/^preview=([a-z0-9]+)$/m) || [])[1];
+  if (!token) { console.log("Built coming-soon page only."); process.exit(0); }
+  OUT = `dist/preview-${token}`;
+  preview = true;
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(`${OUT}/.htaccess`, '<IfModule mod_headers.c>\n  Header set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n');
 }
 
 const strip = (html) =>
@@ -50,7 +57,7 @@ for (const file of readdirSync("src/pages").filter((f) => f.endsWith(".html")).s
     .replaceAll("{{description}}", description)
     .replace("{{nav}}", nav)
     .replace("{{content}}", body);
-  writeFileSync(`dist/${file}`, html);
+  writeFileSync(`${OUT}/${file}`, preview ? html.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">') : html);
 
   // Search index: one entry per page section (each <section id="...">), plus the page itself.
   const sections = [...body.matchAll(/<section[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
@@ -67,7 +74,7 @@ for (const d of docs.documents) {
   index.push({ url: `documents.html?q=${encodeURIComponent(d.title)}`, title: `Document: ${d.title}`, text: `${d.category} ${d.date || ""} ${d.summary || ""}` });
 }
 
-writeFileSync("dist/search-index.json", JSON.stringify(index));
-for (const dir of ["assets", "data", "docs"]) if (existsSync(dir)) cpSync(dir, `dist/${dir}`, { recursive: true });
-for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);
-console.log(`Built ${readdirSync("dist").filter((f) => f.endsWith(".html")).length} pages, ${index.length} search entries.`);
+writeFileSync(`${OUT}/search-index.json`, JSON.stringify(index));
+for (const dir of ["assets", "data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/${dir}`, { recursive: true });
+if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);
+console.log(`Built ${readdirSync(OUT).filter((f) => f.endsWith(".html")).length} pages, ${index.length} search entries.`);
