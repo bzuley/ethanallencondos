@@ -1,16 +1,63 @@
 {
   "_howto": "Only publish business contact information for organizations and officers acting in their official roles. Do not publish homeowners' personal phone numbers or emails without consent.",
   "board": [
-    {"office": "President", "name": "", "term": "", "source": ""},
-    {"office": "Vice President", "name": "", "term": "", "source": ""},
-    {"office": "Treasurer", "name": "", "term": "", "source": ""},
-    {"office": "Secretary", "name": "", "term": "", "source": ""}
+    {
+      "office": "President",
+      "name": "",
+      "term": "",
+      "source": ""
+    },
+    {
+      "office": "Vice President",
+      "name": "",
+      "term": "",
+      "source": ""
+    },
+    {
+      "office": "Treasurer",
+      "name": "",
+      "term": "",
+      "source": ""
+    },
+    {
+      "office": "Secretary",
+      "name": "",
+      "term": "",
+      "source": ""
+    }
   ],
   "organizations": [
-    {"id": "board", "name": "Ethan Allen Condominium Association Board", "role": "The association's executive board. Acts for the association except where the law or governing documents reserve a decision to the owners.", "source": ""},
-    {"id": "pma", "name": "Property Management Associates", "role": "Property management company. Its duties and authority are set by its management contract with the association, which has not yet been obtained for this site.", "source": ""},
-    {"id": "cht", "name": "Champlain Housing Trust", "role": "Nonprofit community land trust. Its relationship to particular units or to the association is set by recorded documents not yet obtained for this site.", "website": "https://www.getahome.org", "source": ""},
-    {"id": "upper-tier", "name": "Upper Tier Association", "role": "Association with authority over matters shared beyond the Ethan Allen Condominium. Its governing documents have not yet been obtained for this site.", "source": ""},
-    {"id": "town", "name": "Town of Essex municipal offices", "role": "Land records (where the Declaration and amendments are recorded), zoning and permits, public works, and non-emergency police and fire. Confirm whether the property lies in the Town of Essex or the City of Essex Junction.", "source": ""}
+    {
+      "id": "board",
+      "name": "Ethan Allen Condominium Association, Inc. (Board of Directors)",
+      "role": "Vermont nonprofit mutual-benefit corporation, effective November 15, 2016. Acts through its Board of at least three unit owners (Bylaws \u00a7\u00a7 2.1, 3.1). The Bylaws place its office at the condominium property on Ethan Allen Avenue unless the Board designates another place (\u00a7 1.3).",
+      "source": "Certificate of Incorporation and Bylaws, 2016 Public Offering Statement"
+    },
+    {
+      "id": "pma",
+      "name": "Property Management Associates",
+      "role": "Property management company. Its duties and authority are set by its management contract with the association, which has not yet been obtained for this site.",
+      "source": ""
+    },
+    {
+      "id": "cht",
+      "name": "Champlain Housing Trust",
+      "role": "Champlain Housing Trust is a nonprofit community land trust. Its affiliate CHT Ethan Allen LLC was the Declarant that created this condominium and the Upper Tier Condominium in 2016. The Upper Tier budget lists Unit 1, the rental buildings at 1005\u20131007 Ethan Allen Avenue, as \"CHT Rental.\"",
+      "website": "https://www.getahome.org",
+      "source": "2016 Public Offering Statement, Section 1 and Attachment G",
+      "address": "88 King Street, P.O. Box 523, Burlington, VT 05402-0523 (Declarant address as of 2016)"
+    },
+    {
+      "id": "upper-tier",
+      "name": "Ethan Allen Upper Tier Condominium Association",
+      "role": "Unincorporated association of the two Upper Tier units: Unit 1 (rental buildings 1005\u20131007) and Unit 2 (this condominium). Responsible for the shared roads, parking area, underground water and sewer lines, and winter sidewalk maintenance. This condominium holds 2 of its 3 votes, cast by a representative chosen by a majority of our unit owners.",
+      "source": "Upper Tier Declaration and First Amendment; form of deed, 2016 Public Offering Statement"
+    },
+    {
+      "id": "town",
+      "name": "Municipal offices (Town of Essex / City of Essex Junction)",
+      "role": "Land records (the Declaration is recorded at Volume 969, Pages 311\u2013339; the Upper Tier Declaration at Volume 948, Page 398), zoning and permits, public works (sidewalk repair and replacement under the Upper Tier First Amendment), animal control, and non-emergency police and fire. The 2016 documents place the property in the Town of Essex. Essex Junction became a separate city in 2022; which municipality now serves the property has not been confirmed.",
+      "source": "2016 Public Offering Statement"
+    }
   ]
 }
