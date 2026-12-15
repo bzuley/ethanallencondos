@@ -250,6 +250,8 @@ footer p{margin:0 0 10px;line-height:1.6;max-width:36ch}
 footer a{color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none;border-bottom:1px solid var(--line)}
 footer a:hover{color:var(--accent);border-color:currentColor}
 footer .foot-link{color:var(--accent);border:0}
+footer .call-btn{display:none}
+@media (max-width:700px){footer .call-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 6px 0 10px;vertical-align:middle;border-radius:50%;border:0;background:var(--grad);color:#fff}footer .call-btn:hover{color:#fff}footer .sep{display:block;font-size:0;height:8px}}
 footer .copyright{max-width:none;margin:36px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:0.8125rem;color:var(--soft)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
