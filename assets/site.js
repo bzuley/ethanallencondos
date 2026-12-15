@@ -27,6 +27,26 @@
   scrim?.addEventListener("click", () => setMenu(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) setMenu(false); });
 
+  // Display preferences: text size and light/dark, remembered on this device.
+  const root = document.documentElement;
+  const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const sysDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+  const syncPrefs = () => {
+    const scale = root.style.getPropertyValue("--scale").trim() || "1", theme = root.dataset.theme || "auto";
+    document.querySelectorAll("[data-scale]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scale === scale)));
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)));
+  };
+  const setTheme = (t) => { if (t === "auto") delete root.dataset.theme; else root.dataset.theme = t; store("theme", t === "auto" ? null : t); syncPrefs(); };
+  document.querySelectorAll("[data-scale]").forEach((b) => b.addEventListener("click", () => {
+    root.style.setProperty("--scale", b.dataset.scale); store("scale", b.dataset.scale === "1" ? null : b.dataset.scale); syncPrefs();
+  }));
+  document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+  $("themeBtn")?.addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : sysDark();
+    setTheme(dark ? "light" : "dark");
+  });
+  syncPrefs();
+
   const params = new URLSearchParams(location.search);
   if (params.get("q") && location.pathname.endsWith("search.html")) for (const id of ["q", "q2"]) if ($(id)) $(id).value = params.get("q");
 
