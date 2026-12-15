@@ -1,0 +1,104 @@
+<?php
+// Administrator page: approve or decline account requests, add owners, manage members.
+require __DIR__ . '/_lib.php';
+
+$me = require_admin();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  check_csrf();
+  $action = (string) ($_POST['action'] ?? '');
+  $id = (string) ($_POST['id'] ?? '');
+  $result = db_update(function (&$db) use ($action, $id, $me) {
+    if ($action === 'add') {
+      $name = clean($_POST['name'] ?? '', 100);
+      $address = clean($_POST['address'] ?? '', 120);
+      $email = norm_email($_POST['email'] ?? '');
+      if ($name === '' || !valid_email($email)) return 'Enter a name and a valid email address.';
+      if (find_member($db, 'email', $email) !== null) return 'An account with that email already exists.';
+      $m = ['id' => new_id(), 'name' => $name, 'address' => $address, 'email' => $email, 'note' => '', 'status' => 'invited', 'admin' => !empty($_POST['admin']), 'created' => date('c')];
+      $db['members'][] = $m;
+      send_password_link($db, $m, 'invite');
+      return "Added $name and emailed an invitation.";
+    }
+    $i = find_member($db, 'id', $id);
+    if ($i === null) return 'That account no longer exists.';
+    $m = $db['members'][$i];
+    $admins = count(array_filter($db['members'], function ($x) { return !empty($x['admin']) && $x['status'] !== 'pending'; }));
+    switch ($action) {
+      case 'approve':
+        if ($m['status'] !== 'pending') return 'That request was already handled.';
+        $db['members'][$i]['status'] = 'invited';
+        $db['members'][$i]['approved'] = date('c');
+        send_password_link($db, $db['members'][$i], 'invite');
+        return "Approved {$m['name']}. They’ve been emailed a link to choose a password.";
+      case 'decline':
+        if ($m['status'] !== 'pending') return 'That request was already handled.';
+        array_splice($db['members'], $i, 1);
+        return "Declined the request from {$m['name']}. No email was sent.";
+      case 'resend':
+        if ($m['status'] !== 'invited') return 'That member has already set a password.';
+        send_password_link($db, $m, 'invite');
+        return "Sent a new invitation to {$m['email']}.";
+      case 'admin':
+        if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
+        $db['members'][$i]['admin'] = empty($m['admin']);
+        return empty($m['admin']) ? "{$m['name']} is now an administrator." : "{$m['name']} is no longer an administrator.";
+      case 'remove':
+        if ($m['id'] === $me['id']) return 'You can’t remove your own account.';
+        if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
+        array_splice($db['members'], $i, 1);
+        $db['tokens'] = array_values(array_filter($db['tokens'], function ($t) use ($m) { return $t['m'] !== $m['id']; }));
+        return "Removed {$m['name']}. They can no longer sign in.";
+    }
+    return 'Unknown action.';
+  });
+  flash($result);
+  redirect(account_url('admin.php'));
+}
+
+$db = db_read();
+$pending = array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; });
+$members = array_filter($db['members'], function ($m) { return $m['status'] !== 'pending'; });
+usort($members, function ($a, $b) { return strcasecmp($a['address'] . $a['name'], $b['address'] . $b['name']); });
+
+$button = function ($action, $id, $label, $class = '', $confirm = '') {
+  return '<form method="post" action="admin.php"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
+    . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="id" value="' . h($id) . '">'
+    . '<button type="submit" class="mini ' . $class . '">' . $label . '</button></form>';
+};
+
+$html = flash() . '<p><a class="back-link" href="' . h(portal_url('index.html')) . '">← Back to the member portal</a></p>';
+
+$html .= '<section class="admin-sec"><h2>Account requests</h2>';
+if (!$pending) $html .= '<p class="soft">No requests waiting.</p>';
+foreach ($pending as $m) {
+  $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . '</strong><span>' . h($m['address']) . '</span><span>' . h($m['email']) . '</span>'
+    . ($m['note'] ? '<span class="note">“' . h($m['note']) . '”</span>' : '') . '<span class="when">Requested ' . h(date('M j, Y', strtotime($m['created']))) . '</span></div>'
+    . '<div class="acct-actions">' . $button('approve', $m['id'], 'Approve', 'primary') . $button('decline', $m['id'], 'Decline', '', 'Decline this request? No email is sent.') . '</div></div>';
+}
+$html .= '</section>';
+
+$html .= '<section class="admin-sec"><h2>Members <span class="count">' . count($members) . '</span></h2>';
+foreach ($members as $m) {
+  $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '');
+  $acts = ($m['status'] === 'invited' ? $button('resend', $m['id'], 'Resend invitation') : '')
+    . $button('admin', $m['id'], empty($m['admin']) ? 'Make administrator' : 'Remove administrator')
+    . ($m['id'] === $me['id'] ? '' : $button('remove', $m['id'], 'Remove', 'danger', 'Remove ' . $m['name'] . '? They will no longer be able to sign in.'));
+  $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong>' . ($m['address'] ? '<span>' . h($m['address']) . '</span>' : '')
+    . '<span>' . h($m['email']) . '</span>' . ($tags ? '<span class="tags">' . $tags . '</span>' : '') . '</div><div class="acct-actions">' . $acts . '</div></div>';
+}
+$html .= '</section>';
+
+$html .= '<section class="admin-sec"><h2>Add an owner</h2>
+<form class="form-card" method="post" action="admin.php">' . csrf_field() . '
+  <input type="hidden" name="action" value="add">
+  <label for="name">Full name</label><input id="name" name="name" required maxlength="100">
+  <label for="address">Home address</label><input id="address" name="address" maxlength="120" placeholder="e.g., 1003 Ethan Allen Ave., Unit B">
+  <label for="email">Email</label><input id="email" name="email" type="email" required>
+  <label class="check"><input type="checkbox" name="admin" value="1"> Make this person an administrator</label>
+  <button class="btn" type="submit">Add and email an invitation</button>
+</form></section>';
+
+$html .= '<p class="soft">Member names, addresses, and emails are visible only on this page, to administrators. When a home is sold, remove the seller’s account.</p>';
+
+page('Manage members', $html, 200, 'Approve requests, add owners, and remove accounts.');

@@ -1,0 +1,15 @@
+# Member accounts. Files starting with "_" or "." are code or templates, never pages.
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^[_.]">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

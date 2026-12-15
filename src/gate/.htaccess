@@ -1,0 +1,10 @@
+# Member portal: every request goes through gate.php, which checks the member's sign-in.
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^gate\.php$ - [L]
+RewriteRule ^ gate.php [L]
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

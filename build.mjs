@@ -7,8 +7,10 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from "node:fs";
 
 // Pages in src/pages are public (only the front page). Pages in src/portal are the
-// member portal, built into portal/ and password-protected on the server with
-// cPanel Directory Privacy (which writes portal/.htaccess; this build never does).
+// member portal, built into portal/. On the server, portal/.htaccess sends every portal
+// request through portal/gate.php (from src/gate), which serves files only to signed-in
+// members. Member sign-in, account requests and admin pages are PHP in src/account,
+// built into account/ with a page shell (account/_shell.html) made from the layout.
 // Background photo for each portal page's title band (files in assets/img; CSS url() paths
 // in custom properties resolve against assets/site.css, hence "img/...").
 const BANDS = {
@@ -110,6 +112,14 @@ for (const d of docs.documents) {
 }
 
 writeFileSync(`${OUT}/portal/search-index.json`, JSON.stringify(index));
+// Member accounts: PHP pages plus a shell made from the layout (title and content filled in by PHP).
+cpSync("src/account", `${OUT}/account`, { recursive: true });
+cpSync("src/gate", `${OUT}/portal`, { recursive: true });
+writeFileSync(`${OUT}/account/_shell.html`, layout
+  .replaceAll("{{title}}", "<!--title-->").replaceAll("{{description}}", "Ethan Allen Condos member sign-in")
+  .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
+  .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account")
+  .replace(/<!--menu-->[\s\S]*?<!--\/menu-->/g, "").replace("{{content}}", "<!--content-->"));
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });
 if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);
