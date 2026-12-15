@@ -85,7 +85,7 @@ const render = (dir, file, portal) => {
     .replaceAll("{{root}}", portal ? "../" : "")
     .replaceAll("{{portal}}", portal ? "" : "portal/")
     .replace("{{robots}}", portal || preview ? '\n<meta name="robots" content="noindex, nofollow">' : "")
-    .replace("{{bodyclass}}", portal ? "portal" : "public")
+    .replace("{{bodyclass}}", portal ? `portal sec-${file.replace(".html", "")}` : "public")
     .replace("{{nav}}", nav)
     .replace("{{content}}", body);
   // The public front page has no menu: everything else is behind the member portal login.
