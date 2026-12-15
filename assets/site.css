@@ -425,3 +425,9 @@ body.public section.plain > h2::before{border-radius:0}
 .hero .hero-text{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,24px)}
 @media (max-width:700px){.hero{min-height:0;padding:150px 0 28px;border-radius:0}}
 .notice-card{color:#0f1a14}.notice-card .cite{color:#4a5650}
+/* Footer: the neighborhood map, washed into the background */
+footer{position:relative;isolation:isolate;overflow:hidden}
+footer::before{content:"";position:absolute;inset:0;z-index:-2;background:url(img/neighborhood-map-1600.webp) center/cover;filter:saturate(.7) blur(1.5px);transform:scale(1.02)}
+footer::after{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--panel) 87%,transparent)}
+footer{color:color-mix(in srgb,var(--ink) 78%,transparent)}footer .copyright{color:color-mix(in srgb,var(--ink) 70%,transparent)}
+@media (max-width:800px){footer::before{background-image:url(img/neighborhood-map-800.webp)}}
