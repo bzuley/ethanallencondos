@@ -13,18 +13,18 @@ html{font-size:calc(100% * var(--scale,1))}
   --grad-soft:linear-gradient(120deg,#e8f5ef 0%,#eef1fb 55%,#fbeee9 100%);
   --grad-warm:linear-gradient(90deg,#ffd58f 0%,#f8b4ab 50%,#adc4fa 100%);
   --shadow:0 1px 2px rgba(15,26,20,.06),0 8px 24px rgba(15,26,20,.06);
-  --note-bg:#fffaf1; --note-line:#f3e3c8;
+  --note-bg:#fff6cf; --note-line:#f0dc8c;
   --radius:18px;
   --max:1120px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--note-bg:#221b12;--note-line:#3a2e1d}}
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--note-bg:#2a2410;--note-line:#4a3f17}}
 :root[data-theme=dark]{--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--note-bg:#221b12;--note-line:#3a2e1d}
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--note-bg:#2a2410;--note-line:#4a3f17}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
