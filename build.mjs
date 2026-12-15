@@ -9,6 +9,14 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 // Pages in src/pages are public (only the front page). Pages in src/portal are the
 // member portal, built into portal/ and password-protected on the server with
 // cPanel Directory Privacy (which writes portal/.htaccess; this build never does).
+// Background photo for each portal page's title band (files in assets/img; CSS url() paths
+// in custom properties resolve against assets/site.css, hence "img/...").
+const BANDS = {
+  "index.html": "brick-homes-spring", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
+  "finances.html": "tomato-garden", "maintenance.html": "squirrel", "participation.html": "robin",
+  "documents.html": "chickadee-autumn", "calendar.html": "cardinal-snow", "contact.html": "chipmunk",
+  "faq.html": "honeybee-daylily", "bylaws.html": "chickadees-snow", "search.html": "spring-flowers",
+};
 const PORTAL_NAV = [
   ["../index.html", "Home"],
   ["index.html", "Member portal"],
@@ -58,7 +66,12 @@ const render = (dir, file, portal) => {
   const m = raw.match(/^<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*-->/);
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
-  const body = raw.slice(m[0].length);
+  let body = raw.slice(m[0].length);
+  // Portal pages open with a full-width photo band behind the title and lede.
+  if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>)/, (_, head) => {
+    const img = BANDS[file] || "brick-homes-spring";
+    return `\n<header class="page-band" style="--img:url(img/${img}-1600.webp);--img-s:url(img/${img}-800.webp)"><div class="band-inner">${head}</div></header>`;
+  });
   // Drawer menu: Home and Member portal, then the portal's pages under a label.
   const pre = portal ? "" : "portal/";
   const here = portal ? file : (file === "index.html" ? "../index.html" : "");
