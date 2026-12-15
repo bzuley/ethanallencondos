@@ -1,13 +1,17 @@
 // Builds the static site into dist/.
-// Each page in src/pages/*.html starts with a comment holding its title and description:
+// src/pages holds the public front page; src/portal holds the member portal, built into portal/.
+// Each page starts with a comment holding its title and description:
 //   <!-- title: Finances | description: Budgets, fees and reserves -->
-// The layout in src/layout.html wraps every page, so navigation stays identical site-wide.
 // No dependencies: run with `node build.mjs`.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from "node:fs";
 
-const NAV = [
-  ["index.html", "Home"],
+// Pages in src/pages are public (only the front page). Pages in src/portal are the
+// member portal, built into portal/ and password-protected on the server with
+// cPanel Directory Privacy (which writes portal/.htaccess; this build never does).
+const PORTAL_NAV = [
+  ["../index.html", "Home"],
+  ["index.html", "Member portal"],
   ["guide.html", "Homeowner guide"],
   ["governance.html", "Governance"],
   ["finances.html", "Finances"],
@@ -18,12 +22,14 @@ const NAV = [
   ["contact.html", "Contact"],
   ["faq.html", "Q&A"],
 ];
+const PUBLIC_NAV = [["index.html", "Home"], ["portal/", "Member portal"]];
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
 const layout = readFileSync("src/layout.html", "utf8")
-  .replace('href="assets/site.css"', `href="assets/site.css?v=${ver("assets/site.css")}"`)
-  .replace('src="assets/site.js"', `src="assets/site.js?v=${ver("assets/site.js")}"`);
+  .replace("assets/site.css", `assets/site.css?v=${ver("assets/site.css")}`)
+  .replace("assets/site.js", `assets/site.js?v=${ver("assets/site.js")}`);
+const searchForm = readFileSync("src/search-form.html", "utf8");
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
@@ -49,29 +55,36 @@ const strip = (html) =>
     .replace(/\s+/g, " ").trim();
 
 const index = [];
-for (const file of readdirSync("src/pages").filter((f) => f.endsWith(".html")).sort()) {
-  const raw = readFileSync(`src/pages/${file}`, "utf8");
+const render = (dir, file, portal) => {
+  const raw = readFileSync(`${dir}/${file}`, "utf8");
   const m = raw.match(/^<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*-->/);
-  if (!m) throw new Error(`${file}: missing title/description comment`);
+  if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
   const body = raw.slice(m[0].length);
-  const nav = NAV.map(([href, label]) =>
+  const nav = (portal ? PORTAL_NAV : PUBLIC_NAV).map(([href, label]) =>
     `<a href="${href}"${href === file ? ' aria-current="page"' : ""}>${label}</a>`).join("");
-  const html = layout
-    .replaceAll("{{title}}", file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
+  let html = layout
+    .replaceAll("{{title}}", !portal && file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
     .replaceAll("{{description}}", description)
+    .replaceAll("{{root}}", portal ? "../" : "")
+    .replaceAll("{{portal}}", portal ? "" : "portal/")
+    .replace("{{robots}}", portal || preview ? '\n<meta name="robots" content="noindex, nofollow">' : "")
+    .replace("{{search}}", portal ? searchForm : "")
     .replace("{{nav}}", nav)
     .replace("{{content}}", body);
-  writeFileSync(`${OUT}/${file}`, preview ? html.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">') : html);
-
-  // Search index: one entry per page section (each <section id="...">), plus the page itself.
+  writeFileSync(`${portal ? `${OUT}/portal` : OUT}/${file}`, html);
+  if (!portal) return;
+  // Search index (portal only): one entry per page section (each <section id="...">), plus the page itself.
   const sections = [...body.matchAll(/<section[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
   if (sections.length === 0) index.push({ url: file, title, text: strip(body) });
   for (const [, id, inner] of sections) {
     const h = inner.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
     index.push({ url: `${file}#${id}`, title: `${title}: ${h ? strip(h[1]) : id}`, text: strip(inner) });
   }
-}
+};
+mkdirSync(`${OUT}/portal`, { recursive: true });
+for (const f of readdirSync("src/pages").filter((f) => f.endsWith(".html")).sort()) render("src/pages", f, false);
+for (const f of readdirSync("src/portal").filter((f) => f.endsWith(".html")).sort()) render("src/portal", f, true);
 
 // Documents are searchable too.
 const docs = JSON.parse(readFileSync("data/documents.json", "utf8"));
@@ -79,7 +92,8 @@ for (const d of docs.documents) {
   index.push({ url: `documents.html?q=${encodeURIComponent(d.title)}`, title: `Document: ${d.title}`, text: `${d.category} ${d.date || ""} ${d.summary || ""}` });
 }
 
-writeFileSync(`${OUT}/search-index.json`, JSON.stringify(index));
-for (const dir of ["assets", "data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/${dir}`, { recursive: true });
+writeFileSync(`${OUT}/portal/search-index.json`, JSON.stringify(index));
+cpSync("assets", `${OUT}/assets`, { recursive: true });
+for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });
 if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);
-console.log(`Built ${readdirSync(OUT).filter((f) => f.endsWith(".html")).length} pages, ${index.length} search entries.`);
+console.log(`Built ${readdirSync(OUT).filter((f) => f.endsWith(".html")).length} public and ${readdirSync(`${OUT}/portal`).filter((f) => f.endsWith(".html")).length} portal pages, ${index.length} search entries.`);

@@ -5,32 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="{{root}}assets/site.css">{{robots}}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="notice"><a class="cal-icon" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Homeowners%27+meeting&amp;dates=20270222T180000%2F20270222T190000&amp;ctz=America%2FNew_York&amp;location=Zoom&amp;details=Zoom+link+not+yet+posted.%0AListed+on+ethanallencondos.org" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></a><span><strong>Next homeowners' meeting:</strong> Monday, February 22, 2027, at 6:00 PM via Zoom.</span></div>
 <header class="top">
   <div class="bar">
-    <a class="brand" href="index.html">Ethan Allen Condos<span>Essex, Vermont</span></a>
+    <a class="brand" href="{{root}}index.html">Ethan Allen Condos<span>Essex, Vermont</span></a>
     <button id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
   </div>
   <nav id="siteNav" aria-label="Main">{{nav}}</nav>
-  <form class="search" action="search.html" role="search">
-    <label for="q" class="sr">Search this site</label>
-    <input id="q" name="q" type="search" placeholder="Search the site and documents">
-    <button type="submit">Search</button>
-  </form>
-</header>
+{{search}}</header>
 <main id="main">
 {{content}}
 </main>
 <footer>
   <div class="wrap">
     <p><strong>Disclaimer.</strong> EthanAllenCondos.org is an independent resource created by and for homeowners. It is not operated, sponsored or endorsed by the Ethan Allen Condominium Association, its Board, Property Management Associates, Champlain Housing Trust or the Upper Tier Association. Summaries of law and documents are for general information only and are not legal advice. The original documents and statutes control. Where information is missing or unconfirmed, this site says so.</p>
-    <p>Corrections and documents to add: see <a href="contact.html#site">Contact</a>.</p>
+    <p>Corrections and documents to add: see <a href="{{portal}}contact.html#site">Contact</a>.</p>
   </div>
 </footer>
-<script src="assets/site.js"></script>
+<script src="{{root}}assets/site.js"></script>
 </body>
 </html>
