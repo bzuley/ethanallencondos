@@ -9,7 +9,7 @@ html{font-size:calc(100% * var(--scale,1))}
   --grad:linear-gradient(135deg,#0f3d2e 0%,#1f6f5c 48%,#2c4f86 100%);
   --grad-dark:linear-gradient(170deg,#0b1511 0%,#102a1f 45%,#1a2444 100%);
   --grad-soft:linear-gradient(120deg,#e8f5ef 0%,#eef1fb 55%,#fbeee9 100%);
-  --grad-warm:linear-gradient(90deg,#fff1d6 0%,#fde3e1 50%,#e3ecff 100%);
+  --grad-warm:linear-gradient(90deg,#ffd58f 0%,#f8b4ab 50%,#adc4fa 100%);
   --shadow:0 1px 2px rgba(15,26,20,.06),0 8px 24px rgba(15,26,20,.06);
   --note-bg:#fffaf1; --note-line:#f3e3c8;
   --radius:18px;
@@ -256,3 +256,4 @@ footer .copyright{max-width:none;margin:36px 0 0;padding-top:18px;border-top:1px
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.appbar,.notice,.drawer,.scrim{display:none}.hero{min-height:0;color:#000}.hero img,.hero::before{display:none}}
+.pill .wide{margin-right:.28em}
