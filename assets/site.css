@@ -112,6 +112,7 @@ section > h2::before{content:"";display:block;width:44px;height:5px;border-radiu
   .band-light{background-image:linear-gradient(115deg,color-mix(in srgb,var(--bg) 94%,transparent),color-mix(in srgb,var(--bg) 82%,transparent)),var(--img-s)}
   .band-dark,.page-band{background-image:linear-gradient(160deg,rgba(8,20,15,.9),rgba(22,34,66,.8)),var(--img-s)}}
 section.band{margin-top:0}
+section.plain{margin-top:0;padding:clamp(56px,8vw,96px) 0}
 body.public main{padding-bottom:0}
 .page-band{margin-top:calc(-1 * clamp(24px,4vw,40px));margin-bottom:clamp(28px,4vw,44px);padding-top:clamp(56px,9vw,96px);padding-bottom:clamp(40px,6vw,64px)}
 .page-band h1{margin-bottom:.3em;text-shadow:0 2px 24px rgba(0,0,0,.3)}
@@ -119,7 +120,7 @@ body.public main{padding-bottom:0}
 .band-inner{max-width:var(--max)}
 
 /* Cards and blocks */
-.notice-card{position:relative;padding:20px 22px;border-radius:var(--radius);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--bg) 60%,transparent);box-shadow:var(--shadow)}
+.notice-card{position:relative;padding:20px 22px;border-radius:var(--radius);background:var(--grad-soft);border:1px solid var(--line)}
 .notice-card p{margin:0}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
