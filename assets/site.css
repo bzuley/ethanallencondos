@@ -245,13 +245,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 footer{background:var(--panel);color:var(--soft);font-size:0.9375rem;border-top:1px solid var(--line)}
 footer .wrap{max-width:var(--max);margin:0 auto;padding:48px clamp(16px,3vw,24px) 28px}
 footer .foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 56px}
-footer h2{font-size:0.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+footer h2{font-size:1rem;font-weight:700;color:var(--ink);margin:0 0 10px}
 footer p{margin:0 0 10px;line-height:1.6;max-width:36ch}
 footer a{color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none;border-bottom:1px solid var(--line)}
 footer a:hover{color:var(--accent);border-color:currentColor}
 footer .foot-link{color:var(--accent);border:0}
 footer .call-btn{display:none}
-@media (max-width:700px){footer .call-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 6px 0 10px;vertical-align:middle;border-radius:50%;border:0;background:var(--grad);color:#fff}footer .call-btn:hover{color:#fff}footer .sep{display:block;font-size:0;height:8px}}
+@media (max-width:700px){footer .call-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 10px 0 0;vertical-align:middle;border-radius:50%;border:0;background:var(--grad);color:#fff}footer .call-btn:hover{color:#fff}}
 footer .copyright{max-width:none;margin:36px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:0.8125rem;color:var(--soft)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
