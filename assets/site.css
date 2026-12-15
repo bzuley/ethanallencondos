@@ -431,3 +431,5 @@ footer::before{content:"";position:absolute;inset:0;z-index:-2;background:url(im
 footer::after{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--panel) 87%,transparent)}
 footer{color:color-mix(in srgb,var(--ink) 78%,transparent)}footer .copyright{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 @media (max-width:800px){footer::before{background-image:url(img/neighborhood-map-800.webp)}}
+/* Footer: line drawing of a mounted soldier (Fort Ethan Allen was a cavalry post) */
+.foot-rider{width:clamp(170px,18vw,240px);aspect-ratio:1;margin-top:18px;background:color-mix(in srgb,var(--ink) 70%,transparent);-webkit-mask:url(img/cavalry-rider.webp) center/contain no-repeat;mask:url(img/cavalry-rider.webp) center/contain no-repeat}
