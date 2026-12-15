@@ -88,9 +88,18 @@
   }).catch(() => { fail($("feeTracker"), "Fee data"); fail($("budgetCompare"), "Budget data"); });
 
   // Calendar (calendar.html) and upcoming meetings (index.html)
+  // "Add to Google Calendar" link for events with start and end times (Vermont time).
+  const gcal = (e) => {
+    if (!e.start || !e.end) return "";
+    const d = e.date.replace(/-/g, ""), t = (x) => x.replace(":", "") + "00";
+    return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+      action: "TEMPLATE", text: e.title, dates: `${d}T${t(e.start)}/${d}T${t(e.end)}`, ctz: "America/New_York",
+      location: e.location || "", details: [e.notes, "Listed on ethanallencondos.org"].filter(Boolean).join("\n"),
+    });
+  };
   if ($("calendarList") || $("upcoming")) getJSON("data/calendar.json").then(({ events, recurring }) => {
     const today = todayStr();
-    const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}</div></li>`;
+    const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}${gcal(e) ? `<br><a href="${esc(gcal(e))}" target="_blank" rel="noopener">Add to Google Calendar</a>` : ""}</div></li>`;
     const future = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     if ($("upcoming")) $("upcoming").innerHTML = future.length ? `<ul class="events" style="list-style:none;padding:0">${future.slice(0, 4).map(li).join("")}</ul>` : `<p class="missing">No upcoming meeting dates have been published or confirmed.</p>`;
     if (!$("calendarList")) return;

@@ -1,13 +1,15 @@
 {
-  "_howto": "events: date YYYY-MM-DD; type is one of: Board meeting, Annual meeting, Upper Tier meeting, Voting deadline, Maintenance, Community event. Only add dates that have been announced by the body holding the meeting.",
+  "_howto": "events: date YYYY-MM-DD; type is one of: Board meeting, Annual meeting, Upper Tier meeting, Voting deadline, Maintenance, Community event. Only add dates that have been announced by the body holding the meeting. Optional start/end (24-hour HH:MM, Vermont time) add an 'Add to Google Calendar' link.",
   "events": [
     {
       "date": "2027-02-22",
       "time": "6:00 PM",
-      "title": "Meeting",
-      "type": "Meeting",
+      "title": "Homeowners' meeting",
+      "type": "Owners' meeting",
       "location": "Zoom",
-      "notes": "Zoom link not yet posted."
+      "notes": "Zoom link not yet posted.",
+      "start": "18:00",
+      "end": "19:00"
     }
   ],
   "recurring": []
