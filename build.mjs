@@ -3,6 +3,7 @@
 //   <!-- title: Finances | description: Budgets, fees and reserves -->
 // The layout in src/layout.html wraps every page, so navigation stays identical site-wide.
 // No dependencies: run with `node build.mjs`.
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from "node:fs";
 
 const NAV = [
@@ -18,7 +19,11 @@ const NAV = [
   ["faq.html", "Q&A"],
 ];
 
-const layout = readFileSync("src/layout.html", "utf8");
+// Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
+const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
+const layout = readFileSync("src/layout.html", "utf8")
+  .replace('href="assets/site.css"', `href="assets/site.css?v=${ver("assets/site.css")}"`)
+  .replace('src="assets/site.js"', `src="assets/site.js?v=${ver("assets/site.js")}"`);
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
