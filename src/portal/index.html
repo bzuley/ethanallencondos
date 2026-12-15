@@ -1,6 +1,24 @@
 <!-- title: Member portal | description: Member portal for Ethan Allen Condominium homeowners. -->
-<h1>Member portal</h1>
-<p class="lede">Documents, finances, governance, meetings and homeowner rights for Ethan Allen owners.</p>
+<header class="hero hero-portal">
+  <div class="hero-photo">
+    <picture>
+      <source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp">
+      <img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="hero-text">
+    <h1 class="display">Member <em>portal</em></h1>
+    <div class="hero-row">
+      <p class="lede">Documents, finances, governance, meetings and homeowner rights for Ethan Allen owners.</p>
+      <form class="hero-search" action="search.html" role="search">
+        <label for="heroQ" class="sr">Search the member portal</label>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="heroQ" name="q" type="search" placeholder="Search the portal">
+        <button class="btn" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</header>
 <section id="quick">
 <h2>Start here</h2>
 <div class="grid">
@@ -14,14 +32,16 @@
 </div>
 </section>
 
-<section id="upcoming-meetings">
+<div class="home-panels">
+<section id="upcoming-meetings" class="panel">
 <h2>Upcoming meetings</h2>
 <div id="upcoming"><p>Loading…</p></div>
-<p><a href="calendar.html">Full calendar</a></p>
+<p><a class="panel-link" href="calendar.html">Full calendar <span aria-hidden="true">→</span></a></p>
 </section>
 
-<section id="recent">
+<section id="recent" class="panel">
 <h2>Recent document additions</h2>
 <div id="recentDocs"><p>Loading…</p></div>
-<p><a href="documents.html">Document library</a></p>
+<p><a class="panel-link" href="documents.html">Document library <span aria-hidden="true">→</span></a></p>
 </section>
+</div>
