@@ -1,5 +1,14 @@
 {
   "_howto": "events: date YYYY-MM-DD; type is one of: Board meeting, Annual meeting, Upper Tier meeting, Voting deadline, Maintenance, Community event. Only add dates that have been announced by the body holding the meeting.",
-  "events": [],
+  "events": [
+    {
+      "date": "2027-02-22",
+      "time": "6:00 PM",
+      "title": "Meeting",
+      "type": "Meeting",
+      "location": "Zoom",
+      "notes": "Zoom link not yet posted."
+    }
+  ],
   "recurring": []
 }
