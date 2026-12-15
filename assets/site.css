@@ -95,4 +95,37 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 footer{background:var(--panel);border-top:1px solid var(--line);font-size:15px}
 footer .wrap{max-width:var(--max);margin:0 auto;padding:24px 16px}
+/* Organization infographic (home page) */
+.org{margin:1em 0;padding:clamp(14px,3vw,32px);background:#000;color:#fff;border-radius:14px;font-size:16px}
+.org p{margin:0;max-width:none}
+.org-tier,.org-unit,.org-assoc{border:2px solid #fff;border-radius:16px}
+.org-tier{padding:clamp(14px,2.5vw,28px)}
+.org-tag{display:inline-block;border:2px solid #fff;border-radius:999px;padding:3px 18px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.org-title,.org-name{font-family:Georgia,"Noto Serif","Times New Roman",serif;font-weight:700;line-height:1.2}
+.org-title{font-size:clamp(21px,3vw,30px);margin:14px 0 4px!important}
+.org-name{font-size:clamp(20px,2.6vw,28px);margin-bottom:6px!important}
+.org-sub{font-size:clamp(15px,1.6vw,18px)}
+.org-small{font-size:14px;opacity:.9}
+.org-units{display:grid;grid-template-columns:1fr 2fr;gap:clamp(12px,2vw,28px);margin-top:clamp(16px,3vw,40px)}
+.org-ours{border-width:3px}
+.org-head{border-bottom:2px solid #fff;border-radius:0 0 14px 14px;padding:10px 18px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.org-body{padding:clamp(14px,2vw,24px) 18px 18px}
+.org hr{border:0;border-top:2px solid #fff;margin:16px 0}
+.org-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-below{display:grid;grid-template-columns:1fr 2fr;column-gap:clamp(12px,2vw,28px);margin:0 clamp(16px,2.7vw,30px)}
+.org-arrow,.org-assoc{grid-column:2}
+.org-arrow{position:relative;height:56px;margin:0 auto;width:30px}
+.org-arrow::before{content:"";position:absolute;left:50%;top:0;bottom:4px;border-left:3px solid #fff;transform:translateX(-50%)}
+.org-arrow::after{content:"";position:absolute;left:50%;bottom:4px;width:18px;height:18px;border-right:3px solid #fff;border-bottom:3px solid #fff;transform:translateX(-50%) rotate(45deg)}
+.org-assoc{display:flex;align-items:center;gap:20px;padding:18px clamp(14px,2.5vw,32px);border-width:3px}
+.org-assoc .org-tag{flex:none}
+.org figcaption{margin-top:16px;color:#d4d4d4}
+.org figcaption a{color:#fff}
+@media (max-width:700px){
+  .org-units,.org-below,.org-cols{grid-template-columns:1fr}
+  .org-arrow,.org-assoc{grid-column:1}
+  .org-below{margin:0}
+  .org-assoc{flex-direction:column;align-items:flex-start;gap:10px}
+}
+
 @media print{header.top,.notice,form.search,#menuBtn{display:none}}
