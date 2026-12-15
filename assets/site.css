@@ -25,6 +25,7 @@ html{font-size:calc(100% * var(--scale,1))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+button,input,select{font-family:inherit}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 "Plus Jakarta Sans",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
@@ -82,10 +83,13 @@ body.menu-open{overflow:hidden}
 .drawer-foot a{color:#fff}
 
 /* Display preferences (text size, theme) */
+.aa{font-weight:800;font-size:1.05rem;letter-spacing:-.02em}
+.prefs-panel{position:fixed;z-index:45;right:clamp(12px,3vw,24px);top:calc(var(--appbar-h,64px) + 8px);width:min(320px,calc(100vw - 24px));padding:10px 10px 12px;border-radius:18px;background:var(--grad-dark);color:#e6eee9;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.prefs-panel[hidden]{display:none}
 .prefs{display:grid;gap:8px;margin:6px 0 4px;padding:0 4px}
 .prefs .nav-label{margin:8px 8px 0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.07)}
-.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:rgba(230,238,233,.85);font:600 .875rem inherit;cursor:pointer}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:rgba(230,238,233,.85);font:600 .875rem "Plus Jakarta Sans",ui-sans-serif,sans-serif;cursor:pointer}
 .seg button:hover{background:rgba(255,255,255,.08)}
 .seg button[aria-pressed=true]{background:#fff;color:#0f1a14}
 #themeBtn .moon{display:none}
@@ -155,7 +159,7 @@ a.card span{color:var(--soft);font-size:0.9375rem}
 .toc a{display:flex;align-items:center;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:0.9062rem;font-weight:600;background:var(--panel)}
 .toc a:hover{background:var(--grad);color:#fff;border-color:transparent}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--grad);color:#fff;border:0;border-radius:999px;font:650 1rem inherit;padding:0 20px;min-height:44px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--grad);color:#fff;border:0;border-radius:999px;font:650 1rem "Plus Jakarta Sans",ui-sans-serif,sans-serif;padding:0 20px;min-height:44px;cursor:pointer}
 .search-page{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel);max-width:640px}
 .search-page input{flex:1;border:0;background:transparent;color:inherit;font-size:1rem;min-height:40px;outline:none}
 

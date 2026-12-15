@@ -86,6 +86,9 @@ const render = (dir, file, portal) => {
     .replace("{{bodyclass}}", portal ? "portal" : "public")
     .replace("{{nav}}", nav)
     .replace("{{content}}", body);
+  // The public front page has no menu: everything else is behind the member portal login.
+  if (!portal) html = html.replace(/<!--menu-->[\s\S]*?<!--\/menu-->/g, "");
+  else html = html.replace(/<!--\/?menu-->/g, "");
   writeFileSync(`${portal ? `${OUT}/portal` : OUT}/${file}`, html);
   if (!portal) return;
   // Search index (portal only): one entry per page section (each <section id="...">), plus the page itself.

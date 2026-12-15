@@ -46,6 +46,16 @@
     setTheme(dark ? "light" : "dark");
   });
   syncPrefs();
+  // "Aa" button opens the display panel; tap outside or press Esc to close.
+  const aaBtn = $("aaBtn"), panel = $("prefsPanel");
+  const setPanel = (open) => {
+    if (!panel) return;
+    panel.hidden = !open; aaBtn.setAttribute("aria-expanded", String(open));
+    if (open) { panel.style.setProperty("--appbar-h", document.querySelector(".appbar").getBoundingClientRect().bottom + "px"); panel.querySelector('[aria-pressed="true"]')?.focus(); }
+  };
+  aaBtn?.addEventListener("click", (e) => { e.stopPropagation(); setPanel(panel.hidden); });
+  document.addEventListener("click", (e) => { if (panel && !panel.hidden && !panel.contains(e.target)) setPanel(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden) { setPanel(false); aaBtn.focus(); } });
 
   const params = new URLSearchParams(location.search);
   if (params.get("q") && location.pathname.endsWith("search.html")) for (const id of ["q", "q2"]) if ($(id)) $(id).value = params.get("q");
