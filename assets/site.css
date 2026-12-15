@@ -414,3 +414,13 @@ body.public section.plain > h2::before{border-radius:0}
 .hero-row{margin-bottom:0}
 .hero-row .lede{color:color-mix(in srgb,var(--ink) 82%,transparent)}
 @media (max-width:700px){.hero{min-height:0;padding:120px 20px 24px;border-radius:24px}.hero .hero-photo{aspect-ratio:auto;border-radius:0}}
+/* Call to action closing the community diagram */
+.org .org-cta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px 40px;margin:clamp(22px,3vw,36px) 0 0;padding:clamp(26px,4.5vw,52px);border:0;border-radius:20px;background:linear-gradient(120deg,#fdeed6 0%,#f8d8cf 55%,#dbe4fb 100%);color:#0f1a14}
+.org .org-cta-head{grid-column:1;font-family:var(--serif);font-size:clamp(2.25rem,5.2vw,4rem);line-height:.98;letter-spacing:-.02em;color:#0f1a14}
+.org .org-cta-text{grid-column:1;font-size:clamp(1rem,1.6vw,1.125rem);color:#33413a;max-width:52ch}
+.org .org-cta .btn{grid-column:2;grid-row:1 / span 2;align-self:end;background:#0f1a14;box-shadow:0 14px 30px -12px rgba(15,26,20,.6)}
+@media (max-width:700px){.org .org-cta{grid-template-columns:1fr}.org .org-cta .btn{grid-column:1;grid-row:auto;width:100%;justify-content:center;margin-top:8px}}
+/* Front-page hero runs edge to edge */
+.hero{margin:0 calc(50% - 50vw);border-radius:0;box-shadow:none;min-height:clamp(520px,80vh,780px);padding:clamp(40px,7vw,88px) 0}
+.hero .hero-text{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,24px)}
+@media (max-width:700px){.hero{min-height:0;padding:150px 0 28px;border-radius:0}}
