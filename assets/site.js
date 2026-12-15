@@ -11,18 +11,30 @@
   const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
   const fail = (el, what) => { if (el) el.innerHTML = `<p class="missing">${esc(what)} could not be loaded.</p>`; };
 
-  // Menu
-  const btn = $("menuBtn"), nav = $("siteNav");
-  btn?.addEventListener("click", () => btn.setAttribute("aria-expanded", nav.classList.toggle("open")));
+  // Slide-out menu (drawer) from the left.
+  const btn = $("menuBtn"), drawer = $("drawer"), scrim = $("scrim");
+  if (drawer) drawer.inert = true;
+  const setMenu = (open) => {
+    document.body.classList.toggle("menu-open", open);
+    drawer.inert = !open;
+    drawer.setAttribute("aria-hidden", String(!open));
+    btn.setAttribute("aria-expanded", String(open));
+    if (open) (drawer.querySelector('[aria-current="page"]') || drawer.querySelector("a")).focus({ preventScroll: true });
+    else btn.focus({ preventScroll: true });
+  };
+  btn?.addEventListener("click", () => setMenu(true));
+  $("closeBtn")?.addEventListener("click", () => setMenu(false));
+  scrim?.addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) setMenu(false); });
 
   const params = new URLSearchParams(location.search);
-  if ($("q") && params.get("q") && location.pathname.endsWith("search.html")) $("q").value = params.get("q");
+  if (params.get("q") && location.pathname.endsWith("search.html")) for (const id of ["q", "q2"]) if ($(id)) $(id).value = params.get("q");
 
   // Site-wide search (search.html)
   if ($("searchResults")) {
     const q = (params.get("q") || "").trim();
     const out = $("searchResults");
-    if (!q) out.innerHTML = "<p>Type a word or phrase in the search box above.</p>";
+    if (!q) out.innerHTML = "<p>Type a word or phrase above.</p>";
     else getJSON("search-index.json").then((idx) => {
       const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
       const hits = idx.map((e) => {

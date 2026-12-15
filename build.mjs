@@ -22,14 +22,12 @@ const PORTAL_NAV = [
   ["contact.html", "Contact"],
   ["faq.html", "Q&A"],
 ];
-const PUBLIC_NAV = [["index.html", "Home"], ["portal/", "Member portal"]];
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
 const layout = readFileSync("src/layout.html", "utf8")
   .replace("assets/site.css", `assets/site.css?v=${ver("assets/site.css")}`)
   .replace("assets/site.js", `assets/site.js?v=${ver("assets/site.js")}`);
-const searchForm = readFileSync("src/search-form.html", "utf8");
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
@@ -61,15 +59,18 @@ const render = (dir, file, portal) => {
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
   const body = raw.slice(m[0].length);
-  const nav = (portal ? PORTAL_NAV : PUBLIC_NAV).map(([href, label]) =>
-    `<a href="${href}"${href === file ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  // Drawer menu: Home and Member portal, then the portal's pages under a label.
+  const pre = portal ? "" : "portal/";
+  const here = portal ? file : (file === "index.html" ? "../index.html" : "");
+  const link = ([href, label]) => `<a href="${href === "../index.html" ? (portal ? href : "index.html") : pre + href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`;
+  const nav = PORTAL_NAV.slice(0, 2).map(link).join("") + '<p class="nav-label">In the portal</p>' + PORTAL_NAV.slice(2).map(link).join("");
   let html = layout
     .replaceAll("{{title}}", !portal && file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
     .replaceAll("{{description}}", description)
     .replaceAll("{{root}}", portal ? "../" : "")
     .replaceAll("{{portal}}", portal ? "" : "portal/")
     .replace("{{robots}}", portal || preview ? '\n<meta name="robots" content="noindex, nofollow">' : "")
-    .replace("{{search}}", portal ? searchForm : "")
+    .replace("{{bodyclass}}", portal ? "portal" : "public")
     .replace("{{nav}}", nav)
     .replace("{{content}}", body);
   writeFileSync(`${portal ? `${OUT}/portal` : OUT}/${file}`, html);
