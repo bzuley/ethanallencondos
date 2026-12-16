@@ -45,11 +45,12 @@ if ($ext !== 'html') {
 
 // Pages: fill in the account panel at the foot of the menu.
 header('Cache-Control: private, no-store');
-$panel = '<div class="drawer-foot account-panel"><p>Signed in as <strong>' . h($member['name']) . '</strong></p><p class="acct-links">'
-  . (!empty($member['admin']) ? '<a href="' . h(account_url('admin.php')) . '">Manage members</a>' : '')
-  . '<a href="' . h(account_url('password.php')) . '">Change password</a></p>'
-  . '<form method="post" action="' . h(account_url('logout.php')) . '">' . csrf_field() . '<button type="submit" class="signout">Sign out</button></form></div>';
+$panel = '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h($member['name']) . '</strong></p>'
+  . (!empty($member['admin']) ? '<a class="acct-item" href="' . h(account_url('admin.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Manage members</a>' : '')
+  . '<a class="acct-item" href="' . h(account_url('password.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>Change password</a>'
+  . '<form method="post" action="' . h(account_url('logout.php')) . '">' . csrf_field() . '<button type="submit" class="acct-item signout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form></div>';
 $html = str_replace('<!--account-->', $panel, file_get_contents($file));
+$html = preg_replace('#<a class="nav-signout".*?</a>#s', '', $html);
 $note = flash();
 $html = str_replace('<!--flash-->', $note ? '<div class="toast">' . $note . '</div>' : '', $html);
 echo $html;
