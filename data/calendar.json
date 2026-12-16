@@ -18,7 +18,8 @@
       "start": "18:00",
       "end": "19:00",
       "type": "Owners' meeting",
-      "notes": "Location not yet posted."
+      "notes": "Zoom link not yet posted.",
+      "location": "Zoom"
     },
     {
       "date": "2027-08-16",
@@ -27,7 +28,8 @@
       "start": "18:00",
       "end": "19:00",
       "type": "Owners' meeting",
-      "notes": "Location not yet posted."
+      "notes": "Zoom link not yet posted.",
+      "location": "Zoom"
     },
     {
       "date": "2027-11-08",
@@ -36,7 +38,8 @@
       "start": "18:00",
       "end": "19:00",
       "type": "Annual meeting",
-      "notes": "Location not yet posted."
+      "notes": "Zoom link not yet posted.",
+      "location": "Zoom"
     }
   ],
   "recurring": []
