@@ -476,3 +476,12 @@ body.sec-index main{padding-top:0}
 .key-docs strong{font-weight:650}
 .key-docs span{font-size:0.9062rem;color:var(--soft);line-height:1.45}
 .home-panels{align-items:start}
+/* Inner pages: the same full-width header, shorter, tinted with the section's colour */
+body.portal main,body.account main{padding-top:0}
+.hero-page{min-height:clamp(320px,46vh,460px);margin-bottom:clamp(32px,5vw,56px);padding:clamp(36px,6vw,72px) 0}
+.hero-page::before{background:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--c) 14%,var(--bg)) 40%,transparent) 0%,color-mix(in srgb,color-mix(in srgb,var(--c) 10%,var(--bg)) 76%,transparent) 50%,color-mix(in srgb,color-mix(in srgb,var(--c) 6%,var(--bg)) 92%,transparent) 100%)}
+.hero-page .hero-text::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--c);margin-bottom:18px}
+.hero-page h1{font-size:clamp(3rem,8vw,6.25rem);line-height:.92;letter-spacing:-.03em;margin:0 0 .3em}
+.hero-page .lede{margin:0;max-width:52ch;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+.hero-page .cite{color:color-mix(in srgb,var(--ink) 65%,transparent)}
+@media (max-width:700px){.hero-page{min-height:0;padding:110px 0 28px}}

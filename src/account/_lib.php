@@ -196,7 +196,7 @@ function safe_next($n) {
 function page($title, $content, $status = 200, $lede = '') {
   http_response_code($status);
   header('Cache-Control: no-store');
-  $band = '<header class="page-band" style="--img:url(img/chickadees-snow-1600.webp);--img-s:url(img/chickadees-snow-800.webp)"><div class="band-inner"><h1>' . h($title) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
+  $band = '<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp"><img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text"><h1>' . h($title) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
   $shell = file_get_contents(__DIR__ . '/_shell.html');
   echo str_replace(['<!--title-->', '<!--content-->'], [h($title) . ' — Ethan Allen Condos', $band . '<div class="account-body">' . $content . '</div>'], $shell);
 }
