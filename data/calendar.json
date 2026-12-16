@@ -1,5 +1,5 @@
 {
-  "_howto": "events: date YYYY-MM-DD; type is one of: Board meeting, Annual meeting, Upper Tier meeting, Voting deadline, Maintenance, Community event. Only add dates that have been announced by the body holding the meeting. Optional start/end (24-hour HH:MM, Vermont time) add an 'Add to Google Calendar' link.",
+  "_howto": "events: date YYYY-MM-DD; type is one of: EACA Board meeting, Annual meeting, Upper Tier meeting, Voting deadline, Maintenance, Community event. Only add dates that have been announced by the body holding the meeting. Optional start/end (24-hour HH:MM, Vermont time) add an 'Add to Google Calendar' link.",
   "events": [
     {
       "date": "2027-02-22",
