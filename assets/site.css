@@ -730,7 +730,7 @@ body{font-weight:500}
 .hier{margin:12px 0 20px}
 .hier-end{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .hier-list{list-style:none;margin:10px 0;padding:0;position:relative}
-.hier-list::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 15%,transparent))}
+.hier-list::before{content:"";position:absolute;left:23px;top:24px;bottom:40px;width:2px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 15%,transparent))}
 .hier-list li{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;padding:8px 0 14px}
 .hier-icon{--s:48px;position:relative;z-index:1;justify-self:center;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:14px;background:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--bg)}
 .hier-icon svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
