@@ -95,6 +95,15 @@ const render = (dir, file, portal) => {
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
+  // Portal pages with more than three sections get an "In this section" list of links, built from the section headings.
+  if (portal && !["index.html", "declaration-bylaws.html"].includes(file)) {
+    const heads = [...body.matchAll(/<section[^>]*\bid="([^"]+)"[^>]*>\s*<h2>([\s\S]*?)<\/h2>/g)];
+    body = body.replace(/(<p class="toc-label">[^<]*<\/p>\s*)?<ul class="toc">[\s\S]*?<\/ul>\s*/, "");
+    if (heads.length > 3) {
+      const toc = `<p class="toc-label">In this section</p>\n<ul class="toc">\n${heads.map(([, id, h]) => `  <li><a href="#${id}">${h.replace(/<[^>]+>/g, "").trim()}</a></li>`).join("\n")}\n</ul>\n\n`;
+      body = body.replace(/<section\b/, toc + "<section");
+    }
+  }
   // Portal pages open with a full-width header: the title and lede over a softened photo.
   if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="guideCount"[^>]*><\/p>)?)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";
