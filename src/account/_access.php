@@ -33,5 +33,5 @@ function access_page($o = []) {
   <button class="btn btn-alt" type="submit">Send request</button>
   <p class="form-note">Your name, address, and email are used only to manage your account. They aren’t shown to other members.</p>
 </form>
-</div>', 200, 'Sign in to see our community’s documents, finances, meetings, and the homeowner guide. New here? <a href="#request">Request an account</a>.');
+</div>', 200, 'Sign in to see our community’s documents, finances, meetings, and the homeowner guide.');
 }
