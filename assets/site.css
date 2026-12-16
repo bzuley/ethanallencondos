@@ -498,3 +498,6 @@ a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-c
 .panel{border:0}
 .events li,.panel .events li{border:0}
 @media (max-width:560px){.events li{grid-template-columns:1fr;gap:4px}}
+.pay-panel{margin-top:clamp(48px,7vw,80px)}
+.pay-panel + .home-panels{margin-top:20px}
+.pay-panel p{max-width:60ch}
