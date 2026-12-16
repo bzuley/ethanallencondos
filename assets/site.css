@@ -521,3 +521,9 @@ a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-c
 @keyframes callout-pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--tone) 8%,transparent)}}
 /* Announcements aren't numbered; numbering starts with the next section */
 body.public section#announcements > h2::before{counter-increment:none;content:"";padding-bottom:0}
+/* Front page: member portal summary */
+.portal-list{padding-left:1.1em}
+.portal-list li{margin-bottom:8px}
+.portal-questions{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.portal-questions li{position:relative;padding:14px 16px 14px 44px;border-radius:14px;background:var(--panel);font-weight:600;line-height:1.4}
+.portal-questions li::before{content:"?";position:absolute;left:14px;top:13px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--c-ink) 15%,transparent);color:var(--c-ink);font-size:.75rem;font-weight:800}
