@@ -650,3 +650,4 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .review-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:.75rem;letter-spacing:.02em}
 .tag-owner{background:color-mix(in srgb,#6d4aa8 14%,transparent);color:color-mix(in srgb,#6d4aa8 85%,var(--ink))}
 .tag-board{background:color-mix(in srgb,#2c4f86 14%,transparent);color:color-mix(in srgb,#2c4f86 85%,var(--ink))}
+.tag-none{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--soft)}
