@@ -694,3 +694,7 @@ section.pay-panel > h2{color:#0b3d2e;font-size:clamp(2rem,4.4vw,2.75rem);line-he
 .guide-count{margin:0 0 16px;color:var(--soft);font-size:.9375rem;min-height:1.4em}
 .guide-hide{display:none!important}
 mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.board-contacts{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}
+.board-contacts li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
+.board-contacts span{font-weight:700}
+.board-contacts a{overflow-wrap:anywhere}
