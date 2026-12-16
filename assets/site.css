@@ -781,3 +781,9 @@ body{font-weight:500}
 .account-panel .acct-item:hover{background:rgba(255,255,255,.08)}
 .account-panel .acct-item svg{flex:none;opacity:.8}
 .account-panel form{margin:0}
+
+.issue-body.clamp{max-height:6.4em;overflow:hidden;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+.issue-body p{margin:0 0 .6em}
+.issue-body p:last-child{margin-bottom:0}
+.read-more{display:block;margin:2px 0 6px;font-weight:700;color:var(--accent)}
+.read-more[hidden]{display:none}
