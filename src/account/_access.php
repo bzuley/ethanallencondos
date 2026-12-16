@@ -3,7 +3,7 @@
 function access_page($o = []) {
   $o += ['next' => '', 'email' => '', 'login_error' => '', 'req_error' => '', 'v' => ['name' => '', 'address' => '', 'email' => '', 'note' => ''], 'top' => ''];
   $v = $o['v'];
-  page('Member sign-in', $o['top'] . '
+  page('Member portal sign in', $o['top'] . '
 <div class="access">
 <form id="signin" class="form-card" method="post" action="login.php">' . csrf_field() . '
   <h2>Sign in</h2>
@@ -33,5 +33,5 @@ function access_page($o = []) {
   <button class="btn btn-alt" type="submit">Send request</button>
   <p class="form-note">Your name, address, and email are used only to manage your account. They aren’t shown to other members.</p>
 </form>
-</div>', 200, 'Sign in to see our community’s documents, finances, meetings, and the homeowner guide.');
+</div>', 200, 'Sign in to see our community’s documents, finances, meetings, and the homeowner guide.', 'Member portal <em>sign in</em>');
 }

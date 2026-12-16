@@ -193,10 +193,11 @@ function safe_next($n) {
   return ($n !== '' && strlen($n) < 300 && preg_match('#^[A-Za-z0-9._\-/?=&%+]+$#', $n) && strpos($n, '..') === false && strpos($n, '//') === false) ? $n : '';
 }
 
-function page($title, $content, $status = 200, $lede = '') {
+// $heading: optional HTML for the h1 (e.g. a two-tone title with <em>), otherwise the escaped title.
+function page($title, $content, $status = 200, $lede = '', $heading = null) {
   http_response_code($status);
   header('Cache-Control: no-store');
-  $band = '<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp"><img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text"><h1>' . h($title) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
+  $band = '<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp"><img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text"><h1>' . ($heading ?? h($title)) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
   $shell = file_get_contents(__DIR__ . '/_shell.html');
   echo str_replace(['<!--title-->', '<!--content-->'], [h($title) . ' — Ethan Allen Condos', $band . '<div class="account-body">' . $content . '</div>'], $shell);
 }
