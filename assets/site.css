@@ -727,3 +727,16 @@ body{font-weight:500}
 .assess-kind{display:flex;align-items:center;gap:10px;font-size:.8125rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--tone) 70%,var(--ink))}
 .assess-icon{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--tone);flex:none}
 .assess-icon svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hier{margin:12px 0 20px}
+.hier-end{margin:0;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.hier-list{list-style:none;margin:10px 0;padding:0;position:relative}
+.hier-list::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 15%,transparent))}
+.hier-list li{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start;padding:8px 0 14px}
+.hier-icon{--s:48px;position:relative;z-index:1;justify-self:center;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:14px;background:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--bg)}
+.hier-icon svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hier-l1 .hier-icon{--s:44px;background:color-mix(in srgb,var(--accent) 88%,var(--bg))}
+.hier-l2 .hier-icon{--s:40px;background:color-mix(in srgb,var(--accent) 76%,var(--bg))}
+.hier-l3 .hier-icon{--s:36px;background:color-mix(in srgb,var(--accent) 64%,var(--bg))}
+.hier-l4 .hier-icon{--s:32px;background:color-mix(in srgb,var(--accent) 52%,var(--bg))}
+.hier-l5 .hier-icon{--s:28px;background:color-mix(in srgb,var(--accent) 40%,var(--bg))}
+.hier-list li > div{padding-top:10px}
