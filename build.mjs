@@ -95,6 +95,13 @@ const render = (dir, file, portal) => {
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
+  // In-page search in the header, for long reference pages.
+  const SEARCH = { "guide.html": ["Search the homeowner guide", "chapter"], "declaration-bylaws.html": ["Search the Declaration and Bylaws", "article"], "faq.html": ["Search questions and answers", "section"], "governance.html": ["Search governance", "section"], "maintenance.html": ["Search maintenance", "section"], "directory.html": ["Search the directory", "section"] };
+  if (portal && SEARCH[file]) {
+    const [ph, unit] = SEARCH[file];
+    const form = `\n<form class="search search-page page-search hero-search" role="search" data-unit="${unit}" onsubmit="return false"><label for="pageQ" class="sr">${ph}</label><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pageQ" type="search" placeholder="${ph}" autocomplete="off"></form>\n<p id="pageCount" class="guide-count" aria-live="polite"></p>`;
+    body = body.replace(/(<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>)/, `$1${form}`);
+  }
   // Portal pages with more than three sections get an "In this section" list of links, built from the section headings.
   if (portal && !["index.html", "declaration-bylaws.html"].includes(file)) {
     const heads = [...body.matchAll(/<section[^>]*\bid="([^"]+)"[^>]*>\s*<h2>([\s\S]*?)<\/h2>/g)];
@@ -105,7 +112,7 @@ const render = (dir, file, portal) => {
     }
   }
   // Portal pages open with a full-width header: the title and lede over a softened photo.
-  if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="guideCount"[^>]*><\/p>)?)/, (_, head) => {
+  if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="pageCount"[^>]*><\/p>)?)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";
     return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>`;
   });

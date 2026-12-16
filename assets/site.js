@@ -207,18 +207,20 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   q.after(b);
 });
 
-// Homeowner guide: in-page search. Hides chapters and directory entries that don't match, and highlights matches.
+// In-page search (header search on long pages): hides sections, subsections and list entries that don't match, and highlights matches.
 {
-  const q = document.getElementById("guideQ");
+  const q = document.getElementById("pageQ");
   if (q) {
     const main = document.getElementById("main");
-    const secs = [...main.querySelectorAll("section[id]")];
-    const extra = [...main.querySelectorAll(".org-cta, .org-cta + .cite")];
-    const count = document.getElementById("guideCount");
+    const unit = q.form.dataset.unit || "section";
+    const secs = [...main.querySelectorAll("section[id]")].filter((s) => !s.parentElement.closest("section[id]"));
+    const extra = [...main.querySelectorAll(".org-cta, .org-cta + .cite, .toc-label, ul.toc, .legal-toc, .key, .dir-tile")];
+    const count = document.getElementById("pageCount");
+    const HIDE = "guide-hide";
     const unmark = () => main.querySelectorAll("mark.gq").forEach((m) => { const t = document.createTextNode(m.textContent); m.replaceWith(t); t.parentNode.normalize(); });
     const markIn = (el, terms) => {
       const re = new RegExp("(" + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
-      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentNode.closest("script,style,svg,mark") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentNode.closest("script,style,svg,mark,.guide-hide") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
       const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
       for (const n of nodes) {
         if (!re.test(n.data)) continue; re.lastIndex = 0;
@@ -227,24 +229,37 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
         f.append(n.data.slice(last)); n.replaceWith(f);
       }
     };
+    // Blocks inside a section: each h3 (or legal section paragraph) with what follows it, up to the next one.
+    const blocks = (root) => {
+      const out = []; let cur = null;
+      for (const el of root.children) {
+        if (el.matches("h3, p.sec")) { cur = [el]; out.push(cur); }
+        else if (el.matches("h2")) cur = null;
+        else if (cur) cur.push(el);
+      }
+      return out;
+    };
     let timer;
     q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 150); });
     function run() {
       unmark();
       const terms = q.value.toLowerCase().split(/\s+/).filter((t) => t.length > 1);
-      main.querySelectorAll(".guide-hide").forEach((e) => e.classList.remove("guide-hide"));
+      main.querySelectorAll("." + HIDE).forEach((e) => e.classList.remove(HIDE));
       if (!terms.length) { count.textContent = ""; return; }
-      const has = (el) => { const t = el.textContent.toLowerCase(); return terms.every((x) => t.includes(x)); };
+      const has = (el) => { const t = (Array.isArray(el) ? el.map((e) => e.textContent).join(" ") : el.textContent).toLowerCase(); return terms.every((x) => t.includes(x)); };
       let n = 0;
       for (const s of secs) {
-        if (!has(s)) { s.classList.add("guide-hide"); continue; }
+        if (!has(s)) { s.classList.add(HIDE); continue; }
         n++;
-        s.querySelectorAll(".directory > li, .dir-search > li").forEach((li) => { if (!has(li)) li.classList.add("guide-hide"); });
-        s.querySelectorAll("ul.directory, ul.dir-search").forEach((u) => { if (!u.querySelector("li:not(.guide-hide)")) { u.classList.add("guide-hide"); const h = u.previousElementSibling; if (h && h.tagName === "H3") h.classList.add("guide-hide"); else if (h && h.previousElementSibling && h.previousElementSibling.tagName === "H3") { h.classList.add("guide-hide"); h.previousElementSibling.classList.add("guide-hide"); } } });
+        const roots = [s, ...s.querySelectorAll(":scope > div:not([class*=card]):not(.flow):not(.scroll):not(.hier):not(.assess-compare)")];
+        for (const r of roots) { const bl = blocks(r); if (bl.some(has)) bl.forEach((b) => { if (!has(b)) b.forEach((e) => e.classList.add(HIDE)); }); }
+        s.querySelectorAll(".directory > li, .dir-search > li, .review-list > li").forEach((li) => { if (!has(li)) li.classList.add(HIDE); });
+        s.querySelectorAll("ul.directory, ul.dir-search").forEach((u) => { if (!u.querySelector("li:not(.guide-hide)")) u.classList.add(HIDE); });
         markIn(s, terms);
       }
-      extra.forEach((e) => e.classList.add("guide-hide"));
-      count.textContent = n ? `${n} ${n === 1 ? "chapter matches" : "chapters match"} “${q.value.trim()}”` : `Nothing in the guide matches “${q.value.trim()}”. Try the full portal search.`;
+      extra.forEach((e) => e.classList.add(HIDE));
+      const v = q.value.trim();
+      count.textContent = n ? `${n} ${unit}${n === 1 ? " matches" : "s match"} “${v}”` : `Nothing on this page matches “${v}”. Try the full portal search.`;
     }
   }
 }
