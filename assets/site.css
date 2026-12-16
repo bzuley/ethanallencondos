@@ -670,3 +670,8 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .pay-panel{--accent:#0f4a38;--c-ink:#0f4a38}
 section.pay-panel > h2{color:#0b3d2e;font-size:clamp(2rem,4.4vw,2.75rem);line-height:1.05;letter-spacing:-.015em;margin-bottom:16px}
 .pay-panel .pay-addr{border-left-color:#0f4a38;background:rgba(15,74,56,.08)}
+.tone-vote{--ink:#0f1a14;--soft:#4f5a55;--line:rgba(15,26,20,.12);--bg:#fff;--panel:#fff4f0;--accent:#8a2f4a;--c-ink:#8a2f4a;color:var(--ink);border:0;background:linear-gradient(120deg,#fdeed6 0%,#f8d8cf 55%,#dbe4fb 100%);margin:clamp(28px,4vw,44px) 0}
+.tone-vote a{color:var(--ink)}
+.tone-vote h2{color:#0f1a14}
+.tone-vote ol{padding-left:1.3em}.tone-vote li{margin-bottom:6px}
+.tone-vote .missing{background:rgba(255,255,255,.55)}
