@@ -633,3 +633,8 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .pma-grid a{font-weight:600}
 .pma-sub{color:var(--soft);font-size:.875rem}
 @media (max-width:700px){.pma-grid{grid-template-columns:1fr}}
+.pma-rating{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pma-stars{position:relative;display:inline-block;font-size:1.25rem;line-height:1;letter-spacing:2px;color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.pma-stars::before{content:"★★★★★"}
+.pma-stars span{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;color:#e8a33a}
+.pma-stars span::before{content:"★★★★★"}
