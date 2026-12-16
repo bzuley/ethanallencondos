@@ -707,3 +707,5 @@ mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .dir-tile-text span{color:var(--soft);font-size:.9375rem}
 .dir-tile-arrow{font-size:1.25rem;color:var(--soft);transition:transform .2s}
 .dir-tile:hover .dir-tile-arrow{transform:translateX(4px)}
+.contact-note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:.9375rem;line-height:1.55}
+.contact-note a{overflow-wrap:anywhere}
