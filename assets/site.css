@@ -5,7 +5,7 @@
 html{font-size:calc(100% * var(--scale,1))}
 :root{
   color-scheme:light dark;
-  --bg:#f3f1ea; --ink:#0f1a14; --soft:#56645c; --line:#dfdbd0; --panel:#e9e6dd;
+  --bg:#e4e0d6; --ink:#16211b; --soft:#4b5850; --line:#cdc7b9; --panel:#d9d4c8;
   --accent:#1f6f5c; --brick:#b4472f; --hl:#fff3c4;
   /* Signature gradients */
   --grad:linear-gradient(135deg,#0f3d2e 0%,#1f6f5c 48%,#2c4f86 100%);
