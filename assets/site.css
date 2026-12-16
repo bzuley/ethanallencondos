@@ -5,7 +5,7 @@
 html{font-size:calc(100% * var(--scale,1))}
 :root{
   color-scheme:light dark;
-  --bg:#e4e0d6; --ink:#16211b; --soft:#4b5850; --line:#cdc7b9; --panel:#d9d4c8;
+  --bg:#eef1ef; --ink:#0c1611; --soft:#3f4c44; --line:#d2d9d4; --panel:#e2e7e3;
   --accent:#1f6f5c; --brick:#b4472f; --hl:#fff3c4;
   /* Signature gradients */
   --grad:linear-gradient(135deg,#0f3d2e 0%,#1f6f5c 48%,#2c4f86 100%);
@@ -720,3 +720,7 @@ mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .assess-what{font-family:var(--serif);font-size:1.5rem;line-height:1.15;margin-bottom:12px!important}
 .steps{padding-left:1.4em}.steps li{margin-bottom:6px}
 .quote-plain{--tone:var(--accent)}
+/* Light mode reads heavier: medium-weight body text for less glare. Dark mode stays regular. */
+body{font-weight:500}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body{font-weight:400}}
+:root[data-theme=dark] body{font-weight:400}
