@@ -124,6 +124,7 @@
       }).join("")}</div><div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}<br><span class="cite">${esc(r.source || "Source not recorded")}</span></td><td class="num">${money(r.monthly)}</td></tr>`).join("")}</tbody></table></div>`;
     }
     const b = $("budgetCompare");
+    if (!b) return;
     const years = budgets.filter((y) => y.lines && y.lines.length).sort((a, b) => a.year - b.year);
     if (!years.length) { b.innerHTML = `<p class="missing">No adopted budgets have been entered yet, so year-to-year comparisons cannot be shown.</p>`; return; }
     const cats = [...new Set(years.flatMap((y) => y.lines.map((l) => l.category)))];
