@@ -31,7 +31,7 @@ const PORTAL_NAV = [
   ["history.html", "History"],
   ["documents.html", "Document library"],
   ["calendar.html", "Calendar"],
-  ["contact.html", "Contact"],
+  ["contact.html", "Contact EACA Board"],
   ["directory.html", "Service directory"],
 ];
 
