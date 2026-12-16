@@ -577,3 +577,11 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 #bylaws{border-top:1px solid var(--line);padding-top:32px}
 @media (max-width:700px){.legal-toc{grid-template-columns:1fr}.legal{font-size:1rem}.dl-meta{display:block;margin:10px 0 0}}
 #siteNav a.nav-signout{gap:10px;margin-top:12px;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 12px 12px;padding-top:14px}
+/* Sign-in page: sign in on one half, request an account on the other */
+.access{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.access .form-card h2{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.1;margin:0}
+.access .form-sub{color:var(--soft);font-size:.9375rem;margin:4px 0 6px}
+.access .form-note{color:var(--soft);font-size:.8125rem;margin:12px 0 0}
+.access .form-msg{margin:6px 0}
+.access .btn-alt{background:var(--ink);color:var(--bg)}
+@media (max-width:760px){.access{grid-template-columns:1fr}}

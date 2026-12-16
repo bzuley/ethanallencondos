@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/_lib.php';
+require __DIR__ . '/_access.php';
 
 $next = safe_next($_GET['next'] ?? $_POST['next'] ?? '');
 $go = portal_url($next ?: 'index.html');
@@ -37,17 +38,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $out = isset($_GET['out']) ? msg('You’re signed out.') : '';
-page('Member sign-in', $out . flash() . ($error ? msg(h($error), 'error') : '') . '
-<form class="form-card" method="post" action="login.php">' . csrf_field() . '
-  <input type="hidden" name="next" value="' . h($next) . '">
-  <label for="email">Email</label>
-  <input id="email" name="email" type="email" autocomplete="username" required value="' . h($email) . '">
-  <label for="password">Password</label>
-  <input id="password" name="password" type="password" autocomplete="current-password" required>
-  <button class="btn" type="submit">Sign in</button>
-  <p class="form-links"><a href="forgot.php">Forgot your password?</a></p>
-</form>
-<div class="form-aside">
-  <h2>New here?</h2>
-  <p>Accounts are for Ethan Allen Condominium owners. <a href="request.php">Request an account</a>, and you’ll get an email once it’s approved.</p>
-</div>', 200, 'Sign in to see our community’s documents, finances, meetings, and the homeowner guide.');
+access_page(['next' => $next, 'email' => $email, 'login_error' => $error, 'top' => $out . flash()]);
