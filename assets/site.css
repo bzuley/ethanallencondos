@@ -683,3 +683,5 @@ section.pay-panel > h2{color:#0b3d2e;font-size:clamp(2rem,4.4vw,2.75rem);line-he
 .directory p:last-child{margin-bottom:0}
 .dir-name{font-weight:700}
 .dir-big{font-size:1.25rem;font-weight:700}
+.directory li{position:relative;padding-left:58px}
+.dir-icon{position:absolute;left:16px;top:15px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
