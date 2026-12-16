@@ -237,6 +237,6 @@ function send_password_link(&$db, $m, $purpose) {
       "Hello {$m['name']},\n\nYour member portal account is ready. Choose your password here (the link works once, for 7 days):\n\n$link\n\nAfterward, sign in with this email address at " . abs_url(account_url('login.php')) . ".");
   } else {
     send_mail($m['email'], 'Reset your Ethan Allen Condos password',
-      "Hello {$m['name']},\n\nSomeone asked to reset the password for this member portal account. To choose a new password, open this link (it works once, for 2 hours):\n\n$link\n\nIf you didn't ask, ignore this email; your password stays the same.");
+      "Hello {$m['name']},\n\nSomeone asked to reset the password for this member portal account. To choose a new password, open this link (it works once, for 2 hours):\n\n$link\n\nIf you didn't ask, ignore this email. Your password stays the same.");
   }
 }
