@@ -506,3 +506,5 @@ a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-c
 /* EACA box holds the homeowners and the EACA Board */
 .org-assoc{display:block}
 .org-assoc .org-people-cols .org-name{font-size:1.125rem}
+.org-elect-back::after{content:"←"}
+@media (max-width:700px){.org-elect-back::after{content:"↑"}}
