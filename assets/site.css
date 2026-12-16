@@ -712,3 +712,10 @@ mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .hero .hero-search{margin:20px 0 0;max-width:560px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
 .hero .guide-count{margin:8px 0 0;color:inherit;opacity:.85}
 .toc-label{margin:20px 0 8px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.assess-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:16px 0 28px}
+.assess-card{padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--accent)}
+.assess-card + .assess-card{border-top-color:#c8553d}
+.assess-card p{margin:0 0 10px}
+.assess-kind{font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.assess-what{font-family:var(--serif);font-size:1.5rem;line-height:1.15;margin-bottom:12px!important}
+.steps{padding-left:1.4em}.steps li{margin-bottom:6px}
