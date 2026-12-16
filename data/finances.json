@@ -1,6 +1,6 @@
 {
   "_howto": "fees: one row per fiscal year with the monthly common charge and where the figure came from. budgets: one entry per adopted budget with line items. Leave monthly null if the figure is unknown.",
-  "note": "Only the Declarant's 2016 projection is available. Adopted budgets and actual fee history will be added from association records.",
+  "note": "Only the Declarant's 2016 projection is available. Adopted budgets and actual fee history will be added from EACA records.",
   "fees": [
     {
       "year": 2016,
