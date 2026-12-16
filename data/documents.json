@@ -131,6 +131,15 @@
    "summary": "M&T Bank statement for the EACA Replacement Reserve Funds Account, December 1–31, 2025. Balance $55,309.08 at the start and end of the month, with no deposits or withdrawals. Account number redacted. 2 pages.",
    "source": "M&T Bank",
    "added": "2026-12-16"
+  },
+  {
+   "category": "Financial reports",
+   "title": "Reserve account bank statement, October 2026",
+   "date": "2026-10-31",
+   "file": "docs/2026-10-31-reserve-account-statement.pdf",
+   "summary": "M&T Bank statement for the EACA Replacement Reserve Funds Account, October 1–31, 2026. Balance $45,309.08 at the start and end of the month, with no deposits or withdrawals. Account number redacted. 4 pages.",
+   "source": "M&T Bank",
+   "added": "2026-12-16"
   }
  ]
 }
