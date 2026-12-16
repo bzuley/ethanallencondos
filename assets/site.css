@@ -698,3 +698,12 @@ mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .board-contacts li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
 .board-contacts span{font-weight:700}
 .board-contacts a{overflow-wrap:anywhere}
+.dir-tile{display:flex;align-items:center;gap:16px;margin:12px 0 24px;padding:14px 18px 14px 14px;border-radius:20px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--ink);max-width:560px;transition:transform .2s,box-shadow .2s}
+.dir-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.dir-tile-icon{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#f7c948 0%,#f2843f 50%,#e0517f 100%);box-shadow:0 10px 24px -10px rgba(224,81,127,.6)}
+.dir-tile-icon svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dir-tile-text{display:flex;flex-direction:column;gap:2px;flex:1}
+.dir-tile-text strong{font-size:1.0625rem}
+.dir-tile-text span{color:var(--soft);font-size:.9375rem}
+.dir-tile-arrow{font-size:1.25rem;color:var(--soft);transition:transform .2s}
+.dir-tile:hover .dir-tile-arrow{transform:translateX(4px)}
