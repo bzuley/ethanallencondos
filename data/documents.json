@@ -1,118 +1,127 @@
 {
-  "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. Leave file empty if the document is known to exist but no copy is available.",
-  "categories": [
-    "Declaration",
-    "Bylaws",
-    "Public Offering Statement",
-    "Rules and regulations",
-    "Meeting minutes",
-    "Meeting agendas",
-    "Budgets",
-    "Financial reports",
-    "Contracts",
-    "Insurance documents",
-    "EACA policies",
-    "Relevant Vermont statutes"
-  ],
-  "documents": [
-    {
-      "category": "Relevant Vermont statutes",
-      "title": "Vermont Common Interest Ownership Act, 27A V.S.A. (full text)",
-      "date": "",
-      "file": "https://legislature.vermont.gov/statutes/title/27A",
-      "summary": "Official online text, Vermont Legislature. Applies in full to communities created on or after January 1, 1999. Parts apply to older communities (\u00a7 1-204).",
-      "source": "Vermont Legislature",
-      "added": "2026-12-12"
-    },
-    {
-      "category": "Relevant Vermont statutes",
-      "title": "Condominium Ownership Act, 27 V.S.A. chapter 15 (full text)",
-      "date": "",
-      "file": "https://legislature.vermont.gov/statutes/chapter/27/015",
-      "summary": "Official online text. Governs condominiums created before 1999, together with the parts of 27A listed in 27A V.S.A. \u00a7 1-204.",
-      "source": "Vermont Legislature",
-      "added": "2026-12-12"
-    },
-    {
-      "category": "Public Offering Statement",
-      "title": "Public Offering Statement of Ethan Allen Condominium, with all attachments",
-      "date": "2016-12-16",
-      "file": "docs/2016-12-16-public-offering-statement.pdf",
-      "summary": "Disclosure package from the Declarant, CHT Ethan Allen LLC: the offering statement (pp. 1\u201320), Declaration (A), Bylaws (B), Upper Tier Declaration and First Amendment (C), form of deed (D), warranty agreement (E), certificate of incorporation (F) and projected budget (G). 93 pages.",
-      "source": "Copy provided by a homeowner",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "Declaration",
-      "title": "Ethan Allen Condominium Declaration and Bylaws (2016), combined PDF",
-      "date": "2016-12-12",
-      "file": "docs/2016-declaration-and-bylaws.pdf",
-      "summary": "The Declaration (with signature page and Exhibits A\u2013D) and the Bylaws in one 42-page PDF, taken from the 2016 Public Offering Statement, Attachments A and B. Full searchable text: declaration-bylaws.html.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-16"
-    },
-    {
-      "category": "Declaration",
-      "title": "Ethan Allen Condominium Declaration",
-      "date": "2016-12-12",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=21",
-      "summary": "Creates the 19-unit condominium. Recorded in Volume 969, Pages 311\u2013339, Town of Essex Land Records. POS Attachment A, PDF pages 21\u201349 (with plat, plan, Upper Tier plan and floor plans).",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "Bylaws",
-      "title": "Bylaws of Ethan Allen Condominium Association",
-      "date": "2016-11-17",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=50",
-      "summary": "Bylaws adopted by the Declarant, certified as of November 17, 2016. POS Attachment B, PDF pages 50\u201362. Plain-English summary: bylaws.html.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "Declaration",
-      "title": "Ethan Allen Upper Tier Condominium Declaration",
-      "date": "2016-01-21",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=63",
-      "summary": "Creates the two-unit Upper Tier Condominium (Unit 1: rental buildings 1005\u20131007, Unit 2: the Ethan Allen Condominium). Recorded in Volume 948, Page 398. POS Attachment C, PDF pages 63\u201380.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "Declaration",
-      "title": "First Amendment to Ethan Allen Upper Tier Condominium Declaration",
-      "date": "2016-12-12",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=81",
-      "summary": "Revises the Upper Tier plan reference and Article 5: adds winter sidewalk maintenance to the Upper Tier Association's duties. Sidewalk repair is the Town of Essex's responsibility. Recorded Volume 969, Pages 309\u2013310.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "EACA policies",
-      "title": "Certificate and Articles of Incorporation, Ethan Allen Condominium Association, Inc.",
-      "date": "2016-11-15",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=91",
-      "summary": "Vermont domestic nonprofit (mutual benefit) corporation, effective November 15, 2016. POS Attachment F.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "Budgets",
-      "title": "Projected budgets, Ethan Allen Condominium and Upper Tier Condominium (Declarant estimate)",
-      "date": "2016-12",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=93",
-      "summary": "Projected first-year budgets prepared by the Declarant in 2016 dollars. Not an adopted budget. POS Attachment G.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    },
-    {
-      "category": "Contracts",
-      "title": "Form of warranty deed and Agreement Concerning Statute of Limitations for Warranties",
-      "date": "2016-12",
-      "file": "docs/2016-12-16-public-offering-statement.pdf#page=83",
-      "summary": "Forms used at the Declarant's original unit sales. POS Attachments D and E, PDF pages 83\u201390.",
-      "source": "2016 Public Offering Statement",
-      "added": "2026-12-14"
-    }
-  ]
+ "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. Leave file empty if the document is known to exist but no copy is available.",
+ "categories": [
+  "Declaration",
+  "Bylaws",
+  "Public Offering Statement",
+  "Rules and regulations",
+  "Meeting minutes",
+  "Meeting agendas",
+  "Budgets",
+  "Financial reports",
+  "Contracts",
+  "Insurance documents",
+  "EACA policies",
+  "Relevant Vermont statutes"
+ ],
+ "documents": [
+  {
+   "category": "Relevant Vermont statutes",
+   "title": "Vermont Common Interest Ownership Act, 27A V.S.A. (full text)",
+   "date": "",
+   "file": "https://legislature.vermont.gov/statutes/title/27A",
+   "summary": "Official online text, Vermont Legislature. Applies in full to communities created on or after January 1, 1999. Parts apply to older communities (§ 1-204).",
+   "source": "Vermont Legislature",
+   "added": "2026-12-12"
+  },
+  {
+   "category": "Relevant Vermont statutes",
+   "title": "Condominium Ownership Act, 27 V.S.A. chapter 15 (full text)",
+   "date": "",
+   "file": "https://legislature.vermont.gov/statutes/chapter/27/015",
+   "summary": "Official online text. Governs condominiums created before 1999, together with the parts of 27A listed in 27A V.S.A. § 1-204.",
+   "source": "Vermont Legislature",
+   "added": "2026-12-12"
+  },
+  {
+   "category": "Public Offering Statement",
+   "title": "Public Offering Statement of Ethan Allen Condominium, with all attachments",
+   "date": "2016-12-16",
+   "file": "docs/2016-12-16-public-offering-statement.pdf",
+   "summary": "Disclosure package from the Declarant, CHT Ethan Allen LLC: the offering statement (pp. 1–20), Declaration (A), Bylaws (B), Upper Tier Declaration and First Amendment (C), form of deed (D), warranty agreement (E), certificate of incorporation (F) and projected budget (G). 93 pages.",
+   "source": "Copy provided by a homeowner",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Declaration",
+   "title": "Ethan Allen Condominium Declaration and Bylaws (2016), combined PDF",
+   "date": "2016-12-12",
+   "file": "docs/2016-declaration-and-bylaws.pdf",
+   "summary": "The Declaration (with signature page and Exhibits A–D) and the Bylaws in one 42-page PDF, taken from the 2016 Public Offering Statement, Attachments A and B. Full searchable text: declaration-bylaws.html.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-16"
+  },
+  {
+   "category": "Declaration",
+   "title": "Ethan Allen Condominium Declaration",
+   "date": "2016-12-12",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=21",
+   "summary": "Creates the 19-unit condominium. Recorded in Volume 969, Pages 311–339, Town of Essex Land Records. POS Attachment A, PDF pages 21–49 (with plat, plan, Upper Tier plan and floor plans).",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Bylaws",
+   "title": "Bylaws of Ethan Allen Condominium Association",
+   "date": "2016-11-17",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=50",
+   "summary": "Bylaws adopted by the Declarant, certified as of November 17, 2016. POS Attachment B, PDF pages 50–62. Plain-English summary: bylaws.html.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Declaration",
+   "title": "Ethan Allen Upper Tier Condominium Declaration",
+   "date": "2016-01-21",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=63",
+   "summary": "Creates the two-unit Upper Tier Condominium (Unit 1: rental buildings 1005–1007, Unit 2: the Ethan Allen Condominium). Recorded in Volume 948, Page 398. POS Attachment C, PDF pages 63–80.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Declaration",
+   "title": "First Amendment to Ethan Allen Upper Tier Condominium Declaration",
+   "date": "2016-12-12",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=81",
+   "summary": "Revises the Upper Tier plan reference and Article 5: adds winter sidewalk maintenance to the Upper Tier Association's duties. Sidewalk repair is the Town of Essex's responsibility. Recorded Volume 969, Pages 309–310.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "EACA policies",
+   "title": "Certificate and Articles of Incorporation, Ethan Allen Condominium Association, Inc.",
+   "date": "2016-11-15",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=91",
+   "summary": "Vermont domestic nonprofit (mutual benefit) corporation, effective November 15, 2016. POS Attachment F.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Budgets",
+   "title": "Projected budgets, Ethan Allen Condominium and Upper Tier Condominium (Declarant estimate)",
+   "date": "2016-12",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=93",
+   "summary": "Projected first-year budgets prepared by the Declarant in 2016 dollars. Not an adopted budget. POS Attachment G.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Contracts",
+   "title": "Form of warranty deed and Agreement Concerning Statute of Limitations for Warranties",
+   "date": "2016-12",
+   "file": "docs/2016-12-16-public-offering-statement.pdf#page=83",
+   "summary": "Forms used at the Declarant's original unit sales. POS Attachments D and E, PDF pages 83–90.",
+   "source": "2016 Public Offering Statement",
+   "added": "2026-12-14"
+  },
+  {
+   "category": "Budgets",
+   "title": "Alternative 2027 budget proposal ($350 a month)",
+   "date": "2026-11",
+   "file": "docs/2026-11-alternative-2027-budget-proposal.pdf",
+   "summary": "Prepared by homeowner JoAnne Rice for the November 9, 2026 meeting, as a homeowner and not as an EACA Board member. Proposes $350 a month instead of the $415 in PMA’s suggested 2027 budget. Compares the two budgets line by line, including a lower-cost insurance quote, and lists past savings. 4 pages.",
+   "source": "JoAnne Rice",
+   "added": "2026-12-16"
+  }
+ ]
 }
