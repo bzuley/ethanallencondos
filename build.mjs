@@ -96,7 +96,7 @@ const render = (dir, file, portal) => {
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
   // Portal pages open with a full-width header: the title and lede over a softened photo.
-  if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>)/, (_, head) => {
+  if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="guideCount"[^>]*><\/p>)?)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";
     return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>`;
   });

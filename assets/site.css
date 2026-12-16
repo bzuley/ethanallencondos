@@ -709,3 +709,6 @@ mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .dir-tile:hover .dir-tile-arrow{transform:translateX(4px)}
 .contact-note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:.9375rem;line-height:1.55}
 .contact-note a{overflow-wrap:anywhere}
+.hero .hero-search{margin:20px 0 0;max-width:560px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+.hero .guide-count{margin:8px 0 0;color:inherit;opacity:.85}
+.toc-label{margin:20px 0 8px;font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
