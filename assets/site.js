@@ -206,3 +206,45 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   });
   q.after(b);
 });
+
+// Homeowner guide: in-page search. Hides chapters and directory entries that don't match, and highlights matches.
+{
+  const q = document.getElementById("guideQ");
+  if (q) {
+    const main = document.getElementById("main");
+    const secs = [...main.querySelectorAll("section[id]")];
+    const extra = [...main.querySelectorAll(".org-cta, .org-cta + .cite")];
+    const count = document.getElementById("guideCount");
+    const unmark = () => main.querySelectorAll("mark.gq").forEach((m) => { const t = document.createTextNode(m.textContent); m.replaceWith(t); t.parentNode.normalize(); });
+    const markIn = (el, terms) => {
+      const re = new RegExp("(" + terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentNode.closest("script,style,svg,mark") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      for (const n of nodes) {
+        if (!re.test(n.data)) continue; re.lastIndex = 0;
+        const f = document.createDocumentFragment(); let last = 0;
+        n.data.replace(re, (m, _g, i) => { f.append(n.data.slice(last, i)); const k = document.createElement("mark"); k.className = "gq"; k.textContent = m; f.append(k); last = i + m.length; });
+        f.append(n.data.slice(last)); n.replaceWith(f);
+      }
+    };
+    let timer;
+    q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 150); });
+    function run() {
+      unmark();
+      const terms = q.value.toLowerCase().split(/\s+/).filter((t) => t.length > 1);
+      main.querySelectorAll(".guide-hide").forEach((e) => e.classList.remove("guide-hide"));
+      if (!terms.length) { count.textContent = ""; return; }
+      const has = (el) => { const t = el.textContent.toLowerCase(); return terms.every((x) => t.includes(x)); };
+      let n = 0;
+      for (const s of secs) {
+        if (!has(s)) { s.classList.add("guide-hide"); continue; }
+        n++;
+        s.querySelectorAll(".directory > li, .dir-search > li").forEach((li) => { if (!has(li)) li.classList.add("guide-hide"); });
+        s.querySelectorAll("ul.directory, ul.dir-search").forEach((u) => { if (!u.querySelector("li:not(.guide-hide)")) { u.classList.add("guide-hide"); const h = u.previousElementSibling; if (h && h.tagName === "H3") h.classList.add("guide-hide"); else if (h && h.previousElementSibling && h.previousElementSibling.tagName === "H3") { h.classList.add("guide-hide"); h.previousElementSibling.classList.add("guide-hide"); } } });
+        markIn(s, terms);
+      }
+      extra.forEach((e) => e.classList.add("guide-hide"));
+      count.textContent = n ? `${n} ${n === 1 ? "chapter matches" : "chapters match"} “${q.value.trim()}”` : `Nothing in the guide matches “${q.value.trim()}”. Try the full portal search.`;
+    }
+  }
+}
