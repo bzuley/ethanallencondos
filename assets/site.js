@@ -2,6 +2,8 @@
 // All data is inserted as text (escaped), never as raw HTML.
 {
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Vermont statute citations ("§ 1-204") link to the Legislature's site, as build.mjs does for pages.
+  const statutes = (h) => /§/.test(h) ? h.replace(/(?<![\d\w.-])([1-6])-(\d{3})(?![\d\w])/g, (m, a, n) => `<a class="statute" href="https://legislature.vermont.gov/statutes/section/27A/00${a}/00${n}" target="_blank" rel="noopener">${m}</a>`) : h;
   const $ = (id) => document.getElementById(id);
   const getJSON = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
   const money = (n) => n == null ? "—" : "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -102,7 +104,7 @@
           .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         if (q && !items.length) return "";
         const id = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Document</th><th>Source / notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${esc(d.date ? fmt(d.date) : "Undated")}</td><td>${link(d)}</td><td>${esc(d.summary || "")}${d.source ? ` <small class="cite">Source: ${esc(d.source)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">No ${esc(cat.toLowerCase())} have been obtained for this archive yet.</p>`}</section>`;
+        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Document</th><th>Source / notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${esc(d.date ? fmt(d.date) : "Undated")}</td><td>${link(d)}</td><td>${statutes(esc(d.summary || ""))}${d.source ? ` <small class="cite">Source: ${esc(d.source)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">No ${esc(cat.toLowerCase())} have been obtained for this archive yet.</p>`}</section>`;
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };

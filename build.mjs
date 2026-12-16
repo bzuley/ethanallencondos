@@ -62,13 +62,37 @@ const strip = (html) =>
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/g, " ")
     .replace(/\s+/g, " ").trim();
 
+// Vermont statute citations link to the official text on the Legislature's website.
+// "§ 3-122" (27A V.S.A., the Common Interest Ownership Act) -> statutes/section/27A/003/00122;
+// "27 V.S.A. §§ 1331" (the older Condominium Ownership Act) -> statutes/section/27/015/01331.
+// Only text outside tags and outside existing links is changed.
+const VT = "https://legislature.vermont.gov/statutes/";
+const vtLink = (href, text) => `<a class="statute" href="${VT}${href}" target="_blank" rel="noopener">${text}</a>`;
+const linkStatutes = (html) => {
+  let inLink = 0;
+  return html.split(/(<[^>]+>)/).map((part) => {
+    if (part.startsWith("<")) {
+      if (/^<a[\s>]/i.test(part)) inLink++;
+      else if (/^<\/a>/i.test(part)) inLink = Math.max(0, inLink - 1);
+      return part;
+    }
+    if (inLink || !/§|[Ss]ection|V\.S\.A\./.test(part)) return part;
+    let t = part.replace(/(?<![\d\w.-])([1-6])-(\d{3})(?![\d\w])/g, (m, a, n) => vtLink(`section/27A/00${a}/00${n}`, m));
+    if (/27 V\.S\.A\./.test(t)) {
+      t = t.replace(/(?<![\d\w.-])(13\d\d)(?![\d\w])/g, (m) => vtLink(`section/27/015/0${m}`, m))
+        .replace(/27 V\.S\.A\. chapter 15/g, (m) => vtLink("chapter/27/015", m));
+    }
+    return t;
+  }).join("");
+};
+
 const index = [];
 const render = (dir, file, portal) => {
   const raw = readFileSync(`${dir}/${file}`, "utf8");
   const m = raw.match(/^<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*-->/);
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
-  let body = raw.slice(m[0].length);
+  let body = linkStatutes(raw.slice(m[0].length));
   // Portal pages open with a full-width header: the title and lede over a softened photo.
   if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";

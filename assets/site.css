@@ -485,3 +485,6 @@ body.portal main,body.account main{padding-top:0}
 .hero-page .lede{margin:0;max-width:52ch;color:color-mix(in srgb,var(--ink) 82%,transparent)}
 .hero-page .cite{color:color-mix(in srgb,var(--ink) 65%,transparent)}
 @media (max-width:700px){.hero-page{min-height:0;padding:110px 0 28px}}
+/* Links to Vermont statutes */
+a.statute{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:3px}
+a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-color:currentColor}
