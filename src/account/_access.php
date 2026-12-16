@@ -19,7 +19,7 @@ function access_page($o = []) {
 </form>
 <form id="request" class="form-card" method="post" action="request.php">' . csrf_field() . '
   <h2>Request an account</h2>
-  <p class="form-sub">For owners of the 19 Ethan Allen Condominium homes. Each request is checked by hand, and you’ll get an email once it’s approved.</p>
+  <p class="form-sub">For owners of the 19 Ethan Allen Condominium homes. Each request is checked individually, and you’ll get an email once it’s approved.</p>
   ' . ($o['req_error'] ? msg(h($o['req_error']), 'error') : '') . '
   <label for="r-name">Full name</label>
   <input id="r-name" name="name" autocomplete="name" required maxlength="100" value="' . h($v['name']) . '">
