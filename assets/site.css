@@ -543,3 +543,16 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
   footer .foot-contact + p:not(.foot-contact){margin:12px 0 0;font-size:.875rem;color:var(--soft)}
   footer .copyright{text-align:center;margin-top:28px}
 }
+/* Infographic follows the light/dark setting */
+.org{--o-line:color-mix(in srgb,var(--ink) 45%,transparent);--o-strong:color-mix(in srgb,var(--ink) 65%,transparent);--o-fill:color-mix(in srgb,var(--ink) 4%,transparent);background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.org-tier,.org-unit,.org-assoc{border-color:var(--o-line)}
+.org-ours,.org-assoc,.org-people{border-color:var(--o-strong);background:var(--o-fill)}
+.org-sub{color:color-mix(in srgb,var(--ink) 90%,transparent)}
+.org-small{color:var(--soft)}
+.org hr{border-top-color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.org-arrow::before,.org-arrow::after{border-color:var(--ink)}
+.org-elect{color:var(--soft)}
+.org-elect::after{color:var(--ink)}
+.org figcaption{color:var(--soft)}
+.org figcaption a{color:var(--ink)}
+.org{background:var(--grad-soft)}
