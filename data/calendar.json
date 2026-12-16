@@ -10,6 +10,33 @@
       "notes": "Zoom link not yet posted.",
       "start": "18:00",
       "end": "19:00"
+    },
+    {
+      "date": "2027-05-17",
+      "title": "Homeowners' meeting",
+      "time": "6:00 PM",
+      "start": "18:00",
+      "end": "19:00",
+      "type": "Owners' meeting",
+      "notes": "Location not yet posted."
+    },
+    {
+      "date": "2027-08-16",
+      "title": "Homeowners' meeting (2027 Annual Budget Prep)",
+      "time": "6:00 PM",
+      "start": "18:00",
+      "end": "19:00",
+      "type": "Owners' meeting",
+      "notes": "Location not yet posted."
+    },
+    {
+      "date": "2027-11-08",
+      "title": "Annual Meeting",
+      "time": "6:00 PM",
+      "start": "18:00",
+      "end": "19:00",
+      "type": "Annual meeting",
+      "notes": "Location not yet posted."
     }
   ],
   "recurring": []
