@@ -654,3 +654,6 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .review blockquote.clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .read-more{border:0;background:none;padding:0;margin:0 0 4px;font:inherit;font-size:.875rem;font-weight:700;color:var(--accent);cursor:pointer}
 .read-more:hover{text-decoration:underline}
+.callout-quote{margin:14px 0;padding:12px 18px;border-left:3px solid var(--tone);background:color-mix(in srgb,var(--tone) 6%,transparent);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:1.25rem;line-height:1.4}
+.callout-quote .cite{font-family:"Plus Jakarta Sans",ui-sans-serif,sans-serif;font-size:.8125rem}
+#management .callout{margin:8px 0 24px}
