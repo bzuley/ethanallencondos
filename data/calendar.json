@@ -4,7 +4,7 @@
     {
       "date": "2027-02-22",
       "time": "6:00 PM",
-      "title": "Homeowners' meeting",
+      "title": "Association meeting",
       "type": "Owners' meeting",
       "location": "Zoom",
       "notes": "Zoom link not yet posted.",
@@ -13,7 +13,7 @@
     },
     {
       "date": "2027-05-17",
-      "title": "Homeowners' meeting",
+      "title": "Association meeting",
       "time": "6:00 PM",
       "start": "18:00",
       "end": "19:00",
@@ -23,7 +23,7 @@
     },
     {
       "date": "2027-08-16",
-      "title": "Homeowners' meeting (2027 Annual Budget Prep)",
+      "title": "Budget preparation",
       "time": "6:00 PM",
       "start": "18:00",
       "end": "19:00",
@@ -33,7 +33,7 @@
     },
     {
       "date": "2027-11-08",
-      "title": "Annual Meeting",
+      "title": "Annual meeting",
       "time": "6:00 PM",
       "start": "18:00",
       "end": "19:00",
