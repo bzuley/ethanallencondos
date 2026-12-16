@@ -667,3 +667,6 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .callout:not(.callout-alert){--tone:#b07a12;--ink:#0f1a14;--soft:#4f5a52;--line:rgba(15,26,20,.12);--panel:#fff8dc;border:0;background:linear-gradient(120deg,#fff7d1 0%,#fde7a3 55%,#fbdcc0 100%);color:var(--ink)}
 .pay-panel{--ink:#0f1a14;--soft:#4a5a51;--line:rgba(15,26,20,.13);--bg:#fff;--accent:#1f6f5c;color:var(--ink);border:0;background:linear-gradient(120deg,#dcf5e8 0%,#bce8d2 55%,#cfe7f2 100%)}
 .pay-panel a{color:var(--ink)}
+.pay-panel{--accent:#0f4a38;--c-ink:#0f4a38}
+section.pay-panel > h2{color:#0b3d2e;font-size:clamp(2rem,4.4vw,2.75rem);line-height:1.05;letter-spacing:-.015em;margin-bottom:16px}
+.pay-panel .pay-addr{border-left-color:#0f4a38;background:rgba(15,74,56,.08)}
