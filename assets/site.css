@@ -528,3 +528,18 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .portal-questions{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
 .portal-questions li{position:relative;padding:14px 16px 14px 44px;border-radius:14px;background:var(--panel);font-weight:600;line-height:1.4}
 .portal-questions li::before{content:"?";position:absolute;left:14px;top:13px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--c-ink) 15%,transparent);color:var(--c-ink);font-size:.75rem;font-weight:800}
+/* Footer on phones: centered emblem and name, contact card with tap-friendly rows */
+@media (max-width:600px){
+  footer .wrap{padding:40px 18px 24px}
+  footer .foot-cols{gap:22px;text-align:center}
+  .foot-rider-col{display:flex;justify-content:center}
+  .foot-rider{width:118px;max-width:118px;margin:0}
+  footer .foot-cols > div:nth-child(2) h2{font-family:var(--serif);font-weight:400;font-size:2rem;line-height:1.05;letter-spacing:-.01em;margin-bottom:8px}
+  footer .foot-cols > div:nth-child(2) p{margin-left:auto;margin-right:auto}
+  footer .foot-cols > div:nth-child(3){text-align:left;padding:20px;border-radius:22px;background:color-mix(in srgb,var(--bg) 72%,transparent);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  footer .foot-cols > div:nth-child(3) p{max-width:none}
+  footer .foot-contact{margin:0 0 8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--panel)}
+  footer .foot-contact a:not(.call-btn){flex:1;border:0;font-size:1rem}
+  footer .foot-contact + p:not(.foot-contact){margin:12px 0 0;font-size:.875rem;color:var(--soft)}
+  footer .copyright{text-align:center;margin-top:28px}
+}
