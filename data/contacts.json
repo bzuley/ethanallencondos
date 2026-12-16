@@ -35,9 +35,9 @@
  "organizations": [
   {
    "id": "board",
-   "name": "Ethan Allen Condominium Association, Inc. (EACA Board of Directors)",
-   "role": "Vermont nonprofit mutual-benefit corporation, effective November 15, 2016. Acts through its EACA Board of at least three unit owners (Bylaws §§ 2.1, 3.1). The Bylaws place its office at the condominium property on Ethan Allen Avenue unless the EACA Board designates another place (§ 1.3).",
-   "source": "Certificate of Incorporation and Bylaws, 2016 Public Offering Statement",
+   "name": "EACA Board",
+   "role": "Governance, budgets, rules and records requests.",
+   "source": "",
    "members": [
     {
      "name": "Nicole Clayton",
@@ -60,12 +60,12 @@
      "email": "sunergy.vt@gmail.com"
     }
    ],
-   "note": "Upper Tier issues (shared roads, parking, and underground water and sewer lines): contact the EACA Board first. The EACA Board represents our condominium in the Upper Tier Association, where it casts our 2 of 3 votes. Champlain Housing Trust (CHT), the other Upper Tier owner, can also be reached at amy.demetrowitz@champlainhousingtrust.org."
+   "note": "Upper Tier issues (roads, parking, water and sewer lines): contact the EACA Board first. CHT: amy.demetrowitz@champlainhousingtrust.org"
   },
   {
    "id": "pma",
    "name": "Michaud’s Property Management Associates, Inc. (PMA)",
-   "role": "Michaud’s Property Management Associates, Inc., self-branded as PMA, has been hired by the EACA Board to assist with management. Its specific duties are set by its management contract, which has not yet been obtained for this site.",
+   "role": "Maintenance and repairs.",
    "source": "",
    "phone": "(802) 860-3315",
    "email": "rob@vtpma.com",
@@ -74,8 +74,8 @@
   {
    "id": "town",
    "name": "Town of Essex",
-   "role": "Land records (the Declaration is recorded at Volume 969, Pages 311–339, and the Upper Tier Declaration at Volume 948, Page 398), zoning and permits, public water and sewer service, public works (sidewalk repair and replacement under the Upper Tier First Amendment), animal control, and non-emergency police and fire. The condominium is in the Town of Essex.",
-   "source": "2016 Public Offering Statement",
+   "role": "Land records, permits, water and sewer, public works.",
+   "source": "",
    "address": "81 Main Street, Essex Junction, VT 05452",
    "offices": [
     {
