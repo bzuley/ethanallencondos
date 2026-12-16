@@ -3,27 +3,21 @@
  "board": [
   {
    "office": "President",
-   "name": "",
-   "term": "",
-   "source": ""
-  },
-  {
-   "office": "Vice President",
-   "name": "",
-   "term": "",
-   "source": ""
+   "name": "Nicole Clayton",
+   "term": "Board term expires at the 2027 annual meeting",
+   "source": "Bylaws § 4.4"
   },
   {
    "office": "Treasurer",
-   "name": "",
-   "term": "",
-   "source": ""
+   "name": "Randy Bullis",
+   "term": "Board term expires at the 2028 annual meeting",
+   "source": "Bylaws § 4.6"
   },
   {
    "office": "Secretary",
-   "name": "",
-   "term": "",
-   "source": ""
+   "name": "Lydia Moreman",
+   "term": "Board term expires at the 2029 annual meeting",
+   "source": "Bylaws § 4.5"
   }
  ],
  "organizations": [
