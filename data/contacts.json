@@ -76,7 +76,21 @@
    "id": "town",
    "name": "Town of Essex",
    "role": "Land records (the Declaration is recorded at Volume 969, Pages 311–339, and the Upper Tier Declaration at Volume 948, Page 398), zoning and permits, public water and sewer service, public works (sidewalk repair and replacement under the Upper Tier First Amendment), animal control, and non-emergency police and fire. The condominium is in the Town of Essex.",
-   "source": "2016 Public Offering Statement"
+   "source": "2016 Public Offering Statement",
+   "address": "81 Main Street, Essex Junction, VT 05452",
+   "offices": [
+    {
+     "label": "Main / Town Manager",
+     "phone": "(802) 878-1341",
+     "email": "manager@essex.org"
+    },
+    {
+     "label": "Town Clerk",
+     "phone": "(802) 879-0413",
+     "email": "clerk@essex.org"
+    }
+   ],
+   "website": "https://www.essexvt.gov/"
   }
  ]
 }
