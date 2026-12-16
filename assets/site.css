@@ -622,3 +622,4 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
   .flow-yes{justify-self:center;width:2px;height:18px}
   .flow-yes::after{right:auto;left:50%;top:auto;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top:7px solid color-mix(in srgb,var(--t) 50%,transparent);border-bottom:0}
 }
+.flow-who a{overflow-wrap:anywhere}
