@@ -556,3 +556,23 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .org figcaption{color:var(--soft)}
 .org figcaption a{color:var(--ink)}
 .org{background:var(--grad-soft)}
+/* Declaration and Bylaws full text */
+.dl-meta{display:inline-block;margin-left:12px;color:var(--soft);font-size:.9375rem}
+.legal-toc{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:28px 0;padding:22px 24px;border-radius:20px;background:var(--grad-soft);border:1px solid var(--line)}
+.legal-toc .toc-h{font-size:1.25rem;margin:0 0 8px}
+.legal-toc ol{list-style:none;margin:0;padding:0;font-size:.9375rem;line-height:1.5}
+.legal-toc li{margin:4px 0}
+.legal{margin-top:40px;font-size:1.0625rem;line-height:1.7}
+.legal-title{font-family:var(--serif)}
+.legal-title{font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.15;margin:0 0 18px;scroll-margin-top:90px}
+.legal p{margin:0 0 .9em}
+.legal .li1{padding-left:1.6em}
+.legal .li2{padding-left:3.2em}
+.legal .sec{scroll-margin-top:90px}
+.legal-art{scroll-margin-top:90px}
+.legal-art h2{font-family:var(--serif);font-weight:400;font-size:1.75rem;line-height:1.15;margin:40px 0 14px}
+.legal-art .art-num{display:block;font:700 .75rem "Plus Jakarta Sans",ui-sans-serif,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink)}
+.legal .unit-table{font-family:"Plus Jakarta Sans",ui-sans-serif,sans-serif;font-size:.9375rem}
+.legal-end{color:var(--soft);font-style:italic}
+#bylaws{border-top:1px solid var(--line);padding-top:32px}
+@media (max-width:700px){.legal-toc{grid-template-columns:1fr}.legal{font-size:1rem}.dl-meta{display:block;margin:10px 0 0}}
