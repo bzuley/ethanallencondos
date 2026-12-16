@@ -104,7 +104,7 @@
           .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         if (q && !items.length) return "";
         const id = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">No ${esc(cat.toLowerCase())} have been obtained for this archive yet.</p>`}</section>`;
+        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</section>`;
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };
