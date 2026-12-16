@@ -685,3 +685,7 @@ section.pay-panel > h2{color:#0b3d2e;font-size:clamp(2rem,4.4vw,2.75rem);line-he
 .dir-big{font-size:1.25rem;font-weight:700}
 .directory li{position:relative;padding-left:58px}
 .dir-icon{position:absolute;left:16px;top:15px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dir-search{list-style:none;padding:0;margin:8px 0 16px;border-top:1px solid var(--line)}
+.dir-search li{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dir-search span{font-weight:700}
+@media (max-width:520px){.dir-search li{grid-template-columns:1fr}}
