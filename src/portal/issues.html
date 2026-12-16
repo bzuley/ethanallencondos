@@ -1,0 +1,22 @@
+<!-- title: Community issues | description: Raise an issue, vote thumbs up or down, and comment. Only totals are shown, and comments are anonymous. -->
+<h1>Community <em>issues</em></h1>
+<p class="lede">Raise an issue, vote thumbs up or down, and comment. Only totals are shown, and no names appear anywhere.</p>
+
+<section id="raise">
+<h2>Raise an issue</h2>
+<form id="issueForm" class="issue-form">
+  <label for="issueTitle">Title</label>
+  <input id="issueTitle" name="title" maxlength="120" required placeholder="A short summary">
+  <label for="issueBody">Explanation</label>
+  <textarea id="issueBody" name="body" rows="4" maxlength="2000" required placeholder="What is the issue, and what would you like to happen?"></textarea>
+  <button type="submit" class="btn">Post issue</button>
+  <p id="issueMsg" class="issue-msg" role="status"></p>
+</form>
+<p class="cite">Anyone signed in can post. Please keep it about EACA matters, and leave out other people’s private information. You can delete your own posts and comments.</p>
+</section>
+
+<section id="issues">
+<h2>Issues</h2>
+<div class="issue-sort" role="group" aria-label="Sort issues"><button type="button" data-sort="top" aria-pressed="true">Most support</button><button type="button" data-sort="new" aria-pressed="false">Newest</button></div>
+<div id="issueList"><p>Loading…</p></div>
+</section>

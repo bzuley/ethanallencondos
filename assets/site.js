@@ -263,3 +263,64 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     }
   }
 }
+
+// Community issues (issues.html): post, vote thumbs up or down, comment. Data from account/issues.php.
+{
+  const list = document.getElementById("issueList");
+  if (list) {
+    const API = "../account/issues.php";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const para = (s) => esc(s).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+    const date = (d) => { const [y, m, dd] = String(d).split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
+    const up = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></svg>';
+    const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg>';
+    let state = { issues: [], csrf: "" }, sort = "top", open = new Set();
+    const msg = document.getElementById("issueMsg");
+    const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
+    const call = (data) => {
+      const body = new URLSearchParams({ ...data, csrf: state.csrf });
+      return fetch(API, { method: data ? "POST" : "GET", body: data ? body : undefined, credentials: "same-origin", headers: data ? { "Content-Type": "application/x-www-form-urlencoded" } : {} })
+        .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; }));
+    };
+    const render = () => {
+      const items = [...state.issues].sort(sort === "new" ? (a, b) => b.created.localeCompare(a.created) || 0 : (a, b) => (b.up - b.down) - (a.up - a.down) || b.up - a.up);
+      if (!items.length) { list.innerHTML = '<p class="issue-empty">No issues yet. Be the first to raise one.</p>'; return; }
+      list.innerHTML = items.map((x) => `<article class="issue" data-id="${esc(x.id)}">
+        <div class="issue-main"><h3>${esc(x.title)}</h3><div class="issue-body">${para(x.body)}</div>
+        <p class="issue-meta">Posted ${date(x.created)}${x.mine ? " · by you" : ""}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
+        <div class="issue-votes">
+          <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
+          <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
+        </div>
+        <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
+          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${date(c.created)}${c.mine ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Delete</button>` : (state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Remove</button>` : "")}</p></li>`).join("")}</ul>
+          <form class="comment-form"><label class="sr" for="c-${esc(x.id)}">Add an anonymous comment</label><textarea id="c-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add an anonymous comment"></textarea><button type="submit" class="btn">Comment</button></form>
+        </details></article>`).join("");
+    };
+    const load = (p) => p.then((j) => { state = j; render(); }).catch((e) => { list.innerHTML = `<p class="missing">${esc(e.message)}</p>`; });
+    load(call());
+    document.querySelectorAll(".issue-sort button").forEach((b) => b.addEventListener("click", () => {
+      sort = b.dataset.sort; document.querySelectorAll(".issue-sort button").forEach((o) => o.setAttribute("aria-pressed", String(o === b))); render();
+    }));
+    document.getElementById("issueForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const f = e.target;
+      say("Posting…");
+      call({ action: "create", title: f.title.value, body: f.body.value }).then((j) => { state = j; sort = "new"; document.querySelectorAll(".issue-sort button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.sort === "new"))); render(); f.reset(); say("Posted."); })
+        .catch((err) => say(err.message, true));
+    });
+    list.addEventListener("click", (e) => {
+      const art = e.target.closest(".issue"); if (!art) return; const id = art.dataset.id; const x = state.issues.find((i) => i.id === id);
+      const t = e.target.closest(".thumb");
+      if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
+      if (e.target.closest("[data-del]") && confirm("Delete this issue and its comments?")) { load(call({ action: "delete", id })); return; }
+      const dc = e.target.closest("[data-delc]");
+      if (dc && confirm("Delete this comment?")) { open.add(id); load(call({ action: "delete", id, cid: dc.dataset.delc })); }
+    });
+    list.addEventListener("toggle", (e) => { const art = e.target.closest(".issue"); if (art) e.target.open ? open.add(art.dataset.id) : open.delete(art.dataset.id); }, true);
+    list.addEventListener("submit", (e) => {
+      e.preventDefault(); const art = e.target.closest(".issue"); const ta = e.target.querySelector("textarea");
+      open.add(art.dataset.id);
+      call({ action: "comment", id: art.dataset.id, text: ta.value }).then((j) => { state = j; render(); }).catch((err) => alert(err.message));
+    });
+  }
+}
