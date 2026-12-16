@@ -494,3 +494,7 @@ a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-c
 .cta-rights{background:linear-gradient(120deg,#e2f1e8 0%,#dbe7f7 55%,#ece0f5 100%)}
 .cta-card p{margin:0}
 @media (min-width:960px){body.public section.plain > .cta-card,body.public section.plain > .cta-card+.cite{grid-column:1 / -1}}
+/* Borderless panels and meeting cards */
+.panel{border:0}
+.events li,.panel .events li{border:0}
+@media (max-width:560px){.events li{grid-template-columns:1fr;gap:4px}}
