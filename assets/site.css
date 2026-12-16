@@ -663,7 +663,7 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .pma-help a{font-weight:600}
 .pma-bbb{margin-top:16px !important;padding-top:14px;border-top:1px solid var(--line)}
 
-/* Color system, same in light and dark: information = yellow (.callout), voter rights = pink (.cta-card / .org-cta), money = mint (.pay-panel, .pma-card) */
+/* Color system, same in light and dark: information = yellow (.callout), voter rights = pink (.cta-card / .org-cta), Michaud’s (PMA) = mint (.pma-card, .pay-panel since dues go to PMA) */
 .callout:not(.callout-alert){--tone:#b07a12;--ink:#0f1a14;--soft:#4f5a52;--line:rgba(15,26,20,.12);--panel:#fff8dc;border:0;background:linear-gradient(120deg,#fff7d1 0%,#fde7a3 55%,#fbdcc0 100%);color:var(--ink)}
 .pay-panel{--ink:#0f1a14;--soft:#4a5a51;--line:rgba(15,26,20,.13);--bg:#fff;--accent:#1f6f5c;color:var(--ink);border:0;background:linear-gradient(120deg,#dcf5e8 0%,#bce8d2 55%,#cfe7f2 100%)}
 .pay-panel a{color:var(--ink)}
