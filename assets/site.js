@@ -189,3 +189,20 @@ document.querySelectorAll('input[type="password"]').forEach((input) => {
   input.form && input.form.addEventListener("submit", () => set(false));
   wrap.appendChild(btn);
 });
+
+// "Read more" for long quoted reviews.
+document.querySelectorAll(".review blockquote").forEach((q) => {
+  q.classList.add("clamped");
+  if (q.scrollHeight <= q.clientHeight + 2) { q.classList.remove("clamped"); return; }
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "read-more";
+  b.textContent = "Read more";
+  b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", () => {
+    const open = q.classList.toggle("clamped") === false;
+    b.textContent = open ? "Show less" : "Read more";
+    b.setAttribute("aria-expanded", String(open));
+  });
+  q.after(b);
+});
