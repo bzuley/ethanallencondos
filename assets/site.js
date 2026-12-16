@@ -165,3 +165,27 @@
     if ($("contacts")) $("contacts").innerHTML = organizations.map((o) => `<div class="card" id="${esc(o.id)}"><h3>${esc(o.name)}</h3><p>${esc(o.role)}</p>${["phone", "email", "hours", "address", "website"].map((k) => o[k] ? `<p><strong>${k[0].toUpperCase() + k.slice(1)}:</strong> ${k === "website" ? `<a href="${esc(o[k])}">${esc(o[k])}</a>` : k === "email" ? `<a href="mailto:${esc(o[k])}">${esc(o[k])}</a>` : k === "phone" ? `<a href="tel:${esc(o[k].replace(/[^0-9+]/g, ""))}">${esc(o[k])}</a>` : esc(o[k])}</p>` : "").join("")}${!o.phone && !o.email && !o.address ? `<p class="missing">Contact details have not been confirmed.</p>` : ""}${o.source ? `<p class="cite">Source: ${esc(o.source)}</p>` : ""}</div>`).join("");
   }).catch(() => { fail($("contacts"), "Contacts"); fail($("boardList"), "EACA Board list"); });
 }
+
+// Show/hide button for every password field.
+document.querySelectorAll('input[type="password"]').forEach((input) => {
+  const wrap = document.createElement("div");
+  wrap.className = "pw-wrap";
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "pw-toggle";
+  const eye = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const off = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
+  const set = (shown) => {
+    input.type = shown ? "text" : "password";
+    btn.innerHTML = shown ? off : eye;
+    btn.setAttribute("aria-label", shown ? "Hide password" : "Show password");
+    btn.setAttribute("aria-pressed", shown ? "true" : "false");
+  };
+  set(false);
+  btn.addEventListener("click", () => { set(input.type === "password"); input.focus(); });
+  // Hide it again before the form is sent, so the browser doesn't save it as plain text.
+  input.form && input.form.addEventListener("submit", () => set(false));
+  wrap.appendChild(btn);
+});

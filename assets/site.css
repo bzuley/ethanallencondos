@@ -585,3 +585,8 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .access .form-msg{margin:6px 0}
 .access .btn-alt{background:var(--ink);color:var(--bg)}
 @media (max-width:760px){.access{grid-template-columns:1fr}}
+.pw-wrap{position:relative}
+.form-card .pw-wrap input{padding-right:52px}
+.pw-toggle{position:absolute;top:50%;right:4px;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--soft);cursor:pointer}
+.pw-toggle:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.pw-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
