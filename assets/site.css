@@ -501,3 +501,5 @@ a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-c
 .pay-panel{margin-top:clamp(48px,7vw,80px)}
 .pay-panel + .home-panels{margin-top:20px}
 .pay-panel p{max-width:60ch}
+.events li{position:relative;padding-right:62px}
+.events .ev-cal{position:absolute;top:12px;right:12px;color:var(--c-ink)}
