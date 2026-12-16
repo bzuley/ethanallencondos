@@ -33,7 +33,6 @@ const PORTAL_NAV = [
   ["calendar.html", "Calendar"],
   ["contact.html", "Contact"],
   ["directory.html", "Service directory"],
-  ["faq.html", "Q&A"],
 ];
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
