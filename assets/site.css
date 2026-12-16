@@ -624,8 +624,8 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 }
 .flow-who a{overflow-wrap:anywhere}
 /* PMA card */
-.pma-card{--pma:#8c7650;padding:clamp(20px,3vw,32px);border-radius:20px;background:color-mix(in srgb,var(--pma) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--pma) 45%,var(--line));border-top:6px solid var(--pma)}
-.pma-card .review{background:color-mix(in srgb,var(--pma) 3%,var(--bg))}
+.pma-card{--pma:#1f6f5c;--ink:#0f1a14;--soft:#4a5a51;--line:rgba(15,26,20,.13);--bg:#fff;--panel:#f3faf6;--accent:#1f6f5c;color:var(--ink);padding:clamp(22px,3.5vw,36px);border-radius:20px;border:0;background:linear-gradient(120deg,#dcf5e8 0%,#bce8d2 55%,#cfe7f2 100%)}
+.pma-card .review{background:rgba(255,255,255,.72);border-color:rgba(15,26,20,.08)}
 .pma-name{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;margin:0 0 8px}
 .pma-head p:not(.pma-name){max-width:65ch;margin:0 0 10px}
 .pma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;margin:22px 0 16px;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--pma) 22%,transparent)}
@@ -663,3 +663,6 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .pma-help p{margin:0;padding:0 0 0 14px;border-left:2px solid var(--line);line-height:1.55}
 .pma-help a{font-weight:600}
 .pma-bbb{margin-top:16px !important;padding-top:14px;border-top:1px solid var(--line)}
+
+/* Announcement: pastel yellow in both modes */
+.callout:not(.callout-info):not(.callout-alert){--tone:#b07a12;--ink:#0f1a14;--soft:#4f5a52;--line:rgba(15,26,20,.12);--panel:#fff8dc;border:0;background:linear-gradient(120deg,#fff7d1 0%,#fde7a3 55%,#fbdcc0 100%);color:var(--ink)}
