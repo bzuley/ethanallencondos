@@ -465,3 +465,14 @@ body.sec-index main{padding-top:0}
 .panel-link span{display:inline-block;transition:transform .2s}.panel-link:hover span{transform:translateX(4px)}
 .events time{font-family:var(--serif);font-weight:400;font-size:1.25rem;line-height:1.15}
 .events time small{font-family:"Plus Jakarta Sans",sans-serif;font-size:0.8125rem;color:var(--soft)}
+/* Key documents list on the portal landing page */
+.key-docs{list-style:none;padding:0!important;margin:0 0 10px}
+.key-docs li{margin:0;border-top:1px solid var(--line)}
+.key-docs li:first-child{border-top:0}
+.key-docs a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:12px 4px;text-decoration:none;border-radius:12px}
+.key-docs a::after{content:"→";grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--c-ink);font-weight:700;transition:transform .2s}
+.key-docs a:hover::after{transform:translateX(4px)}
+.key-docs a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.key-docs strong{font-weight:650}
+.key-docs span{font-size:0.9062rem;color:var(--soft);line-height:1.45}
+.home-panels{align-items:start}
