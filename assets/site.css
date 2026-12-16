@@ -719,3 +719,4 @@ mark.gq{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .assess-kind{font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .assess-what{font-family:var(--serif);font-size:1.5rem;line-height:1.15;margin-bottom:12px!important}
 .steps{padding-left:1.4em}.steps li{margin-bottom:6px}
+.quote-plain{--tone:var(--accent)}
