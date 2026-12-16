@@ -626,7 +626,7 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 /* PMA card */
 .pma-card{padding:clamp(20px,3vw,32px);border-radius:24px;background:color-mix(in srgb,#1f6f5c 7%,var(--bg));border:1px solid color-mix(in srgb,#1f6f5c 28%,transparent)}
 .pma-name{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;margin:0 0 8px}
-.pma-head p:not(.pma-name){max-width:65ch;margin:0}
+.pma-head p:not(.pma-name){max-width:65ch;margin:0 0 10px}
 .pma-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;margin:22px 0 16px;padding-top:20px;border-top:1px solid color-mix(in srgb,#1f6f5c 20%,transparent)}
 .pma-grid h3{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:color-mix(in srgb,#1f6f5c 80%,var(--ink))}
 .pma-grid p{margin:0 0 10px;line-height:1.55}
