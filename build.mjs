@@ -22,17 +22,20 @@ const BANDS = {
 const PORTAL_NAV = [
   ["../index.html", "Home"],
   ["index.html", "Member portal"],
+  "Learn",
   ["guide.html", "Homeowner guide"],
   ["governance.html", "Governance"],
   ["finances.html", "Finances"],
   ["maintenance.html", "Maintenance"],
-  ["participation.html", "Participation"],
-  ["issues.html", "Community issues"],
   ["history.html", "History"],
-  ["documents.html", "Document library"],
+  "Take part",
+  ["participation.html", "Participation"],
   ["calendar.html", "Calendar"],
-  ["contact.html", "Contact EACA Board"],
+  ["issues.html", "Community issues"],
+  "Resources",
+  ["documents.html", "Document library"],
   ["directory.html", "Service directory"],
+  ["contact.html", "Contact EACA Board"],
 ];
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
@@ -120,7 +123,7 @@ const render = (dir, file, portal) => {
   const pre = portal ? "" : "portal/";
   const here = portal ? file : (file === "index.html" ? "../index.html" : "");
   const link = ([href, label]) => `<a href="${href === "../index.html" ? (portal ? href : "index.html") : pre + href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`;
-  const nav = PORTAL_NAV.slice(0, 2).map(link).join("") + '<p class="nav-label">In the portal</p>' + PORTAL_NAV.slice(2).map(link).join("") +
+  const nav = PORTAL_NAV.map((x) => typeof x === "string" ? `<p class="nav-label">${x}</p>` : link(x)).join("") +
     '<a class="nav-signout" href="../account/logout.php"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a>';
   let html = layout
     .replaceAll("{{title}}", !portal && file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
