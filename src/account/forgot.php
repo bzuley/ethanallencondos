@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if ($m['status'] === 'active') send_password_link($db, $m, 'reset');
       elseif ($m['status'] === 'invited') send_password_link($db, $m, 'invite');
     });
-    page('Check your email', '<p>If that address belongs to a member account, we’ve sent it a link to choose a new password. The link works for 2 hours.</p><p>Don’t see it? Check your spam folder, or write to <a href="mailto:' . ADMIN_EMAIL . '">' . ADMIN_EMAIL . '</a>.</p><p><a href="login.php">Back to sign-in</a></p>');
+    page('Check your email', '<p>If that address belongs to a member account, we’ve sent it a link to choose a new password. The link works for 30 days.</p><p>Don’t see it? Check your spam folder, or write to <a href="mailto:' . ADMIN_EMAIL . '">' . ADMIN_EMAIL . '</a>.</p><p><a href="login.php">Back to sign-in</a></p>');
     exit;
   }
 }
