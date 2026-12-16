@@ -104,7 +104,7 @@
           .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         if (q && !items.length) return "";
         const id = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Document</th><th>Source / notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${esc(d.date ? fmt(d.date) : "Undated")}</td><td>${link(d)}</td><td>${statutes(esc(d.summary || ""))}${d.source ? ` <small class="cite">Source: ${esc(d.source)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">No ${esc(cat.toLowerCase())} have been obtained for this archive yet.</p>`}</section>`;
+        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">No ${esc(cat.toLowerCase())} have been obtained for this archive yet.</p>`}</section>`;
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };
@@ -121,7 +121,7 @@
       out.innerHTML = `<p class="cite">Monthly common charge${rows[0].unitType ? ` (${esc(rows[0].unitType)})` : ""}, by fiscal year.</p><div class="bars" role="img" aria-label="Monthly HOA fee by year">${rows.map((r, i) => {
         const prev = rows[i - 1], ch = prev ? ((r.monthly - prev.monthly) / prev.monthly * 100) : null;
         return `<div class="b"><span>${esc(r.year)}</span><span class="fill" style="width:${(r.monthly / max * 100).toFixed(1)}%"></span><span class="v">${money(r.monthly)}${ch == null ? "" : `<br><small>${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</small>`}</span></div>`;
-      }).join("")}</div><div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th><th>Source</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}</td><td class="num">${money(r.monthly)}</td><td>${esc(r.source || "Source not recorded")}</td></tr>`).join("")}</tbody></table></div>`;
+      }).join("")}</div><div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}<br><span class="cite">${esc(r.source || "Source not recorded")}</span></td><td class="num">${money(r.monthly)}</td></tr>`).join("")}</tbody></table></div>`;
     }
     const b = $("budgetCompare");
     const years = budgets.filter((y) => y.lines && y.lines.length).sort((a, b) => a.year - b.year);
@@ -161,7 +161,7 @@
 
   // Contacts and board (contact.html, governance.html)
   if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
-    if ($("boardList")) $("boardList").innerHTML = board.length ? `<div class="scroll"><table><thead><tr><th>Office</th><th>Name</th><th>Term</th><th>Source</th></tr></thead><tbody>${board.map((m) => `<tr><td>${esc(m.office)}</td><td>${m.name ? esc(m.name) : "<em>Not confirmed</em>"}</td><td>${esc(m.term || "Not recorded")}</td><td>${esc(m.source || "")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">Current EACA Board members and officers have not been confirmed.</p>`;
+    if ($("boardList")) $("boardList").innerHTML = board.length ? `<div class="scroll"><table><thead><tr><th>Office</th><th>Name</th></tr></thead><tbody>${board.map((m) => `<tr><td>${esc(m.office)}${m.source ? `<br><span class="cite">${esc(m.source)}</span>` : ""}</td><td>${m.name ? esc(m.name) : "<em>Not confirmed</em>"}<br><span class="cite">Term: ${esc(m.term || "not recorded")}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">Current EACA Board members and officers have not been confirmed.</p>`;
     if ($("contacts")) $("contacts").innerHTML = organizations.map((o) => `<div class="card" id="${esc(o.id)}"><h3>${esc(o.name)}</h3><p>${esc(o.role)}</p>${["phone", "email", "hours", "address", "website"].map((k) => o[k] ? `<p><strong>${k[0].toUpperCase() + k.slice(1)}:</strong> ${k === "website" ? `<a href="${esc(o[k])}">${esc(o[k])}</a>` : k === "email" ? `<a href="mailto:${esc(o[k])}">${esc(o[k])}</a>` : k === "phone" ? `<a href="tel:${esc(o[k].replace(/[^0-9+]/g, ""))}">${esc(o[k])}</a>` : esc(o[k])}</p>` : "").join("")}${!o.phone && !o.email && !o.address ? `<p class="missing">Contact details have not been confirmed.</p>` : ""}${o.source ? `<p class="cite">Source: ${esc(o.source)}</p>` : ""}</div>`).join("");
   }).catch(() => { fail($("contacts"), "Contacts"); fail($("boardList"), "EACA Board list"); });
 }
