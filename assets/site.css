@@ -805,3 +805,4 @@ body{font-weight:500}
 .rr-quote{font-family:inherit;font-size:1rem;line-height:1.6;letter-spacing:0}
 .num-steps li::before{color:var(--bg)}
 .bars .fill{background-repeat:no-repeat;background-position:left center}
+hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
