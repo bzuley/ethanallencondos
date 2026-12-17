@@ -170,4 +170,9 @@ writeFileSync(`${OUT}/account/_shell.html`, layout
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });
 if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);
+// Installable app: manifest and service worker at the site root.
+if (!preview) {
+  cpSync("pwa/manifest.webmanifest", "dist/manifest.webmanifest");
+  writeFileSync("dist/sw.js", readFileSync("pwa/sw.js", "utf8").replace("__VERSION__", `${ver("assets/site.css")}-${ver("assets/site.js")}`));
+}
 console.log(`Built ${readdirSync(OUT).filter((f) => f.endsWith(".html")).length} public and ${readdirSync(`${OUT}/portal`).filter((f) => f.endsWith(".html")).length} portal pages, ${index.length} search entries.`);

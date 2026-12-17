@@ -389,3 +389,68 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     });
   }
 }
+
+/* Installable app: service worker, "Download the app" bar, and clearing saved pages on sign-out. */
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").then(function (reg) { reg.update(); }).catch(function () {});
+    });
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
+  }
+
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f.action || f.action.indexOf("logout.php") < 0) return;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("clear");
+      if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+    } catch (err) {}
+  }, true);
+
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var mobile = window.matchMedia("(max-width: 800px)").matches && window.matchMedia("(pointer: coarse)").matches;
+  var KEY = "appBarHiddenUntil", deferred = null;
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", function () { hide(365); });
+
+  function hiddenNow() { try { return Date.now() < +(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+  function hide(days) {
+    try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) {}
+    var bar = document.getElementById("appBar"); if (bar) bar.remove();
+    document.body.classList.remove("has-app-bar");
+    var sheet = document.getElementById("appSheet"); if (sheet) sheet.remove();
+  }
+  function steps() {
+    var old = document.getElementById("appSheet"); if (old) { old.remove(); return; }
+    var s = document.createElement("div");
+    s.id = "appSheet"; s.className = "app-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-label", "Add the app to your home screen");
+    s.innerHTML = ios
+      ? '<p><strong>Add the app to your home screen</strong></p><ol><li>Tap the Share button <span aria-hidden="true">&#x2B06;&#xFE0E;</span> in the browser bar.</li><li>Tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol>'
+      : '<p><strong>Add the app to your home screen</strong></p><ol><li>Tap the browser menu <span aria-hidden="true">&#x22EE;</span>.</li><li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Tap <strong>Install</strong>.</li></ol>';
+    document.body.appendChild(s);
+  }
+  function show() {
+    if (standalone || !mobile || hiddenNow() || document.getElementById("appBar")) return;
+    var bar = document.createElement("div");
+    bar.id = "appBar"; bar.className = "app-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Download the app");
+    bar.innerHTML = '<img src="/assets/icons/icon-192.png" alt="" width="40" height="40"><div class="app-bar-text"><strong>Download the app</strong><span>Ethan Allen Condos · Free</span></div><button type="button" class="app-bar-get">Get</button><button type="button" class="app-bar-close" aria-label="Not now">&times;</button>';
+    document.body.appendChild(bar);
+    document.body.classList.add("has-app-bar");
+    bar.querySelector(".app-bar-get").addEventListener("click", function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function (c) { if (c.outcome === "accepted") hide(365); });
+        deferred = null;
+      } else steps();
+    });
+    bar.querySelector(".app-bar-close").addEventListener("click", function () { hide(14); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();

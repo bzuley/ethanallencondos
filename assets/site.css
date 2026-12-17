@@ -854,3 +854,18 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .law-summary .toc-h{font-size:1.35rem;margin:0 0 10px}
 .law-summary ul{margin:0;padding-left:1.2em}
 .law-summary li{margin:6px 0}
+
+/* "Download the app" bar (mobile only, added by site.js) */
+.app-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.app-bar img{border-radius:10px;flex:none}
+.app-bar-text{display:flex;flex-direction:column;line-height:1.25;margin-right:auto;min-width:0}
+.app-bar-text strong{font-size:1rem}
+.app-bar-text span{font-size:0.8125rem;color:var(--soft)}
+.app-bar-get{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.app-bar-close{width:40px;height:40px;border:0;background:none;color:var(--soft);font-size:1.6rem;line-height:1;cursor:pointer}
+body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.app-sheet{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:61;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.app-sheet p{margin:0 0 8px}
+.app-sheet ol{margin:0;padding-left:1.3em}
+.app-sheet li{margin:4px 0}
+@media print{.app-bar,.app-sheet{display:none}}
