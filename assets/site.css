@@ -797,3 +797,10 @@ body{font-weight:500}
 .photo-panel-email{font-size:.875rem;opacity:.8;overflow-wrap:anywhere}
 .garden-panel{--photo:url(img/community-garden-sunflowers-1600.webp)}
 @media (max-width:700px){.garden-panel{--photo:url(img/community-garden-sunflowers-800.webp)}.photo-panel::before{background:linear-gradient(180deg,rgba(8,20,12,.35),rgba(8,20,12,.8))}}
+
+.rr-lead{font-size:1.125rem;font-weight:600}
+.num-steps{list-style:none;padding:0;margin:0 0 16px;counter-reset:n}
+.num-steps li{counter-increment:n;position:relative;padding:6px 0 6px 46px;margin-bottom:6px}
+.num-steps li::before{content:counter(n);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9375rem;color:#fff;background:var(--tone,var(--accent))}
+.rr-quote{font-family:inherit;font-size:1rem;line-height:1.6;letter-spacing:0}
+.num-steps li::before{color:var(--bg)}
