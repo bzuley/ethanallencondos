@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
   "finances.html": "honeybee-daylily", "maintenance.html": "squirrel", "participation.html": "robin",
-  "documents.html": "chickadee-autumn", "calendar.html": "cardinal-snow", "contact.html": "chipmunk",
+  "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "spring-flowers",
 };
 const PORTAL_NAV = [
