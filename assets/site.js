@@ -463,3 +463,12 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
 })();
+
+/* App opening screen: remove it once it has faded. */
+(function () {
+  var s = document.getElementById("splash");
+  if (!s || !document.documentElement.classList.contains("show-splash")) return;
+  try { sessionStorage.setItem("splash", "1"); } catch (e) {}
+  s.addEventListener("animationend", function (e) { if (e.target === s) { s.remove(); document.documentElement.classList.remove("show-splash"); } });
+  setTimeout(function () { if (s.parentNode) s.remove(); document.documentElement.classList.remove("show-splash"); }, 3000);
+})();
