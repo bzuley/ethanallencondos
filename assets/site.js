@@ -417,12 +417,18 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
-  window.addEventListener("appinstalled", function () { hide(365); });
+  // Chrome and Edge fire beforeinstallprompt only when the app is not installed,
+  // so there the bar waits for it. That way it comes back after an uninstall.
+  var waitForPrompt = "onbeforeinstallprompt" in window;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; if (waitForPrompt) show(true); });
+  window.addEventListener("appinstalled", function () { deferred = null; removeBar(); });
 
-  function hiddenNow() { try { return Date.now() < +(localStorage.getItem(KEY) || 0); } catch (e) { return false; } }
+  function hiddenNow() { try { var t = +(localStorage.getItem(KEY) || 0); return Date.now() < t && t < Date.now() + 15 * 864e5; } catch (e) { return false; } }
   function hide(days) {
     try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) {}
+    removeBar();
+  }
+  function removeBar() {
     var bar = document.getElementById("appBar"); if (bar) bar.remove();
     document.body.classList.remove("has-app-bar");
     var sheet = document.getElementById("appSheet"); if (sheet) sheet.remove();
@@ -436,7 +442,8 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
       : '<p><strong>Add the app to your home screen</strong></p><ol><li>Tap the browser menu <span aria-hidden="true">&#x22EE;</span>.</li><li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Tap <strong>Install</strong>.</li></ol>';
     document.body.appendChild(s);
   }
-  function show() {
+  function show(prompted) {
+    if (waitForPrompt && prompted !== true) return;
     if (standalone || !mobile || hiddenNow() || document.getElementById("appBar")) return;
     var bar = document.createElement("div");
     bar.id = "appBar"; bar.className = "app-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Download the app");
@@ -446,7 +453,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     bar.querySelector(".app-bar-get").addEventListener("click", function () {
       if (deferred) {
         deferred.prompt();
-        deferred.userChoice.then(function (c) { if (c.outcome === "accepted") hide(365); });
+        deferred.userChoice.then(function (c) { if (c.outcome === "accepted") removeBar(); });
         deferred = null;
       } else steps();
     });
