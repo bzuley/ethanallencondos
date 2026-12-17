@@ -52,3 +52,28 @@ function save(req, res) {
 self.addEventListener("message", (e) => {
   if (e.data === "clear") e.waitUntil(caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))));
 });
+
+// Notifications sent from the member portal.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Ethan Allen Condos", {
+    body: d.body || "",
+    icon: "/assets/icons/icon-192.png",
+    badge: "/assets/icons/favicon-32.png",
+    tag: d.tag,
+    data: { url: d.url || "/portal/index.html" },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data && e.notification.data.url || "/portal/index.html", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil((async () => {
+    for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
+      if ("focus" in c) { await c.focus(); if ("navigate" in c) return c.navigate(url.href); return; }
+    }
+    return self.clients.openWindow(url.href);
+  })());
+});

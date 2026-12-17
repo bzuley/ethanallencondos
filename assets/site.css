@@ -869,3 +869,12 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .app-sheet ol{margin:0;padding-left:1.3em}
 .app-sheet li{margin:4px 0}
 @media print{.app-bar,.app-sheet{display:none}}
+.form-card label.notify-cat{align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.form-card label.notify-cat span{display:flex;flex-direction:column;line-height:1.35}
+.form-card label.notify-cat small{color:var(--soft);font-weight:400;font-size:0.875rem}
+.form-card label.notify-cat input{margin-top:3px;flex:none}
+.form-card select{font-size:1rem;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.btn-row [hidden]{display:none}
+.btn.btn-ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn-row .btn{margin-top:8px}

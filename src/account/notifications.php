@@ -1,0 +1,134 @@
+<?php
+// Member page: turn notifications on for this device and choose which kinds to get.
+require __DIR__ . '/_lib.php';
+require __DIR__ . '/_push.php';
+
+$me = require_member();
+
+// Only the push services of the major browsers. Anything else is refused, so the server
+// never sends requests to addresses a visitor makes up.
+function allowed_endpoint($url) {
+  $u = parse_url((string) $url);
+  if (($u['scheme'] ?? '') !== 'https' || empty($u['host']) || strlen($url) > 1000) return false;
+  $host = strtolower($u['host']);
+  foreach (['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'push.services.mozilla.com', 'web.push.apple.com'] as $h) if ($host === $h) return true;
+  foreach (['.push.apple.com', '.notify.windows.com'] as $suffix) if (substr($host, -strlen($suffix)) === $suffix) return true;
+  return false;
+}
+
+function json_out($a, $code = 200) { http_response_code($code); header('Content-Type: application/json'); header('Cache-Control: no-store'); echo json_encode($a); exit; }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $action = (string) ($_POST['action'] ?? '');
+  if (in_array($action, ['subscribe', 'unsubscribe', 'test'], true)) {
+    start_session();
+    if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'])) json_out(['error' => 'Reload the page and try again.'], 400);
+    $endpoint = (string) ($_POST['endpoint'] ?? '');
+    if ($action === 'subscribe') {
+      $p256dh = b64u_dec($_POST['p256dh'] ?? '');
+      $auth = b64u_dec($_POST['auth'] ?? '');
+      if (!allowed_endpoint($endpoint) || !$p256dh || strlen($p256dh) !== 65 || !$auth || strlen($auth) !== 16) json_out(['error' => 'This browser sent a subscription the site can’t use.'], 400);
+      push_update(function (&$d) use ($me, $endpoint) {
+        $d['subs'] = array_values(array_filter($d['subs'], function ($s) use ($endpoint) { return $s['endpoint'] !== $endpoint; }));
+        $d['subs'][] = ['m' => $me['id'], 'endpoint' => $endpoint, 'p256dh' => $_POST['p256dh'], 'auth' => $_POST['auth'], 'added' => date('c'), 'agent' => clean($_SERVER['HTTP_USER_AGENT'] ?? '', 200)];
+      });
+      json_out(['ok' => true]);
+    }
+    if ($action === 'unsubscribe') {
+      push_update(function (&$d) use ($me, $endpoint) {
+        $d['subs'] = array_values(array_filter($d['subs'], function ($s) use ($me, $endpoint) { return !($s['m'] === $me['id'] && $s['endpoint'] === $endpoint); }));
+      });
+      json_out(['ok' => true]);
+    }
+    [$n] = push_send('test', 'Notifications are on', 'This is a test from Ethan Allen Condos.', portal_url('index.html'), $me['id']);
+    json_out(['ok' => true, 'sent' => $n]);
+  }
+  // Category choices (an ordinary form).
+  check_csrf();
+  $chosen = array_values(array_intersect(array_keys(NOTIFY_CATS), (array) ($_POST['cat'] ?? [])));
+  db_update(function (&$db) use ($me, $chosen) {
+    $i = find_member($db, 'id', $me['id']);
+    if ($i !== null) $db['members'][$i]['notify'] = $chosen;
+  });
+  flash('Your notification choices are saved.');
+  redirect(account_url('notifications.php'));
+}
+
+$cats = member_cats($me);
+$devices = count(array_filter(push_read()['subs'], function ($s) use ($me) { return $s['m'] === $me['id']; }));
+
+$list = '';
+foreach (NOTIFY_CATS as $k => [$label, $desc, $always]) {
+  $list .= '<label class="check notify-cat"><input type="checkbox" name="cat[]" value="' . $k . '"' . (in_array($k, $cats, true) ? ' checked' : '') . ($always ? ' checked disabled' : '') . '><span><strong>' . h($label) . '</strong><small>' . h($desc) . '</small></span></label>';
+}
+
+$html = flash() . '<p><a class="back-link" href="' . h(portal_url('index.html')) . '">← Back to the member portal</a></p>
+<section class="admin-sec"><h2>This device</h2>
+<div class="form-card" id="pushCard" data-key="' . h(vapid_public_b64()) . '" data-csrf="' . h(csrf()) . '">
+  <p id="pushStatus">Checking this device…</p>
+  <p class="btn-row"><button class="btn" type="button" id="pushOn" hidden>Turn on notifications</button> <button class="btn btn-ghost" type="button" id="pushTest" hidden>Send a test</button> <button class="btn btn-ghost" type="button" id="pushOff" hidden>Turn off on this device</button></p>
+  <p class="soft">Notifications are turned on separately on each phone, tablet or computer. You have ' . $devices . ' device' . ($devices === 1 ? '' : 's') . ' turned on.</p>
+</div></section>
+<section class="admin-sec"><h2>What to notify me about</h2>
+<form class="form-card" method="post" action="notifications.php">' . csrf_field() . $list . '
+  <button class="btn" type="submit">Save choices</button>
+</form></section>
+<script>
+(function () {
+  var card = document.getElementById("pushCard"), status = document.getElementById("pushStatus");
+  var on = document.getElementById("pushOn"), off = document.getElementById("pushOff"), test = document.getElementById("pushTest");
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  function say(t) { status.textContent = t; }
+  function post(data) {
+    var f = new FormData(); f.append("csrf", card.dataset.csrf);
+    for (var k in data) f.append(k, data[k]);
+    return fetch("notifications.php", { method: "POST", body: f, credentials: "same-origin" }).then(function (r) { return r.json(); });
+  }
+  function key(b64) {
+    var s = atob((b64 + "===".slice((b64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function show(sub) {
+    on.hidden = !!sub; off.hidden = test.hidden = !sub;
+    say(sub ? "Notifications are on for this device." : "Notifications are off for this device.");
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    say(ios && !standalone ? "On iPhone and iPad, add the app to your home screen first, then open it from there and come back to this page." : "This browser can’t receive notifications.");
+    return;
+  }
+  if (Notification.permission === "denied") { say("Notifications are blocked for this site in your browser or phone settings. Allow them there, then reload this page."); return; }
+  navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+    reg.pushManager.getSubscription().then(function (sub) {
+      if (sub) post({ action: "subscribe", endpoint: sub.endpoint, p256dh: b64(sub.getKey("p256dh")), auth: b64(sub.getKey("auth")) });
+      show(sub);
+    });
+    on.addEventListener("click", function () {
+      say("Asking for permission…");
+      Notification.requestPermission().then(function (p) {
+        if (p !== "granted") { say("Permission was not given, so notifications stay off."); return; }
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(card.dataset.key) }).then(function (sub) {
+          return post({ action: "subscribe", endpoint: sub.endpoint, p256dh: b64(sub.getKey("p256dh")), auth: b64(sub.getKey("auth")) }).then(function (r) {
+            if (r.error) { say(r.error); sub.unsubscribe(); return; }
+            show(sub);
+          });
+        });
+      }).catch(function () { say("Something went wrong. Reload the page and try again."); });
+    });
+    off.addEventListener("click", function () {
+      reg.pushManager.getSubscription().then(function (sub) {
+        if (!sub) return show(null);
+        return post({ action: "unsubscribe", endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); }).then(function () { show(null); });
+      });
+    });
+    test.addEventListener("click", function () {
+      say("Sending a test…");
+      post({ action: "test" }).then(function (r) { say(r.sent ? "Test sent. It should arrive in a few seconds." : "The test could not be delivered. Turn notifications off and on again."); });
+    });
+  });
+})();
+</script>';
+
+page('Notifications', $html, 200, 'Choose what you want to hear about, and turn notifications on for this device.');

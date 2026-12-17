@@ -407,6 +407,8 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     if (!f.action || f.action.indexOf("logout.php") < 0) return;
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("clear");
+      // Signing out also stops notifications on this device.
+      if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { if (s) s.unsubscribe(); });
       if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
     } catch (err) {}
   }, true);
