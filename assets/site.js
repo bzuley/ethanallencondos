@@ -91,7 +91,12 @@
   }
 
   // Document library (documents.html), and "recent additions" on the home page
-  if ($("docList") || $("recentDocs")) getJSON("data/documents.json").then(({ categories, documents }) => {
+  if ($("docList") || $("recentDocs") || $("latestMinutes")) getJSON("data/documents.json").then(({ categories, documents }) => {
+    // Dashboard: newest minutes and agenda, so these links stay current as documents are added.
+    [["latestMinutes", "Meeting minutes"], ["latestAgenda", "Meeting agendas"]].forEach(([id, cat]) => {
+      const el = $(id), d = documents.filter((x) => x.category === cat && x.file && x.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+      if (el && d) { el.href = d.file; el.querySelector("span").textContent = d.title.replace(/^(EACA meeting minutes|EACA meeting packet|Annual meeting minutes|Annual meeting packet), /, (m, k) => k.startsWith("Annual") ? "Annual meeting, " : "EACA meeting, "); }
+    });
     const link = (d) => d.file ? `<a href="${esc(d.file)}">${esc(d.title)}</a>` : `${esc(d.title)} <em>(file not yet available)</em>`;
     if ($("recentDocs")) {
       const recent = documents.filter((d) => d.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 5);
