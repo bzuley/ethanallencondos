@@ -120,7 +120,7 @@
       const max = Math.max(...rows.map((r) => r.monthly));
       out.innerHTML = `<p class="cite">Monthly common charge${rows[0].unitType ? ` (${esc(rows[0].unitType)})` : ""}, by fiscal year.</p><div class="bars" role="img" aria-label="Monthly HOA fee by year">${rows.map((r, i) => {
         const prev = rows[i - 1], ch = prev ? ((r.monthly - prev.monthly) / prev.monthly * 100) : null;
-        return `<div class="b"><span>${esc(r.year)}</span><span class="fill" style="width:${(r.monthly / max * 100).toFixed(1)}%"></span><span class="v">${money(r.monthly)}${ch == null ? "" : `<br><small>${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</small>`}</span></div>`;
+        return `<div class="b"><span>${esc(r.year)}</span><span class="fill" style="width:${(r.monthly / max * 100).toFixed(1)}%;background-size:${(max / r.monthly * 100).toFixed(1)}% 100%"></span><span class="v">${money(r.monthly)}${ch == null ? "" : `<br><small>${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</small>`}</span></div>`;
       }).join("")}</div><div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}<br><span class="cite">${esc(r.source || "Source not recorded")}</span></td><td class="num">${money(r.monthly)}</td></tr>`).join("")}</tbody></table></div>`;
     }
     const b = $("budgetCompare");

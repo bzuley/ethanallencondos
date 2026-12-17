@@ -804,3 +804,4 @@ body{font-weight:500}
 .num-steps li::before{content:counter(n);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9375rem;color:#fff;background:var(--tone,var(--accent))}
 .rr-quote{font-family:inherit;font-size:1rem;line-height:1.6;letter-spacing:0}
 .num-steps li::before{color:var(--bg)}
+.bars .fill{background-repeat:no-repeat;background-position:left center}
