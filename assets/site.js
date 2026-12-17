@@ -153,6 +153,7 @@
     const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}${gcal(e) ? `<a class="cal-icon ev-cal" href="${esc(gcal(e))}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></a>` : ""}</div></li>`;
     const future = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     if ($("upcoming")) $("upcoming").innerHTML = future.length ? `<ul class="events" style="list-style:none;padding:0">${future.slice(0, 4).map(li).join("")}</ul>` : `<p class="missing">No upcoming meeting dates have been published or confirmed.</p>`;
+    if ($("aNext") && future.length) $("aNext").textContent = `Next: ${fmt(future[0].date)}${future[0].time ? `, ${future[0].time}` : ""}`;
     if (!$("calendarList")) return;
     const typeSel = $("calType");
     const types = [...new Set(events.map((e) => e.type))];
@@ -172,7 +173,10 @@
     const r = fees.filter((x) => x.monthly != null).sort((a, b) => b.year - a.year)[0];
     $("gDues").innerHTML = r ? `$${esc(String(r.monthly))}<small> per home, ${esc(String(r.year))}</small>` : "Not recorded";
   }).catch(() => fail($("gDues")));
-  if ($("gBoard")) getJSON("data/contacts.json").then(({ board }) => {
+  if ($("gBoard") || $("aBoard")) getJSON("data/contacts.json").then(({ board, organizations }) => {
+    const emails = ((organizations || []).find((o) => o.id === "board")?.members || []).map((m) => m.email).filter(Boolean);
+    if ($("aBoard") && emails.length) $("aBoard").href = "mailto:" + emails.join(",");
+    if (!$("gBoard")) return;
     $("gBoard").innerHTML = board.length ? board.map((m) => `<span>${esc(m.name)}${/member/i.test(m.office) ? "" : ` <small>${esc(m.office)}</small>`}</span>`).join("") : "Not confirmed";
   }).catch(() => fail($("gBoard")));
   if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
