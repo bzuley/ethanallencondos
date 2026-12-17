@@ -831,3 +831,21 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .action-text span{font-size:.9rem;color:var(--soft)}
 .action-arrow{color:var(--soft);transition:transform .2s}
 .action:hover .action-arrow{transform:translateX(4px)}
+.legal-index{display:block}
+.legal-index .toc-h{font-size:1.6rem;margin:6px 0 2px}
+.legal-index .toc-sub{margin:0 0 12px;color:var(--soft);font-size:.9rem}
+.legal-index ol{margin:0 0 26px}
+.legal-index li{margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
+.legal-index li a{font-weight:600;font-size:1.05rem}
+.legal-index li span{display:block;margin:4px 0 0 18px;color:var(--soft);font-size:.95rem}
+.legal-crumb{display:none;margin:20px 0 0;font-size:.95rem;color:var(--soft)}
+.legal-reading .legal-crumb{display:block}
+.legal-crumb span[aria-hidden]{margin:0 6px}
+.legal-reading .legal{margin-top:16px}
+.legal-pager{display:none;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start;margin:32px 0;padding-top:18px;border-top:1px solid var(--line)}
+.legal-reading .legal-pager{display:grid}
+.legal-pager a{text-decoration:none;font-size:.95rem}
+.legal-pager a span{display:block;font-weight:700;color:var(--accent)}
+.legal-pager .next{text-align:right}
+.legal-pager .up{font-weight:650;align-self:center}
+#legalIndex[hidden],.legal[hidden],.legal [hidden]{display:none !important}

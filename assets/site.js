@@ -231,6 +231,45 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   q.after(b);
 });
 
+// Declaration and Bylaws (declaration-bylaws.html): an index of articles, like the Vermont Statutes Online.
+// Opening an article (or a section link such as #byl-3.7) shows that article alone, with a breadcrumb and previous/next links.
+// Searching the page shows the full text again.
+{
+  const index = document.getElementById("legalIndex");
+  const arts = [...document.querySelectorAll(".legal-art")];
+  if (index && arts.length) {
+    const docs = [...document.querySelectorAll(".legal")];
+    const name = (a) => a.closest(".legal").id === "bylaws" ? "Bylaws" : "Declaration";
+    const label = (a) => a.querySelector("h2").textContent.replace(/^(Declaration|Bylaws) Article (\d+)\s*/, "Article $2: ");
+    const crumb = document.createElement("nav"); crumb.className = "legal-crumb"; crumb.setAttribute("aria-label", "Breadcrumb");
+    const pager = document.createElement("nav"); pager.className = "legal-pager"; pager.setAttribute("aria-label", "Articles");
+    docs[0].before(crumb); docs[docs.length - 1].after(pager);
+    const q = document.getElementById("pageQ");
+    const show = () => {
+      const searching = q && q.value.trim();
+      const h = decodeURIComponent(location.hash.slice(1));
+      const t = h && document.getElementById(h);
+      const art = t && (t.closest(".legal-art") || null);
+      document.body.classList.toggle("legal-reading", !!art && !searching);
+      if (!art || searching) { docs.forEach((d) => { d.hidden = !searching; [...d.children].forEach((c) => c.hidden = false); }); index.hidden = false; return false; }
+      index.hidden = true;
+      docs.forEach((d) => {
+        const kids = [...d.children], mine = d.contains(art), first = d.querySelector(".legal-art"), last = [...d.querySelectorAll(".legal-art")].pop();
+        d.hidden = !mine;
+        kids.forEach((c) => { c.hidden = c.matches(".legal-art") ? c !== art : c.matches(".legal-title") ? false : (c.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING ? art !== first : art !== last); });
+      });
+      const i = arts.indexOf(art), prev = arts[i - 1], next = arts[i + 1];
+      crumb.innerHTML = `<a href="#">Declaration and Bylaws</a> <span aria-hidden="true">›</span> ${name(art)} <span aria-hidden="true">›</span> <span>${label(art).split(":")[0]}</span>`;
+      pager.innerHTML = `${prev ? `<a class="prev" href="#${prev.id}"><span>← Previous</span>${name(prev)} ${label(prev)}</a>` : "<span></span>"}<a class="up" href="#">All articles</a>${next ? `<a class="next" href="#${next.id}"><span>Next →</span>${name(next)} ${label(next)}</a>` : "<span></span>"}`;
+      return t;
+    };
+    const go = () => { const t = show(); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" })); else if (!location.hash) window.scrollTo(0, 0); };
+    window.addEventListener("hashchange", go);
+    if (q) q.addEventListener("input", show);
+    go();
+  }
+}
+
 // In-page search (header search on long pages): hides sections, subsections and list entries that don't match, and highlights matches.
 {
   const q = document.getElementById("pageQ");
