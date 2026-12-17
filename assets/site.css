@@ -788,3 +788,12 @@ body{font-weight:500}
 .read-more{display:block;margin:2px 0 6px;font-weight:700;color:var(--accent)}
 .read-more[hidden]{display:none}
 .drawer{background:linear-gradient(170deg,rgba(11,21,17,.84) 0%,rgba(16,42,31,.84) 45%,rgba(26,36,68,.84) 100%);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+.photo-panel{position:relative;isolation:isolate;overflow:hidden;margin:clamp(28px,4vw,44px) 0;padding:clamp(40px,8vw,88px) clamp(22px,4vw,44px);border-radius:24px;color:#fff;background:#1a2a1f var(--photo) center/cover no-repeat;box-shadow:0 30px 60px -30px rgba(15,26,20,.55)}
+.photo-panel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,20,12,.78) 0%,rgba(8,20,12,.45) 55%,rgba(8,20,12,.1) 100%)}
+.photo-panel h2{color:#fff;margin-top:0}
+.photo-panel h2::before{background:#f2c14e}
+.photo-panel p{color:rgba(255,255,255,.92);max-width:32rem}
+.photo-panel .btn{background:#f2c14e;color:#1a1a0a;box-shadow:none}
+.photo-panel-email{font-size:.875rem;opacity:.8;overflow-wrap:anywhere}
+.garden-panel{--photo:url(img/community-garden-sunflowers-1600.webp)}
+@media (max-width:700px){.garden-panel{--photo:url(img/community-garden-sunflowers-800.webp)}.photo-panel::before{background:linear-gradient(180deg,rgba(8,20,12,.35),rgba(8,20,12,.8))}}
