@@ -1,145 +1,172 @@
 {
- "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. Leave file empty if the document is known to exist but no copy is available.",
- "categories": [
-  "Declaration",
-  "Bylaws",
-  "Public Offering Statement",
-  "Rules and regulations",
-  "Meeting minutes",
-  "Meeting agendas",
-  "Budgets",
-  "Financial reports",
-  "Contracts",
-  "Insurance documents",
-  "EACA policies",
-  "Relevant Vermont statutes"
- ],
- "documents": [
-  {
-   "category": "Relevant Vermont statutes",
-   "title": "Vermont Common Interest Ownership Act, 27A V.S.A. (full text)",
-   "date": "",
-   "file": "https://legislature.vermont.gov/statutes/title/27A",
-   "summary": "Official text. Applies in full to communities created since 1999.",
-   "source": "Vermont Legislature",
-   "added": "2026-12-12"
-  },
-  {
-   "category": "Relevant Vermont statutes",
-   "title": "Condominium Ownership Act, 27 V.S.A. chapter 15 (full text)",
-   "date": "",
-   "file": "https://legislature.vermont.gov/statutes/chapter/27/015",
-   "summary": "Official text. For condominiums created before 1999.",
-   "source": "Vermont Legislature",
-   "added": "2026-12-12"
-  },
-  {
-   "category": "Public Offering Statement",
-   "title": "Public Offering Statement (2016), with attachments",
-   "date": "2016-12-16",
-   "file": "docs/2016-12-16-public-offering-statement.pdf",
-   "summary": "The developer’s 2016 disclosure package, with the Declaration, Bylaws, Upper Tier Declaration, deed and warranty forms, incorporation papers and projected budget. 93 pages.",
-   "source": "Copy provided by a homeowner",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Declaration",
-   "title": "Declaration and Bylaws (2016), combined PDF",
-   "date": "2016-12-12",
-   "file": "docs/2016-declaration-and-bylaws.pdf",
-   "summary": "Declaration and Bylaws in one PDF. 42 pages. Searchable text: declaration-bylaws.html.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-16"
-  },
-  {
-   "category": "Declaration",
-   "title": "Declaration",
-   "date": "2016-12-12",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=21",
-   "summary": "Creates the 19-unit condominium. Recorded Volume 969, Pages 311–339. PDF pages 21–49.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Bylaws",
-   "title": "Bylaws",
-   "date": "2016-11-17",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=50",
-   "summary": "Certified November 17, 2016. PDF pages 50–62. Summary: bylaws.html.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Declaration",
-   "title": "Upper Tier Declaration",
-   "date": "2016-01-21",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=63",
-   "summary": "Creates the two-unit Upper Tier. Recorded Volume 948, Page 398. PDF pages 63–80.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Declaration",
-   "title": "First Amendment to the Upper Tier Declaration",
-   "date": "2016-12-12",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=81",
-   "summary": "Adds winter sidewalk maintenance to the Upper Tier’s duties. Recorded Volume 969, Pages 309–310.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "EACA policies",
-   "title": "Certificate and Articles of Incorporation",
-   "date": "2016-11-15",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=91",
-   "summary": "Vermont nonprofit corporation, effective November 15, 2016.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Budgets",
-   "title": "Projected budgets, 2016 (developer estimate)",
-   "date": "2016-12",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=93",
-   "summary": "The developer’s 2016 estimate. Not an adopted budget.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Contracts",
-   "title": "Form of warranty deed and warranty agreement",
-   "date": "2016-12",
-   "file": "docs/2016-12-16-public-offering-statement.pdf#page=83",
-   "summary": "Forms used at the original unit sales. PDF pages 83–90.",
-   "source": "2016 Public Offering Statement",
-   "added": "2026-12-14"
-  },
-  {
-   "category": "Budgets",
-   "title": "Alternative 2027 budget proposal ($350 a month)",
-   "date": "2026-11",
-   "file": "docs/2026-11-alternative-2027-budget-proposal.pdf",
-   "summary": "By homeowner JoAnne Rice. Proposes $350 a month instead of $415, line by line. 4 pages.",
-   "source": "JoAnne Rice",
-   "added": "2026-12-16"
-  },
-  {
-   "category": "Financial reports",
-   "title": "Reserve account bank statement, December 2025",
-   "date": "2025-12-31",
-   "file": "docs/2025-12-31-reserve-account-statement.pdf",
-   "summary": "Balance $55,309.08. No deposits or withdrawals. Account number redacted.",
-   "source": "M&T Bank",
-   "added": "2026-12-16"
-  },
-  {
-   "category": "Financial reports",
-   "title": "Reserve account bank statement, October 2026",
-   "date": "2026-10-31",
-   "file": "docs/2026-10-31-reserve-account-statement.pdf",
-   "summary": "Balance $45,309.08. No deposits or withdrawals. Account number redacted.",
-   "source": "M&T Bank",
-   "added": "2026-12-16"
-  }
- ]
+  "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. Leave file empty if the document is known to exist but no copy is available.",
+  "categories": [
+    "Declaration",
+    "Bylaws",
+    "Public Offering Statement",
+    "Rules and regulations",
+    "Meeting minutes",
+    "Meeting agendas",
+    "Budgets",
+    "Financial reports",
+    "Contracts",
+    "Insurance documents",
+    "EACA policies",
+    "Relevant Vermont statutes"
+  ],
+  "documents": [
+    {
+      "category": "Relevant Vermont statutes",
+      "title": "Vermont Common Interest Ownership Act, 27A V.S.A. (full text)",
+      "date": "",
+      "file": "https://legislature.vermont.gov/statutes/title/27A",
+      "summary": "Official text. Applies in full to communities created since 1999.",
+      "source": "Vermont Legislature",
+      "added": "2026-12-12"
+    },
+    {
+      "category": "Relevant Vermont statutes",
+      "title": "Condominium Ownership Act, 27 V.S.A. chapter 15 (full text)",
+      "date": "",
+      "file": "https://legislature.vermont.gov/statutes/chapter/27/015",
+      "summary": "Official text. For condominiums created before 1999.",
+      "source": "Vermont Legislature",
+      "added": "2026-12-12"
+    },
+    {
+      "category": "Public Offering Statement",
+      "title": "Public Offering Statement (2016), with attachments",
+      "date": "2016-12-16",
+      "file": "docs/2016-12-16-public-offering-statement.pdf",
+      "summary": "The developer’s 2016 disclosure package, with the Declaration, Bylaws, Upper Tier Declaration, deed and warranty forms, incorporation papers and projected budget. 93 pages.",
+      "source": "Copy provided by a homeowner",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Declaration",
+      "title": "Declaration and Bylaws (2016), combined PDF",
+      "date": "2016-12-12",
+      "file": "docs/2016-declaration-and-bylaws.pdf",
+      "summary": "Declaration and Bylaws in one PDF. 42 pages. Searchable text: declaration-bylaws.html.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-16"
+    },
+    {
+      "category": "Declaration",
+      "title": "Declaration",
+      "date": "2016-12-12",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=21",
+      "summary": "Creates the 19-unit condominium. Recorded Volume 969, Pages 311–339. PDF pages 21–49.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Bylaws",
+      "title": "Bylaws",
+      "date": "2016-11-17",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=50",
+      "summary": "Certified November 17, 2016. PDF pages 50–62. Summary: bylaws.html.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Declaration",
+      "title": "Upper Tier Declaration",
+      "date": "2016-01-21",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=63",
+      "summary": "Creates the two-unit Upper Tier. Recorded Volume 948, Page 398. PDF pages 63–80.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Declaration",
+      "title": "First Amendment to the Upper Tier Declaration",
+      "date": "2016-12-12",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=81",
+      "summary": "Adds winter sidewalk maintenance to the Upper Tier’s duties. Recorded Volume 969, Pages 309–310.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "EACA policies",
+      "title": "Certificate and Articles of Incorporation",
+      "date": "2016-11-15",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=91",
+      "summary": "Vermont nonprofit corporation, effective November 15, 2016.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Budgets",
+      "title": "Projected budgets, 2016 (developer estimate)",
+      "date": "2016-12",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=93",
+      "summary": "The developer’s 2016 estimate. Not an adopted budget.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Contracts",
+      "title": "Form of warranty deed and warranty agreement",
+      "date": "2016-12",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=83",
+      "summary": "Forms used at the original unit sales. PDF pages 83–90.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-14"
+    },
+    {
+      "category": "Budgets",
+      "title": "Alternative 2027 budget proposal ($350 a month)",
+      "date": "2026-11",
+      "file": "docs/2026-11-alternative-2027-budget-proposal.pdf",
+      "summary": "By homeowner JoAnne Rice. Proposes $350 a month instead of $415, line by line. 4 pages.",
+      "source": "JoAnne Rice",
+      "added": "2026-12-16"
+    },
+    {
+      "category": "Financial reports",
+      "title": "Reserve account bank statement, December 2025",
+      "date": "2025-12-31",
+      "file": "docs/2025-12-31-reserve-account-statement.pdf",
+      "summary": "Balance $55,309.08. No deposits or withdrawals. Account number redacted.",
+      "source": "M&T Bank",
+      "added": "2026-12-16"
+    },
+    {
+      "category": "Financial reports",
+      "title": "Reserve account bank statement, October 2026",
+      "date": "2026-10-31",
+      "file": "docs/2026-10-31-reserve-account-statement.pdf",
+      "summary": "Balance $45,309.08. No deposits or withdrawals. Account number redacted.",
+      "source": "M&T Bank",
+      "added": "2026-12-16"
+    },
+    {
+      "category": "Meeting minutes",
+      "title": "EACA meeting minutes, May 11, 2026",
+      "date": "2026-05-11",
+      "file": "docs/2026-05-11-eaca-meeting-minutes.pdf",
+      "summary": "Finances, Building 1002 drainage, insurance, 2026 projects, EACA Board resignations. 4 pages.",
+      "source": "PMA",
+      "added": "2026-12-17"
+    },
+    {
+      "category": "Meeting agendas",
+      "title": "EACA meeting packet, August 31, 2026",
+      "date": "2026-08-31",
+      "file": "docs/2026-08-31-eaca-meeting-packet.pdf",
+      "summary": "Agenda, May minutes, July financial reports, CD rates and the draft 2027 budget. 10 pages.",
+      "source": "PMA",
+      "added": "2026-12-17"
+    },
+    {
+      "category": "Meeting minutes",
+      "title": "Annual meeting minutes, November 9, 2026",
+      "date": "2026-11-09",
+      "file": "docs/2026-11-09-annual-meeting-minutes.pdf",
+      "summary": "2027 budget ratified 7 to 4, EACA Board elections, Upper Tier representatives, officers, 2027 schedule. 4 pages.",
+      "source": "PMA",
+      "added": "2026-12-17"
+    }
+  ]
 }
