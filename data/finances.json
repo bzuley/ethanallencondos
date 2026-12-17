@@ -1,59 +1,59 @@
 {
- "_howto": "fees: one row per fiscal year with the monthly common charge and where the figure came from. budgets: one entry per adopted budget with line items. Leave monthly null if the figure is unknown.",
- "note": "Only the Declarant's 2016 projection is available. Adopted budgets and actual fee history will be added from EACA records.",
- "fees": [
-  {
-   "year": 2016,
-   "monthly": 210,
-   "source": "Projected by the Declarant before the first sale, not an adopted budget. Public Offering Statement, Attachment G (PDF p. 93)."
-  },
-  {
-   "year": 2024,
-   "monthly": 236,
-   "source": "Alternative 2027 budget proposal by JoAnne Rice, p. 1 (November 2026)."
-  },
-  {
-   "year": 2025,
-   "monthly": 250,
-   "source": "Alternative 2027 budget proposal by JoAnne Rice, p. 1 (November 2026)."
-  },
-  {
-   "year": 2026,
-   "monthly": 320,
-   "source": "Alternative 2027 budget proposal by JoAnne Rice, p. 1 (November 2026)."
-  },
-  {
-   "year": 2027,
-   "monthly": 415,
-   "source": "Budget approved at the November 9, 2026 meeting, effective January 1, 2027."
-  }
- ],
- "budgets": [
-  {
-   "year": "2016 projected",
-   "source": "Declarant's projected budget, Public Offering Statement, Attachment G (PDF p. 93). Revenue shown as $47,880. Expense lines total $39,900 as printed.",
-   "lines": [
+  "_howto": "fees: one row per fiscal year with the monthly common charge and where the figure came from. budgets: one entry per adopted budget with line items. Leave monthly null if the figure is unknown.",
+  "note": "Only the Declarant's 2016 projection is available. Adopted budgets and actual fee history will be added from EACA records.",
+  "fees": [
     {
-     "category": "Upper Tier dues",
-     "amount": 9120
+      "year": 2016,
+      "monthly": 210,
+      "source": "Projected by the Declarant before the first sale, not an adopted budget. Public Offering Statement, Attachment G (PDF p. 93)."
     },
     {
-     "category": "Property management",
-     "amount": 9120
+      "year": 2024,
+      "monthly": 236,
+      "source": "Alternative 2027 budget proposal by JoAnne Rice, p. 1 (November 2026)."
     },
     {
-     "category": "Insurance",
-     "amount": 9120
+      "year": 2025,
+      "monthly": 250,
+      "source": "Alternative 2027 budget proposal by JoAnne Rice, p. 1 (November 2026)."
     },
     {
-     "category": "Reserves",
-     "amount": 7980
+      "year": 2026,
+      "monthly": 320,
+      "source": "Adopted 2027 budget, annual meeting minutes, November 9, 2026, p. 4."
     },
     {
-     "category": "Grounds maintenance",
-     "amount": 4560
+      "year": 2027,
+      "monthly": 415,
+      "source": "Adopted 2027 budget, annual meeting minutes, November 9, 2026, p. 4."
     }
-   ]
-  }
- ]
+  ],
+  "budgets": [
+    {
+      "year": "2016 projected",
+      "source": "Declarant's projected budget, Public Offering Statement, Attachment G (PDF p. 93). Revenue shown as $47,880. Expense lines total $39,900 as printed.",
+      "lines": [
+        {
+          "category": "Upper Tier dues",
+          "amount": 9120
+        },
+        {
+          "category": "Property management",
+          "amount": 9120
+        },
+        {
+          "category": "Insurance",
+          "amount": 9120
+        },
+        {
+          "category": "Reserves",
+          "amount": 7980
+        },
+        {
+          "category": "Grounds maintenance",
+          "amount": 4560
+        }
+      ]
+    }
+  ]
 }
