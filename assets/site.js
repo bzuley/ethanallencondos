@@ -215,7 +215,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     const main = document.getElementById("main");
     const unit = q.form.dataset.unit || "section";
     const secs = [...main.querySelectorAll("section[id]")].filter((s) => !s.parentElement.closest("section[id]"));
-    const extra = [...main.querySelectorAll(".org-cta, .org-cta + .cite, .toc-label, ul.toc, .legal-toc, .key, .dir-tile")];
+    const extra = [...main.querySelectorAll(".org-cta, .org-cta + .cite, .toc-label, ul.toc, .legal-toc, .key, .dir-tile, .photo-panel")];
     const count = document.getElementById("pageCount");
     const HIDE = "guide-hide";
     const unmark = () => main.querySelectorAll("mark.gq").forEach((m) => { const t = document.createTextNode(m.textContent); m.replaceWith(t); t.parentNode.normalize(); });
