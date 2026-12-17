@@ -807,3 +807,8 @@ body{font-weight:500}
 .bars .fill{background-repeat:no-repeat;background-position:left center}
 hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .load-error{padding:14px 16px;border-radius:12px;border-left:4px solid #c8553d;background:color-mix(in srgb,#c8553d 10%,transparent)}
+.history-timeline{list-style:none;margin:18px 0 0;padding:0 0 0 22px;border-left:2px solid var(--line)}
+.history-timeline li{position:relative;margin:0 0 26px}
+.history-timeline li::before{content:"";position:absolute;left:-30px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.history-timeline time{display:block;font-weight:700;color:var(--accent);font-size:.95em}
+.history-timeline h3{margin:2px 0 6px}
