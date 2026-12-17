@@ -44,7 +44,7 @@
     document.querySelectorAll("[data-scale]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scale === scale)));
     document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)));
   };
-  const setTheme = (t) => { if (t === "auto") delete root.dataset.theme; else root.dataset.theme = t; store("theme", t === "auto" ? null : t); syncPrefs(); };
+  const setTheme = (t) => { if (t === "auto") delete root.dataset.theme; else root.dataset.theme = t; store("theme", t); syncPrefs(); };
   document.querySelectorAll("[data-scale]").forEach((b) => b.addEventListener("click", () => {
     root.style.setProperty("--scale", b.dataset.scale); store("scale", b.dataset.scale === "1" ? null : b.dataset.scale); syncPrefs();
   }));
