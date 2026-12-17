@@ -41,9 +41,12 @@ const PORTAL_NAV = [
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
-const layout = readFileSync("src/layout.html", "utf8")
+// App icons carry a version too, so a new icon replaces the old one on phones.
+const iconVer = (t) => t.replace(/assets\/icons\/([\w-]+\.png)/g, (m, f) => `${m}?v=${ver(`assets/icons/${f}`)}`);
+const jsVer = createHash("sha1").update(iconVer(readFileSync("assets/site.js", "utf8"))).digest("hex").slice(0, 8);
+const layout = iconVer(readFileSync("src/layout.html", "utf8"))
   .replace("assets/site.css", `assets/site.css?v=${ver("assets/site.css")}`)
-  .replace("assets/site.js", `assets/site.js?v=${ver("assets/site.js")}`);
+  .replace("assets/site.js", `assets/site.js?v=${jsVer}`);
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
@@ -172,7 +175,8 @@ for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/por
 if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);
 // Installable app: manifest and service worker at the site root.
 if (!preview) {
-  cpSync("pwa/manifest.webmanifest", "dist/manifest.webmanifest");
+  writeFileSync("dist/manifest.webmanifest", iconVer(readFileSync("pwa/manifest.webmanifest", "utf8")));
+  writeFileSync("dist/assets/site.js", iconVer(readFileSync("assets/site.js", "utf8")));
   writeFileSync("dist/sw.js", readFileSync("pwa/sw.js", "utf8").replace("__VERSION__", createHash("sha1").update(["assets/site.css", "assets/site.js", ...readdirSync("assets/icons").map((f) => `assets/icons/${f}`)].map((f) => readFileSync(f)).join("|")).digest("hex").slice(0, 10)));
 }
 console.log(`Built ${readdirSync(OUT).filter((f) => f.endsWith(".html")).length} public and ${readdirSync(`${OUT}/portal`).filter((f) => f.endsWith(".html")).length} portal pages, ${index.length} search entries.`);
