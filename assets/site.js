@@ -5,13 +5,19 @@
   // Vermont statute citations ("§ 1-204") link to the Legislature's site, as build.mjs does for pages.
   const statutes = (h) => /§/.test(h) ? h.replace(/(?<![\d\w.-])([1-6])-(\d{3})(?![\d\w])/g, (m, a, n) => `<a class="statute" href="https://legislature.vermont.gov/statutes/section/27A/00${a}/00${n}" target="_blank" rel="noopener">${m}</a>`) : h;
   const $ = (id) => document.getElementById(id);
-  const getJSON = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+  const getJSON = (p) => {
+    // Give up after 15 seconds so a stalled request shows an error, not "Loading…" forever.
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    return fetch(p, { cache: "no-cache", credentials: "same-origin", signal: ctl.signal })
+      .then((r) => { if (!r.ok) throw new Error(p); return r.json(); })
+      .finally(() => clearTimeout(t));
+  };
   const money = (n) => n == null ? "—" : "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // Dates in data files are YYYY-MM-DD; parse as local dates, not UTC.
   const parse = (d) => { const [y, m, dd] = String(d).split("-").map(Number); return new Date(y, (m || 1) - 1, dd || 1); };
   const fmt = (d) => d ? parse(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: d.length > 7 ? "numeric" : undefined }) : "Date not recorded";
   const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
-  const fail = (el, what) => { if (el) el.innerHTML = `<p class="missing">${esc(what)} could not be loaded.</p>`; };
+  const fail = (el) => { if (el) el.innerHTML = `<p class="load-error" role="alert">This section is temporarily unavailable. Please contact <a href="mailto:admin@ethanallencondos.org">admin@ethanallencondos.org</a>.</p>`; };
 
   // Slide-out menu (drawer) from the left.
   const btn = $("menuBtn"), drawer = $("drawer"), scrim = $("scrim");

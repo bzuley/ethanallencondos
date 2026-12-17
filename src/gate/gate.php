@@ -38,7 +38,9 @@ header('Content-Type: ' . $types[$ext]);
 header('X-LiteSpeed-Cache-Control: no-cache');
 if ($ext !== 'html') {
   header('Cache-Control: private, max-age=300');
-  header('Content-Length: ' . filesize($file));
+  // No Content-Length here: LiteSpeed compresses text responses (JSON, CSV, TXT), and a
+  // length for the uncompressed file left browsers waiting for bytes that never came.
+  if (!in_array($ext, ['json', 'txt', 'csv'], true)) header('Content-Length: ' . filesize($file));
   readfile($file);
   exit;
 }

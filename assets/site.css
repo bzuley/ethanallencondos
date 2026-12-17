@@ -806,3 +806,4 @@ body{font-weight:500}
 .num-steps li::before{color:var(--bg)}
 .bars .fill{background-repeat:no-repeat;background-position:left center}
 hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
+.load-error{padding:14px 16px;border-radius:12px;border-left:4px solid #c8553d;background:color-mix(in srgb,#c8553d 10%,transparent)}
