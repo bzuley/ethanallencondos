@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f3d2e">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<script>try{var t=localStorage.getItem("theme"),z=localStorage.getItem("scale");if(t!=="auto")document.documentElement.dataset.theme=t||"dark";if(z)document.documentElement.style.setProperty("--scale",z)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme"),z=localStorage.getItem("scale");document.documentElement.dataset.theme=t==="light"?"light":"dark";if(z)document.documentElement.style.setProperty("--scale",z)}catch(e){}</script>
 <link rel="preload" href="{{root}}assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{root}}assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{root}}assets/site.css">{{robots}}
@@ -26,7 +26,7 @@
     <p class="nav-label" id="sizeLbl">Text size</p>
     <div class="seg" role="group" aria-labelledby="sizeLbl"><button type="button" data-scale="0.9" aria-label="Small text">A−</button><button type="button" data-scale="1" aria-label="Standard text">A</button><button type="button" data-scale="1.15" aria-label="Large text">A+</button><button type="button" data-scale="1.3" aria-label="Largest text">A++</button></div>
     <p class="nav-label" id="themeLbl">Appearance</p>
-    <div class="seg" role="group" aria-labelledby="themeLbl"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
+    <div class="seg" role="group" aria-labelledby="themeLbl"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></div>
   </div>
 </div>
 <!--menu--><div id="scrim" class="scrim"></div>
