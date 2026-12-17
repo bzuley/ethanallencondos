@@ -31,7 +31,7 @@ const PORTAL_NAV = [
   "Take part",
   ["participation.html", "Participation"],
   ["calendar.html", "Calendar"],
-  ["issues.html", "Community issues"],
+  ["issues.html", "Petitions for Meeting Agendas"],
   "Resources",
   ["documents.html", "Document library"],
   ["directory.html", "Service directory"],
