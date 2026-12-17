@@ -128,7 +128,7 @@
       "title": "Reserve account bank statement, December 2025",
       "date": "2025-12-31",
       "file": "docs/2025-12-31-reserve-account-statement.pdf",
-      "summary": "Balance $55,309.08. No deposits or withdrawals. Account number redacted.",
+      "summary": "Balance $55,309.08. No deposits or withdrawals.",
       "source": "M&T Bank",
       "added": "2026-12-16"
     },
@@ -137,7 +137,7 @@
       "title": "Reserve account bank statement, October 2026",
       "date": "2026-10-31",
       "file": "docs/2026-10-31-reserve-account-statement.pdf",
-      "summary": "Balance $45,309.08. No deposits or withdrawals. Account number redacted.",
+      "summary": "Balance $45,309.08. No deposits or withdrawals.",
       "source": "M&T Bank",
       "added": "2026-12-16"
     },
