@@ -17,7 +17,7 @@ const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
   "finances.html": "cardinal-snow", "maintenance.html": "winter-sunset-snow", "participation.html": "sunset-brick-hall",
   "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "contact.html": "chipmunk",
-  "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "spring-flowers",
+  "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "golden-beech",
 };
 const PORTAL_NAV = [
   ["../index.html", "Home"],
