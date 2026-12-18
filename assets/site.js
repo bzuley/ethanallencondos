@@ -44,7 +44,7 @@
     document.querySelectorAll("[data-scale]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scale === scale)));
     document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === theme)));
   };
-  const setTheme = (t) => { root.dataset.theme = t; store("theme", t); syncPrefs(); };
+  const setTheme = (t) => { root.dataset.theme = t; store("theme", t); syncPrefs(); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#eef1ef" : "#0d1411"; };
   document.querySelectorAll("[data-scale]").forEach((b) => b.addEventListener("click", () => {
     root.style.setProperty("--scale", b.dataset.scale); store("scale", b.dataset.scale === "1" ? null : b.dataset.scale); syncPrefs();
   }));
@@ -413,7 +413,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     } catch (err) {}
   }, true);
 
-  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var standalone = window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches || navigator.standalone === true;
   var mobile = window.matchMedia("(max-width: 800px)").matches && window.matchMedia("(pointer: coarse)").matches;
   var KEY = "appBarHiddenUntil", deferred = null;
   var ua = navigator.userAgent;

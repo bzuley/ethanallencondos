@@ -76,7 +76,7 @@ $html = flash() . '<section class="admin-sec"><h2>This device</h2>
   var card = document.getElementById("pushCard"), status = document.getElementById("pushStatus");
   var on = document.getElementById("pushOn"), off = document.getElementById("pushOff"), test = document.getElementById("pushTest");
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var standalone = window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches || navigator.standalone === true;
   function say(t) { status.textContent = t; }
   function post(data) {
     var f = new FormData(); f.append("csrf", card.dataset.csrf);
