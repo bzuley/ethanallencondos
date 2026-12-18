@@ -892,3 +892,4 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .app-bar-text span{font-size:0.75rem}
 .app-bar-get{min-height:34px;padding:0 16px;font-size:0.875rem;flex:none}
 .app-bar-close{width:32px;height:32px;flex:none}
+.records-request{margin-top:22px}.records-request .btn{margin-top:6px;text-decoration:none}
