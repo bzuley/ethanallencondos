@@ -10,8 +10,6 @@ const NOTIFY_CATS = [
   'urgent'      => ['Urgent notices', 'Emergencies and time-sensitive notices. Always on.', true],
   'meetings'    => ['Meeting reminders', 'EACA Board and annual meetings.', false],
   'minutes'     => ['Minutes and agendas', 'When new meeting minutes or agendas are posted.', false],
-  'documents'   => ['New documents', 'When other documents are added to the library.', false],
-  'finances'    => ['Budget and dues', 'Budgets, dues changes and assessments.', false],
   'maintenance' => ['Maintenance notices', 'Work on the buildings and grounds, and water or power shutoffs.', false],
 ];
 
