@@ -106,9 +106,9 @@ body.public main{padding-top:0}
 .missing{display:block;border:1px dashed color-mix(in srgb,var(--soft) 60%,transparent);border-radius:12px;padding:10px 14px;color:var(--soft);font-size:0.9375rem;margin:10px 0;background:var(--panel)}
 .missing::before{content:"Not yet available: ";font-weight:700}
 .label{display:inline-block;font-size:0.7812rem;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
-.law{background:#dbeafe;color:#1e3a8a}.doc{background:#dcfce7;color:#14532d}.practice{background:#fef3c7;color:#78350f}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .law{background:#1e3a8a;color:#dbeafe}:root:not([data-theme=light]) .doc{background:#14532d;color:#dcfce7}:root:not([data-theme=light]) .practice{background:#78350f;color:#fef3c7}}
-:root[data-theme=dark] .law{background:#1e3a8a;color:#dbeafe}:root[data-theme=dark] .doc{background:#14532d;color:#dcfce7}:root[data-theme=dark] .practice{background:#78350f;color:#fef3c7}
+.law{background:#dcfce7;color:#14532d}.town{background:#dbeafe;color:#1e3a8a}.doc{background:#ede9fe;color:#4c1d95}.practice{background:#fef3c7;color:#78350f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .law{background:#14532d;color:#dcfce7}:root:not([data-theme=light]) .town{background:#1e3a8a;color:#dbeafe}:root:not([data-theme=light]) .doc{background:#4c1d95;color:#ede9fe}:root:not([data-theme=light]) .practice{background:#78350f;color:#fef3c7}}
+:root[data-theme=dark] .law{background:#14532d;color:#dcfce7}:root[data-theme=dark] .town{background:#1e3a8a;color:#dbeafe}:root[data-theme=dark] .doc{background:#4c1d95;color:#ede9fe}:root[data-theme=dark] .practice{background:#78350f;color:#fef3c7}
 .key{font-size:0.875rem;color:var(--soft);margin:8px 0 20px}
 section{margin-top:clamp(48px,7vw,80px)}
 section > h2::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--grad);margin-bottom:14px}
@@ -849,8 +849,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .legal-pager .next{text-align:right}
 .legal-pager .up{font-weight:650;align-self:center}
 #legalIndex[hidden],.legal[hidden],.legal [hidden]{display:none !important}
-.law-flag{margin:0 0 1.1em;padding:12px 14px;border-radius:12px;border-left:4px solid #3b82f6;background:color-mix(in srgb,#3b82f6 10%,transparent);font-size:.95rem;line-height:1.6}
-.law-summary{margin:24px 0;padding:20px 22px;border-radius:20px;border:1px solid color-mix(in srgb,#3b82f6 45%,transparent);background:color-mix(in srgb,#3b82f6 8%,transparent)}
+.law-flag{margin:0 0 1.1em;padding:12px 14px;border-radius:12px;border-left:4px solid #16a34a;background:color-mix(in srgb,#16a34a 10%,transparent);font-size:.95rem;line-height:1.6}
+.law-summary{margin:24px 0;padding:20px 22px;border-radius:20px;border:1px solid color-mix(in srgb,#16a34a 45%,transparent);background:color-mix(in srgb,#16a34a 8%,transparent)}
 .law-summary .toc-h{font-size:1.35rem;margin:0 0 10px}
 .law-summary ul{margin:0;padding-left:1.2em}
 .law-summary li{margin:6px 0}
