@@ -913,3 +913,8 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 :root[data-theme=dark] .hier-tags .k-doc{--k:#5a54a8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hier-tags .k-doc{--k:#5a54a8}}
 .board-in-node{margin-top:18px}
+.resp-links li{padding:0;font-weight:600}
+.resp-links li::before{content:"→"}
+.resp-links a{display:block;padding:14px 16px 14px 44px;color:var(--ink);text-decoration:none;border-radius:14px}
+.resp-links a span{display:block;margin-top:2px;font-weight:500;font-size:.875rem;color:var(--soft)}
+.resp-links a:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
