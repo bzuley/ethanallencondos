@@ -23,7 +23,7 @@ const PORTAL_NAV = [
   ["../index.html", "Home"],
   ["index.html", "Member portal"],
   "Learn",
-  ["first-week.html", "New homeowners"],
+  ["first-week.html", "New homeowner orientation"],
   ["guide.html", "Homeowner guide"],
   ["governance.html", "Governance"],
   ["finances.html", "Finances"],
