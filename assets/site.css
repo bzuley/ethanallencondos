@@ -912,3 +912,4 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .hier-tags .hier-l0 .hier-icon,.hier-tags .hier-l1 .hier-icon{--s:46px}.hier-tags .hier-l2 .hier-icon{--s:42px}.hier-tags .hier-l3 .hier-icon{--s:40px}.hier-tags .hier-l4 .hier-icon{--s:38px}.hier-tags .hier-l5 .hier-icon{--s:34px}.hier-tags .hier-l6 .hier-icon{--s:32px}.hier-tags .hier-l7 .hier-icon{--s:30px}
 :root[data-theme=dark] .hier-tags .k-doc{--k:#5a54a8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hier-tags .k-doc{--k:#5a54a8}}
+.board-in-node{margin-top:18px}
