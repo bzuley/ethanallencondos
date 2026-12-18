@@ -6,7 +6,6 @@
   "start_url": "/portal/index.html?source=app",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["minimal-ui"],
   "background_color": "#1c2148",
   "theme_color": "#0d1411",
   "icons": [
