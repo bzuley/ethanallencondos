@@ -905,3 +905,10 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .orig-docs{padding-left:1.2em;line-height:1.6}.orig-docs li{margin-bottom:6px}
 .disclaimer{margin:20px 0 0;padding:14px 16px;border-left:4px solid var(--soft);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--soft) 10%,var(--bg));max-width:65ch}
 .disclaimer strong{display:block;margin-bottom:4px}
+.hier-tags::before{background:linear-gradient(#15803d,#1d4ed8 30%,#34306e 55%,color-mix(in srgb,#34306e 20%,transparent))}
+.hier-tags .k-law{--k:#15803d}.hier-tags .k-town{--k:#1d4ed8}.hier-tags .k-doc{--k:#34306e}
+.hier-tags li .hier-icon{background:var(--k)!important}
+.hier-l5 .hier-icon{--s:30px}.hier-l6 .hier-icon{--s:28px}.hier-l7 .hier-icon{--s:26px}
+.hier-tags .hier-l0 .hier-icon,.hier-tags .hier-l1 .hier-icon{--s:46px}.hier-tags .hier-l2 .hier-icon{--s:42px}.hier-tags .hier-l3 .hier-icon{--s:40px}.hier-tags .hier-l4 .hier-icon{--s:38px}.hier-tags .hier-l5 .hier-icon{--s:34px}.hier-tags .hier-l6 .hier-icon{--s:32px}.hier-tags .hier-l7 .hier-icon{--s:30px}
+:root[data-theme=dark] .hier-tags .k-doc{--k:#5a54a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hier-tags .k-doc{--k:#5a54a8}}
