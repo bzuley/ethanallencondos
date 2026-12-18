@@ -626,7 +626,7 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 }
 .flow-who a{overflow-wrap:anywhere}
 /* PMA card */
-.pma-card{--pma:#1f8a6b;color:var(--ink);padding:clamp(22px,3.5vw,36px);border-radius:20px;border:1px solid var(--line);background:var(--grad-soft)}
+.pma-card{--pma:#c8553d;color:var(--ink);padding:clamp(22px,3.5vw,36px);border-radius:20px;border:1px solid color-mix(in srgb,var(--pma) 22%,transparent);background:linear-gradient(120deg,color-mix(in srgb,#c8553d 16%,var(--bg)) 0%,color-mix(in srgb,#4f6bd8 8%,var(--bg)) 55%,color-mix(in srgb,#b0466a 8%,var(--bg)) 100%)}
 .pma-card .pma-name{color:color-mix(in srgb,var(--pma) 75%,var(--ink))}
 .pma-card .review{background:color-mix(in srgb,var(--bg) 70%,transparent);border-color:var(--line)}
 .pma-name{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;margin:0 0 8px}
