@@ -896,3 +896,5 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .app-bar-get{min-height:34px;padding:0 16px;font-size:0.875rem;flex:none}
 .app-bar-close{width:32px;height:32px;flex:none}
 .records-request{margin-top:22px}.records-request .btn{margin-top:6px;text-decoration:none}
+
+.dog-license{margin:18px 0 24px}.dog-license ul{margin:8px 0 12px;padding-left:1.2em;line-height:1.6}.dog-license .btn-row{margin-top:16px}.dog-license .btn{text-decoration:none}.dog-license .cite{margin-top:12px}
