@@ -36,7 +36,7 @@ const PORTAL_NAV = [
   "Resources",
   ["documents.html", "Document library"],
   ["directory.html", "Service directory"],
-  ["contact.html", "Contact EACA Board"],
+  ["contact.html", "Contacts"],
 ];
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
