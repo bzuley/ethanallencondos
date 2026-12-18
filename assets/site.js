@@ -120,6 +120,7 @@
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };
     box.addEventListener("input", draw); sel.addEventListener("change", draw); draw();
+    if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
 
   // Fee tracker and financial comparisons (finances.html)
