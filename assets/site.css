@@ -933,3 +933,4 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .doc-cat[open] summary h2::after{transform:rotate(-135deg)}
 .doc-cat[open] summary{margin-bottom:14px}
 .about-card{background:var(--grad-soft);border:1px solid var(--line)}.about-card p:last-child{margin-bottom:0}.about-card a{overflow-wrap:anywhere}
+.meeting-types{margin:8px 0 20px}.meeting-types .mt-title{font-family:var(--serif);font-size:1.5rem;margin:0 0 10px}.meeting-types dl{margin:0}.meeting-types dt{font-weight:800;margin-top:14px}.meeting-types dt:first-child{margin-top:0}.meeting-types dd{margin:4px 0 0;line-height:1.55}
