@@ -926,3 +926,9 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .fee-chart .fc-ax{fill:var(--soft);font-size:10px;font-family:inherit}
 .fee-chart .fc-val{fill:var(--ink);font-size:10px;font-weight:700;font-family:inherit}
 .fee-chart .fc-line{stroke:var(--c-ink);stroke-width:2.5;fill:none;stroke-linejoin:round}.fee-chart .fc-dot{fill:var(--c-ink)}
+.doc-cat summary{list-style:none;cursor:pointer}.doc-cat summary::-webkit-details-marker{display:none}
+.doc-cat summary h2{display:flex;align-items:baseline;gap:10px;margin-bottom:0}
+.doc-cat summary h2::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .2s;align-self:center}
+.doc-cat[open] summary h2::after{transform:rotate(-135deg)}
+.doc-cat[open] summary{margin-bottom:14px}
+.doc-count{font-family:"Plus Jakarta Sans",ui-sans-serif,sans-serif;font-size:.875rem;font-weight:700;color:var(--soft)}

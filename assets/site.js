@@ -115,7 +115,8 @@
           .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         if (q && !items.length) return "";
         const id = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        return `<section id="${id}"><h2>${esc(cat)}</h2>${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</section>`;
+        const open = q || c || location.hash === `#${id}` ? " open" : "";
+        return `<section id="${id}"><details class="doc-cat"${open}><summary><h2>${esc(cat)} <span class="doc-count">${items.length}</span></h2></summary>${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</details></section>`;
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };
