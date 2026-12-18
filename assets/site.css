@@ -898,3 +898,10 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .records-request{margin-top:22px}.records-request .btn{margin-top:6px;text-decoration:none}
 
 .dog-license{--tone:#2563eb;margin:18px 0 24px}.dog-license .assess-kind{margin-bottom:14px}.dog-license ul{margin:8px 0 12px;padding-left:1.2em;line-height:1.6}.dog-license .btn-row{margin-top:16px}.dog-license .btn{text-decoration:none}.dog-license .cite{margin-top:12px}
+.juris{list-style:none;counter-reset:j;padding:0;margin:14px 0 22px;display:grid;gap:8px}
+.juris li{counter-increment:j;position:relative;padding:12px 14px 12px 52px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.juris li::before{content:counter(j);position:absolute;left:14px;top:12px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#34306e;color:#fff;font-weight:700;font-size:.875rem}
+.juris strong{display:block;margin-bottom:2px}.juris li>span{display:block;line-height:1.55}
+.orig-docs{padding-left:1.2em;line-height:1.6}.orig-docs li{margin-bottom:6px}
+.disclaimer{margin:20px 0 0;padding:14px 16px;border-left:4px solid var(--soft);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--soft) 10%,var(--bg));max-width:65ch}
+.disclaimer strong{display:block;margin-bottom:4px}
