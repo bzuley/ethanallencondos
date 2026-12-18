@@ -102,7 +102,7 @@ const render = (dir, file, portal) => {
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
   // In-page search in the header, for long reference pages.
-  const SEARCH = { "guide.html": ["Search the homeowner guide", "chapter"], "declaration-bylaws.html": ["Search the Declaration and Bylaws", "article"], "faq.html": ["Search questions and answers", "section"], "governance.html": ["Search governance", "section"], "maintenance.html": ["Search maintenance", "section"], "directory.html": ["Search the directory", "section"] };
+  const SEARCH = { "guide.html": ["Search the homeowner guide", "chapter"], "declaration-bylaws.html": ["Search the Declaration and Bylaws", "article"], "faq.html": ["Search questions and answers", "section"], "governance.html": ["Search governance", "section"], "maintenance.html": ["Search maintenance", "section"], "directory.html": ["Search the directory", "section"], "bylaws.html": ["Search the Bylaws", "article"] };
   if (portal && SEARCH[file]) {
     const [ph, unit] = SEARCH[file];
     const form = `\n<form class="search search-page page-search hero-search" role="search" data-unit="${unit}" onsubmit="return false"><label for="pageQ" class="sr">${ph}</label><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pageQ" type="search" placeholder="${ph}" autocomplete="off"></form>\n<p id="pageCount" class="guide-count" aria-live="polite"></p>`;
