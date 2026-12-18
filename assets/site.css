@@ -610,14 +610,14 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .flow-who .cite{font-size:.75rem}
 .flow-yes{position:relative;height:2px;background:color-mix(in srgb,var(--t) 50%,transparent);font-size:0}
 .flow-yes::after{content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%);border:6px solid transparent;border-left:7px solid color-mix(in srgb,var(--t) 50%,transparent);border-right:0}
-.flow-urgent{--t:#c8553d}
+.flow-urgent{--t:#b91c1c}
 .flow-urgent .flow-q{font-weight:650}
 .flow-urgent .flow-yes{font-size:.6875rem;font-weight:700;color:var(--t)}
-.flow-owner{--t:#6d4aa8}
-.flow-pma{--t:#1f6f5c}
-.flow-ut{--t:#2c4f86}
-.flow-town{--t:#a86a12}
-.flow-board{--t:#3f5f73}
+.flow-owner{--t:#ca8a04}
+.flow-pma{--t:#c8553d}
+.flow-ut{--t:#5f8196}
+.flow-town{--t:#2f6fe4}
+.flow-board{--t:#7466d0}
 .missing-inline{font-style:italic}
 @media (max-width:640px){
   .flow-row{grid-template-columns:1fr;margin-bottom:16px}
