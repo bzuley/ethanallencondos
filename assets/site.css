@@ -861,7 +861,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .app-bar-text{display:flex;flex-direction:column;line-height:1.25;margin-right:auto;min-width:0}
 .app-bar-text strong{font-size:1rem}
 .app-bar-text span{font-size:0.8125rem;color:var(--soft)}
-.app-bar-get{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--accent);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.app-bar-get{min-height:40px;padding:0 20px;border:1.5px solid var(--ink);border-radius:999px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .app-bar-close{width:40px;height:40px;border:0;background:none;color:var(--soft);font-size:1.6rem;line-height:1;cursor:pointer}
 body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .app-sheet{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:61;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
