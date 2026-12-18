@@ -177,6 +177,6 @@ if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cp
 if (!preview) {
   writeFileSync("dist/manifest.webmanifest", iconVer(readFileSync("pwa/manifest.webmanifest", "utf8")));
   writeFileSync("dist/assets/site.js", iconVer(readFileSync("assets/site.js", "utf8")));
-  writeFileSync("dist/sw.js", readFileSync("pwa/sw.js", "utf8").replace("__VERSION__", createHash("sha1").update(["assets/site.css", "assets/site.js", ...readdirSync("assets/icons").map((f) => `assets/icons/${f}`)].map((f) => readFileSync(f)).join("|")).digest("hex").slice(0, 10)));
+  writeFileSync("dist/sw.js", iconVer(readFileSync("pwa/sw.js", "utf8")).replace("__VERSION__", createHash("sha1").update(["assets/site.css", "assets/site.js", ...readdirSync("assets/icons").map((f) => `assets/icons/${f}`)].map((f) => readFileSync(f)).join("|")).digest("hex").slice(0, 10)));
 }
 console.log(`Built ${readdirSync(OUT).filter((f) => f.endsWith(".html")).length} public and ${readdirSync(`${OUT}/portal`).filter((f) => f.endsWith(".html")).length} portal pages, ${index.length} search entries.`);

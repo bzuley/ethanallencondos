@@ -60,7 +60,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Ethan Allen Condos", {
     body: d.body || "",
     icon: "/assets/icons/icon-192.png",
-    badge: "/assets/icons/favicon-32.png",
+    badge: "/assets/icons/badge-96.png",
     tag: d.tag,
     data: { url: d.url || "/portal/index.html" },
   }));
