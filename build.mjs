@@ -170,6 +170,13 @@ writeFileSync(`${OUT}/account/_shell.html`, layout
   .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
   .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account")
   .replace(/<!--menu-->[\s\S]*?<!--\/menu-->/g, "").replace("{{content}}", "<!--content-->"));
+// Signed-in account pages (notifications, password, admin) get the portal menu.
+writeFileSync(`${OUT}/account/_shell-member.html`, layout
+  .replaceAll("{{title}}", "<!--title-->").replaceAll("{{description}}", "Ethan Allen Condos member account")
+  .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
+  .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account portal")
+  .replace("{{nav}}", PORTAL_NAV.map((x) => typeof x === "string" ? `<p class="nav-label">${x}</p>` : `<a href="${x[0] === "../index.html" ? "../index.html" : "../portal/" + x[0]}">${x[1]}</a>`).join(""))
+  .replace(/<!--\/?menu-->/g, "").replace("{{content}}", "<!--content-->"));
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });
 if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);

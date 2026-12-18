@@ -198,9 +198,22 @@ function page($title, $content, $status = 200, $lede = '', $heading = null) {
   http_response_code($status);
   header('Cache-Control: no-store');
   $band = '<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp"><img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text"><h1>' . ($heading ?? h($title)) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
-  $shell = file_get_contents(__DIR__ . '/_shell.html');
+  // Signed-in members get the same menu as the portal. Sign-in pages have none.
+  $member = current_member();
+  $shell = file_get_contents(__DIR__ . ($member && is_file(__DIR__ . '/_shell-member.html') ? '/_shell-member.html' : '/_shell.html'));
+  if ($member) $shell = preg_replace('#<a class="nav-signout".*?</a>#s', '', str_replace('<!--account-->', account_panel($member), $shell));
   echo str_replace(['<!--title-->', '<!--content-->'], [h($title) . ' — Ethan Allen Condos', $band . '<div class="account-body">' . $content . '</div>'], $shell);
 }
+
+// The account links at the foot of the menu.
+function account_panel($member) {
+  return '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h($member['name']) . '</strong></p>'
+  . (!empty($member['admin']) ? '<a class="acct-item" href="' . h(account_url('admin.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Manage members</a><a class="acct-item" href="' . h(account_url('send-notice.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Send a notice</a>' : '')
+  . '<a class="acct-item" href="' . h(account_url('notifications.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</a>'
+  . '<a class="acct-item" href="' . h(account_url('password.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>Change password</a>'
+  . '<form method="post" action="' . h(account_url('logout.php')) . '">' . csrf_field() . '<button type="submit" class="acct-item signout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form></div>';
+}
+
 
 function msg($text, $kind = 'ok') { return '<p class="form-msg ' . $kind . '" role="' . ($kind === 'error' ? 'alert' : 'status') . '">' . $text . '</p>'; }
 

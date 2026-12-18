@@ -36,5 +36,4 @@ page('Change password', ($error ? msg(h($error), 'error') : '') . '
   <label for="confirm">Type the new password again</label>
   <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="' . MIN_PASSWORD . '" required>
   <button class="btn" type="submit">Change password</button>
-  <p class="form-links"><a href="' . h(portal_url('index.html')) . '">Back to the member portal</a></p>
 </form>', 200, 'Signed in as ' . h($m['email']) . '.');

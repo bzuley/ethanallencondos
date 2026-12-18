@@ -67,7 +67,7 @@ $button = function ($action, $id, $label, $class = '', $confirm = '') {
     . '<button type="submit" class="mini ' . $class . '">' . $label . '</button></form>';
 };
 
-$html = flash() . '<p><a class="back-link" href="' . h(portal_url('index.html')) . '">← Back to the member portal</a> · <a href="send-notice.php">Send a notice</a></p>';
+$html = flash();
 
 $html .= '<section class="admin-sec"><h2>Account requests</h2>';
 if (!$pending) $html .= '<p class="soft">No requests waiting.</p>';

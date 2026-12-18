@@ -55,19 +55,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $cats = member_cats($me);
-$devices = count(array_filter(push_read()['subs'], function ($s) use ($me) { return $s['m'] === $me['id']; }));
 
 $list = '';
 foreach (NOTIFY_CATS as $k => [$label, $desc, $always]) {
   $list .= '<label class="check notify-cat"><input type="checkbox" name="cat[]" value="' . $k . '"' . (in_array($k, $cats, true) ? ' checked' : '') . ($always ? ' checked disabled' : '') . '><span><strong>' . h($label) . '</strong><small>' . h($desc) . '</small></span></label>';
 }
 
-$html = flash() . '<p><a class="back-link" href="' . h(portal_url('index.html')) . '">← Back to the member portal</a></p>
-<section class="admin-sec"><h2>This device</h2>
+$html = flash() . '<section class="admin-sec"><h2>This device</h2>
 <div class="form-card" id="pushCard" data-key="' . h(vapid_public_b64()) . '" data-csrf="' . h(csrf()) . '">
   <p id="pushStatus">Checking this device…</p>
   <p class="btn-row"><button class="btn" type="button" id="pushOn" hidden>Turn on notifications</button> <button class="btn btn-ghost" type="button" id="pushTest" hidden>Send a test</button> <button class="btn btn-ghost" type="button" id="pushOff" hidden>Turn off on this device</button></p>
-  <p class="soft">Notifications are turned on separately on each phone, tablet or computer. You have ' . $devices . ' device' . ($devices === 1 ? '' : 's') . ' turned on.</p>
+  <p class="soft">Turn notifications on separately on each phone, tablet or computer.</p>
 </div></section>
 <section class="admin-sec"><h2>What to notify me about</h2>
 <form class="form-card" method="post" action="notifications.php">' . csrf_field() . $list . '
