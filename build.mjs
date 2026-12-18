@@ -112,11 +112,12 @@ const render = (dir, file, portal) => {
   // Portal pages with more than three sections get an "In this section" list of links, built from the section headings.
   if (portal && !["index.html", "declaration-bylaws.html"].includes(file)) {
     const heads = [...body.matchAll(/<section[^>]*\bid="([^"]+)"[^>]*>\s*<h2>([\s\S]*?)<\/h2>/g)];
-    body = body.replace(/(<p class="toc-label">[^<]*<\/p>\s*)?<ul class="toc">[\s\S]*?<\/ul>\s*/, "");
-    if (heads.length > 3) {
-      const toc = `<p class="toc-label">In this section</p>\n<ul class="toc">\n${heads.map(([, id, h]) => `  <li><a href="#${id}">${h.replace(/<[^>]+>/g, "").trim()}</a></li>`).join("\n")}\n</ul>\n\n`;
-      body = body.replace(/<section\b/, toc + "<section");
-    }
+    // Keep the list where the page puts it; otherwise it goes before the first section.
+    const tocRe = /(<p class="toc-label">[^<]*<\/p>\s*)?<ul class="toc">[\s\S]*?<\/ul>\s*/;
+    const had = tocRe.test(body);
+    if (had) body = body.replace(tocRe, "<!--TOC-->");
+    const toc = heads.length > 3 ? `<p class="toc-label">In this section</p>\n<ul class="toc">\n${heads.map(([, id, h]) => `  <li><a href="#${id}">${h.replace(/<[^>]+>/g, "").trim()}</a></li>`).join("\n")}\n</ul>\n\n` : "";
+    body = had ? body.replace("<!--TOC-->", toc) : body.replace(/<section\b/, toc + "<section");
   }
   // Portal pages open with a full-width header: the title and lede over a softened photo.
   if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="pageCount"[^>]*><\/p>)?)/, (_, head) => {
