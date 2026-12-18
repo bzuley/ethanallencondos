@@ -454,7 +454,10 @@ body.sec-index main{padding-top:0}
 .panel li{margin-bottom:10px}
 .panel .events li{background:var(--bg);border-color:var(--line);margin-bottom:10px}
 .panel > p:last-child{margin:6px 0 0}
-.panel-link{font-weight:650;color:var(--c-ink);text-decoration:none}
+.panel-link{--mint:#1f6f5c;font-weight:650;color:var(--mint);text-decoration:none}
+:root[data-theme=dark] .panel-link{--mint:#6fc9a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel-link{--mint:#6fc9a8}}
+.panel-links{display:flex;flex-wrap:wrap;gap:6px 22px}
 .panel-link span{display:inline-block;transition:transform .2s}.panel-link:hover span{transform:translateX(4px)}
 .events time{font-family:var(--serif);font-weight:400;font-size:1.25rem;line-height:1.15}
 .events time small{font-family:"Plus Jakarta Sans",sans-serif;font-size:0.8125rem;color:var(--soft)}
