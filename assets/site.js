@@ -134,9 +134,10 @@
     let x = "";
     for (let i = 0; i < n; i++) { const yr = y0 + i; if (rows.some((r) => r.year === yr) || i % 2 === 0 || yr === y1) x += `<text class="fc-ax" x="${L + slot * (i + 0.5)}" y="${H - 8}" text-anchor="middle">’${String(yr).slice(2)}</text>`; }
     const pts = rows.map((r) => [L + slot * (r.year - y0 + 0.5), yy(r.monthly), r]);
-    const segs = pts.slice(1).map((p, k) => { const q = pts[k]; return `<line class="fc-line${p[2].year - q[2].year > 1 ? " gap" : ""}" x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`; }).join("");
+    const segs = pts.slice(1).map((p, k) => { const q = pts[k]; const sx = p[2].year - q[2].year > 1 ? L + slot * (p[2].year - y0 - 0.5) : q[0]; return `<polyline class="fc-line" points="${q[0]},${q[1]} ${sx},${q[1]} ${p[0]},${p[1]}"/>`; }).join("");
+    const held = pts.slice(1).filter((p, k) => p[2].year - pts[k][2].year > 1).map((p) => { const q = rows[rows.indexOf(p[2]) - 1]; return `The fee stayed at $${q.monthly} until ${p[2].year}.`; }).join(" ");
     const bars = segs + pts.map(([cx, cy, r]) => `<circle class="fc-dot" cx="${cx}" cy="${cy}" r="4"/><text class="fc-val" x="${cx}" y="${cy - 9}" text-anchor="middle">$${r.monthly}</text>`).join("");
-    return `<svg class="fee-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly HOA fee by year, ${rows.map((r) => `${r.year} ${money(r.monthly)}`).join(", ")}. No records for the years in between.">${g}${x}${bars}</svg><p class="cite">The dashed line spans years with no fee record.</p>`;
+    return `<svg class="fee-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly HOA fee by year, ${rows.map((r) => `${r.year} ${money(r.monthly)}`).join(", ")}. ${held}">${g}${x}${bars}</svg>${held ? `<p class="cite">${held}</p>` : ""}`;
   };
   if ($("feeTracker")) getJSON("data/finances.json").then(({ fees, budgets, note }) => {
     const out = $("feeTracker");
