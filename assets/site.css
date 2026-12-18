@@ -931,4 +931,3 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .doc-cat summary h2::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .2s;align-self:center}
 .doc-cat[open] summary h2::after{transform:rotate(-135deg)}
 .doc-cat[open] summary{margin-bottom:14px}
-.doc-count{font-family:"Plus Jakarta Sans",ui-sans-serif,sans-serif;font-size:.875rem;font-weight:700;color:var(--soft)}
