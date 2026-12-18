@@ -20,7 +20,6 @@ const BANDS = {
   "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "golden-beech", "first-week.html": "robin",
 };
 const PORTAL_NAV = [
-  ["../index.html", "Home"],
   ["index.html", "Member portal"],
   "Learn",
   ["first-week.html", "New homeowner orientation"],

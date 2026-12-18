@@ -68,8 +68,9 @@ body.menu-open .drawer{transform:none;visibility:visible;transition:transform .2
 body.menu-open .scrim{opacity:1;pointer-events:auto}
 body.menu-open{overflow:hidden}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 8px}
-.drawer-brand{font-weight:800;font-size:1.0625rem;text-decoration:none;line-height:1.25}
-.drawer-brand span{display:block;font-weight:500;font-size:0.8125rem;opacity:.65}
+.drawer-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.0625rem;text-decoration:none;line-height:1.25}
+.drawer-brand img{width:44px;height:44px;border-radius:12px;flex:none}
+.drawer-brand .db-text span{display:block;font-weight:500;font-size:0.8125rem;opacity:.65}
 .drawer .icon-btn:hover{background:rgba(255,255,255,.1)}
 .drawer .search{display:flex;align-items:center;gap:8px;margin:2px 0 10px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
 .drawer .search svg{flex:none;opacity:.7}
