@@ -924,4 +924,4 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .fee-chart .fc-grid{stroke:var(--line);stroke-width:1}
 .fee-chart .fc-ax{fill:var(--soft);font-size:10px;font-family:inherit}
 .fee-chart .fc-val{fill:var(--ink);font-size:10px;font-weight:700;font-family:inherit}
-.fee-chart .fc-bar{fill:var(--c-ink)}
+.fee-chart .fc-line{stroke:var(--c-ink);stroke-width:2.5;fill:none}.fee-chart .fc-line.gap{stroke-dasharray:4 4;opacity:.6}.fee-chart .fc-dot{fill:var(--c-ink)}

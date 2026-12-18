@@ -123,7 +123,7 @@
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
 
   // Fee tracker and financial comparisons (finances.html)
-  // Fee chart: years evenly spaced on the x axis, bar height proportional to the monthly fee.
+  // Fee chart: years evenly spaced on the x axis, line height proportional to the monthly fee.
   const feeChart = (rows) => {
     const y0 = rows[0].year, y1 = rows[rows.length - 1].year, n = y1 - y0 + 1;
     const W = 360, H = 220, L = 36, R = 6, T = 22, B = 26, pw = W - L - R, ph = H - T - B;
@@ -133,8 +133,10 @@
     for (let v = 0; v <= top; v += 100) g += `<line class="fc-grid" x1="${L}" x2="${W - R}" y1="${yy(v)}" y2="${yy(v)}"/><text class="fc-ax" x="${L - 4}" y="${yy(v) + 3}" text-anchor="end">$${v}</text>`;
     let x = "";
     for (let i = 0; i < n; i++) { const yr = y0 + i; if (rows.some((r) => r.year === yr) || i % 2 === 0 || yr === y1) x += `<text class="fc-ax" x="${L + slot * (i + 0.5)}" y="${H - 8}" text-anchor="middle">’${String(yr).slice(2)}</text>`; }
-    const bars = rows.map((r) => { const cx = L + slot * (r.year - y0 + 0.5); return `<rect class="fc-bar" x="${cx - bw / 2}" y="${yy(r.monthly)}" width="${bw}" height="${T + ph - yy(r.monthly)}" rx="3"/><text class="fc-val" x="${cx}" y="${yy(r.monthly) - 5}" text-anchor="middle">$${r.monthly}</text>`; }).join("");
-    return `<svg class="fee-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly HOA fee by year, ${rows.map((r) => `${r.year} ${money(r.monthly)}`).join(", ")}. No records for the years in between.">${g}${x}${bars}</svg><p class="cite">Years with no bar have no fee record.</p>`;
+    const pts = rows.map((r) => [L + slot * (r.year - y0 + 0.5), yy(r.monthly), r]);
+    const segs = pts.slice(1).map((p, k) => { const q = pts[k]; return `<line class="fc-line${p[2].year - q[2].year > 1 ? " gap" : ""}" x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}"/>`; }).join("");
+    const bars = segs + pts.map(([cx, cy, r]) => `<circle class="fc-dot" cx="${cx}" cy="${cy}" r="4"/><text class="fc-val" x="${cx}" y="${cy - 9}" text-anchor="middle">$${r.monthly}</text>`).join("");
+    return `<svg class="fee-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly HOA fee by year, ${rows.map((r) => `${r.year} ${money(r.monthly)}`).join(", ")}. No records for the years in between.">${g}${x}${bars}</svg><p class="cite">The dashed line spans years with no fee record.</p>`;
   };
   if ($("feeTracker")) getJSON("data/finances.json").then(({ fees, budgets, note }) => {
     const out = $("feeTracker");
