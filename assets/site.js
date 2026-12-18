@@ -123,13 +123,26 @@
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
 
   // Fee tracker and financial comparisons (finances.html)
+  // Fee chart: years evenly spaced on the x axis, bar height proportional to the monthly fee.
+  const feeChart = (rows) => {
+    const y0 = rows[0].year, y1 = rows[rows.length - 1].year, n = y1 - y0 + 1;
+    const W = 360, H = 220, L = 36, R = 6, T = 22, B = 26, pw = W - L - R, ph = H - T - B;
+    const max = Math.max(...rows.map((r) => r.monthly)), top = Math.ceil(max / 100) * 100, slot = pw / n, bw = Math.min(22, slot * 0.7);
+    const yy = (v) => T + ph - (v / top) * ph;
+    let g = "";
+    for (let v = 0; v <= top; v += 100) g += `<line class="fc-grid" x1="${L}" x2="${W - R}" y1="${yy(v)}" y2="${yy(v)}"/><text class="fc-ax" x="${L - 4}" y="${yy(v) + 3}" text-anchor="end">$${v}</text>`;
+    let x = "";
+    for (let i = 0; i < n; i++) { const yr = y0 + i; if (rows.some((r) => r.year === yr) || i % 2 === 0 || yr === y1) x += `<text class="fc-ax" x="${L + slot * (i + 0.5)}" y="${H - 8}" text-anchor="middle">’${String(yr).slice(2)}</text>`; }
+    const bars = rows.map((r) => { const cx = L + slot * (r.year - y0 + 0.5); return `<rect class="fc-bar" x="${cx - bw / 2}" y="${yy(r.monthly)}" width="${bw}" height="${T + ph - yy(r.monthly)}" rx="3"/><text class="fc-val" x="${cx}" y="${yy(r.monthly) - 5}" text-anchor="middle">$${r.monthly}</text>`; }).join("");
+    return `<svg class="fee-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly HOA fee by year, ${rows.map((r) => `${r.year} ${money(r.monthly)}`).join(", ")}. No records for the years in between.">${g}${x}${bars}</svg><p class="cite">Years with no bar have no fee record.</p>`;
+  };
   if ($("feeTracker")) getJSON("data/finances.json").then(({ fees, budgets, note }) => {
     const out = $("feeTracker");
     const rows = fees.filter((f) => f.monthly != null).sort((a, b) => a.year - b.year);
     if (!rows.length) out.innerHTML = `<p class="missing">${esc(note || "No historical fee data has been entered yet.")}</p>`;
     else {
       const max = Math.max(...rows.map((r) => r.monthly));
-      out.innerHTML = `<p class="cite">Monthly common charge${rows[0].unitType ? ` (${esc(rows[0].unitType)})` : ""}, by fiscal year.</p><div class="bars" role="img" aria-label="Monthly HOA fee by year">${rows.map((r, i) => {
+      out.innerHTML = `<p class="cite">Monthly common charge${rows[0].unitType ? ` (${esc(rows[0].unitType)})` : ""}, by fiscal year.</p>${feeChart(rows)}<div class="bars" role="img" aria-label="Monthly HOA fee by year">${rows.map((r, i) => {
         const prev = rows[i - 1], ch = prev ? ((r.monthly - prev.monthly) / prev.monthly * 100) : null;
         return `<div class="b"><span>${esc(r.year)}</span><span class="fill" style="width:${(r.monthly / max * 100).toFixed(1)}%;background-size:${(max / r.monthly * 100).toFixed(1)}% 100%"></span><span class="v">${money(r.monthly)}${ch == null ? "" : `<br><small>${ch >= 0 ? "+" : ""}${ch.toFixed(1)}%</small>`}</span></div>`;
       }).join("")}</div><div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}<br><span class="cite">${esc(r.source || "Source not recorded")}</span></td><td class="num">${money(r.monthly)}</td></tr>`).join("")}</tbody></table></div>`;
