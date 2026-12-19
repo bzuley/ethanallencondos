@@ -963,3 +963,4 @@ fieldset.measure{border:1px solid var(--line);border-radius:14px;padding:12px 16
 fieldset.measure legend{font-weight:700;padding:0 6px}
 .ballot-log{padding-left:20px;color:var(--soft);font-size:.9375rem}
 .ballot .acct-actions{margin:16px 0}
+.form-card .add-item,.form-card .remove-item{align-self:flex-start;margin-top:10px}

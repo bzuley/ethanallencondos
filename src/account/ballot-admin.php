@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ((array) ($_POST['m'] ?? []) as $row) {
       $text = clean($row['text'] ?? '', 500);
       if ($text === '') continue;
+      if (count($measures) >= 10) break;
       $basis = (string) ($row['basis'] ?? 'cast');
       $pct = $basis === 'all67' ? 67 : ($basis === 'all80' ? 80 : 50);
       $measures[] = ['id' => new_id(), 'text' => $text, 'basis' => $basis === 'cast' ? 'cast' : 'all', 'pct' => $pct];
@@ -176,12 +177,20 @@ foreach (array_reverse($d['ballots']) as $b) {
 
 $min = date('Y-m-d\TH:i', time() + MIN_DAYS * 86400 + 3600);
 $basis = '<option value="cast">More than half of ballots cast</option><option value="all67">67% of all units (EACA Declaration amendment)</option><option value="all80">80% of all units (Bylaws amendment)</option>';
-$measureRows = '';
-for ($k = 0; $k < 5; $k++) {
-  $measureRows .= '<fieldset class="measure"><legend>Item ' . ($k + 1) . ($k ? ' (optional)' : '') . '</legend>'
-    . '<textarea name="m[' . $k . '][text]" rows="2" maxlength="500"' . ($k ? '' : ' required') . ' placeholder="e.g., Approve repainting all exterior doors in 2027."></textarea>'
-    . '<label for="b' . $k . '">Needed to approve</label><select id="b' . $k . '" name="m[' . $k . '][basis]">' . $basis . '</select></fieldset>';
-}
+$measureRow = function ($k) use ($basis) {
+  return '<fieldset class="measure"><legend>Item ' . ($k + 1) . '</legend>'
+    . '<textarea name="m[' . $k . '][text]" rows="2" maxlength="500" required placeholder="e.g., Approve repainting all exterior doors in 2027."></textarea>'
+    . '<label for="b' . $k . '">Needed to approve</label><select id="b' . $k . '" name="m[' . $k . '][basis]">' . $basis . '</select>'
+    . ($k ? '<button type="button" class="mini remove-item">Remove item</button>' : '') . '</fieldset>';
+};
+// One item to start. "Add an item" copies the template, up to 10 items.
+$measureRows = '<div id="items">' . $measureRow(0) . '</div>'
+  . '<template id="itemTpl">' . $measureRow(99) . '</template>'
+  . '<button type="button" class="mini add-item" id="addItem">+ Add an item</button>'
+  . '<script>(function(){var box=document.getElementById("items"),tpl=document.getElementById("itemTpl").innerHTML,add=document.getElementById("addItem");'
+  . 'function renum(){var f=box.querySelectorAll("fieldset");f.forEach(function(x,k){x.querySelector("legend").textContent="Item "+(k+1);x.querySelector("textarea").name="m["+k+"][text]";var s=x.querySelector("select");s.name="m["+k+"][basis]";s.id="b"+k;x.querySelector("label").htmlFor="b"+k;});add.hidden=f.length>=10;}'
+  . 'add.addEventListener("click",function(){box.insertAdjacentHTML("beforeend",tpl);renum();box.lastElementChild.querySelector("textarea").focus();});'
+  . 'box.addEventListener("click",function(e){if(e.target.classList.contains("remove-item")){e.target.closest("fieldset").remove();renum();}});})();</script>';
 
 $html = flash()
   . (!$board ? $testNote : '')
