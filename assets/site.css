@@ -999,3 +999,15 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .paper-ballot summary{cursor:pointer;font-weight:650;color:var(--accent)}
 .paper-ballot .form-card{margin-top:12px;max-width:440px}
 .caution .nm-label{margin:10px 0 4px;font-weight:700}
+
+/* Governance: the participation cycle */
+.cycle{margin:20px auto;max-width:560px}
+.cycle svg{width:100%;height:auto;display:block}
+.cy-boxes rect{fill:var(--panel);stroke:var(--line);stroke-width:2}
+.cy-boxes text{fill:var(--ink);font-size:23px;font-weight:650;text-anchor:middle}
+.cy-arrows path{fill:none;stroke:var(--soft);stroke-width:2.5}
+#cyArr path{fill:var(--soft)}
+.cycle-steps{list-style:none;padding:0;display:grid;gap:12px}
+.cycle-steps li{padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.cs-stage{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.cycle-steps .cite{display:block;margin-top:6px}
