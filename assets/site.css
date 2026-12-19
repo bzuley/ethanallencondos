@@ -1011,8 +1011,12 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .cycle-steps li{padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
 .cs-stage{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
 .cycle-steps .cite{display:block;margin-top:6px}
-.thanks-card{margin-top:clamp(28px,4vw,44px)}
-.thanks-card button.btn{border:0;cursor:pointer;font:inherit;font-weight:700;color:#fff}
 .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
 .confetti-layer i{position:absolute;top:-20px;animation:confetti-fall linear forwards}
 @keyframes confetti-fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
+.thanks-photo{position:relative;margin:clamp(28px,4vw,44px) auto 0;max-width:560px;border-radius:22px;overflow:hidden;color:#fff}
+.thanks-photo img{display:block;width:100%;height:auto}
+.thanks-text{position:absolute;inset:auto 0 0 0;padding:clamp(70px,14vw,120px) clamp(22px,4vw,36px) clamp(22px,4vw,32px);background:linear-gradient(to top,rgba(8,16,12,.9) 0%,rgba(8,16,12,.72) 55%,rgba(8,16,12,0) 100%)}
+.thanks-head{font-family:var(--serif);font-size:clamp(2rem,7vw,2.9rem);line-height:1;letter-spacing:-.02em;margin:0 0 10px}
+.thanks-text p{margin:0 0 16px;color:rgba(255,255,255,.88)}
+.thanks-text .btn{width:100%;justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#0f1a14}
