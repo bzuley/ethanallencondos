@@ -204,6 +204,9 @@
   }).catch(() => { fail($("calendarList"), "The calendar"); fail($("upcoming"), "Upcoming meetings"); });
 
   // Contacts and board (contact.html, governance.html)
+  // Dashboard: a link like index.html#payments opens that expandable section.
+  const openHash = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.matches("details.glance-d")) { d.open = true; d.scrollIntoView({ block: "center" }); } };
+  openHash(); window.addEventListener("hashchange", openHash);
   // Dashboard "at a glance" (index.html): current dues and EACA Board, from the same data files as their pages.
   if ($("gDues")) getJSON("data/finances.json").then(({ fees }) => {
     const r = fees.filter((x) => x.monthly != null).sort((a, b) => b.year - a.year)[0];

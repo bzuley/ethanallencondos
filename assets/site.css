@@ -830,6 +830,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .glance-list small{font-weight:500;color:var(--soft)}
 .glance-more{margin-top:auto;font-weight:650;color:var(--accent);font-size:.95rem}
 .glance-tile .load-error{margin:0}
+.glance-d{border-top:1px solid var(--line);padding-top:10px}
+.glance-d > summary{cursor:pointer;font-weight:650;list-style:none;display:flex;align-items:center;gap:8px}
+.glance-d > summary::-webkit-details-marker{display:none}
+.glance-d > summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;flex:none}
+.glance-d[open] > summary::before{transform:rotate(45deg)}
+.glance-d > :not(summary){margin-top:10px}
+.glance-d p{margin:0 0 .8em}
+.glance-d .events{margin:0}
+.glance-d .pay-addr{border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.glance-more{text-decoration:none}
 .action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .action{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .2s}
 .action:hover{border-color:var(--accent)}

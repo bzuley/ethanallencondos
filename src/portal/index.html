@@ -21,8 +21,17 @@
 </header>
 <section id="openBallots" class="open-ballots" aria-label="Open ballots" hidden></section>
 <section id="glance" class="glance" aria-label="Current information">
-  <a class="glance-tile" href="finances.html#budgets"><span class="glance-label">Monthly dues</span><span id="gDues" class="glance-big">…</span><span class="glance-more">Budget and fee history <span aria-hidden="true">→</span></span></a>
-  <a class="glance-tile" href="contact.html"><span class="glance-label">EACA Board</span><span id="gBoard" class="glance-list">…</span><span class="glance-more">Contact the EACA Board <span aria-hidden="true">→</span></span></a>
+  <div class="glance-tile"><span class="glance-label">Monthly dues</span><span id="gDues" class="glance-big">…</span>
+    <details id="payments" class="glance-d"><summary>How to pay</summary>
+<p>PMA, hired by the EACA Board, only accepts checks or online bill pay, which you must set up with your bank. Starting January 1, 2027, payments are due on the 1st of the month.</p>
+<p>Make checks payable to <strong>Ethan Allen Condo Association</strong> and write your unit number and street address in the memo line.</p>
+<address class="pay-addr">Ethan Allen Condo Association<br>c/o Property Management Associates<br>PO Box 1201<br>Williston, VT 05495</address>
+    </details>
+    <a class="glance-more" href="finances.html#budgets">Budget and fee history <span aria-hidden="true">→</span></a></div>
+  <div class="glance-tile"><span class="glance-label">EACA Board</span>
+    <details class="glance-d"><summary>EACA Board members</summary><div id="gBoard" class="glance-list">…</div></details>
+    <details id="upcoming-meetings" class="glance-d"><summary>Upcoming meetings</summary><div id="upcoming"><p>Loading…</p></div><p><a href="calendar.html">Full calendar</a></p></details>
+    <a class="glance-more" href="contact.html">Contact the EACA Board <span aria-hidden="true">→</span></a></div>
 </section>
 
 <section id="actions">
@@ -48,21 +57,7 @@
 </div>
 </section>
 
-<section id="payments" class="panel pay-panel">
-<h2>Where is the payment portal for HOA dues?</h2>
-<p>PMA, hired by the EACA Board, only accepts checks or online bill pay, which you must set up with your bank. Starting January 1, 2027, payments are due on the 1st of the month.</p>
-<p>Make checks payable to <strong>Ethan Allen Condo Association</strong> and write your unit number and street address in the memo line.</p>
-<address class="pay-addr">Ethan Allen Condo Association<br>c/o Property Management Associates<br>PO Box 1201<br>Williston, VT 05495</address>
-<p><a class="panel-link" href="contact.html">Questions? Contact the EACA Board <span aria-hidden="true">→</span></a></p>
-</section>
-
 <div class="home-panels">
-<section id="upcoming-meetings" class="panel">
-<h2>Upcoming meetings</h2>
-<div id="upcoming"><p>Loading…</p></div>
-<p><a class="panel-link" href="calendar.html">Full calendar <span aria-hidden="true">→</span></a></p>
-</section>
-
 <section id="library" class="panel">
 <h2>Document library</h2>
 <ul class="key-docs">
