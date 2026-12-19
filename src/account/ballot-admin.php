@@ -3,6 +3,7 @@
 // Administrators who are not EACA Board members may create test ballots only.
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
+require __DIR__ . '/_push.php';
 
 $me = require_ballot_manager();
 $board = is_board($me);
@@ -28,13 +29,76 @@ if (isset($_GET['csv'])) {
   exit;
 }
 
+// Printable paper ballots: one unit (&unit=) or every unit that needs paper.
+if (isset($_GET['print'])) {
+  $d = bal_load();
+  $i = find_ballot($d, (string) $_GET['print']);
+  if ($i === null) { http_response_code(404); exit; }
+  $b = $d['ballots'][$i];
+  if (empty($b['test']) && !$board) { http_response_code(403); exit; }
+  $db = db_read();
+  $units = isset($_GET['unit']) && in_array($_GET['unit'], UNITS, true) ? [$_GET['unit']] : paper_units($db, $d);
+  header('Content-Type: text/html; charset=utf-8');
+  header('Cache-Control: no-store');
+  echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Paper ballots: ' . h($b['title']) . '</title><style>'
+    . 'body{font:12pt/1.45 Georgia,serif;color:#000;margin:0;background:#eee}.sheet{background:#fff;max-width:7.5in;margin:20px auto;padding:.6in;box-sizing:border-box}'
+    . 'h1{font-size:18pt;margin:0 0 4px}h2{font-size:13pt;margin:18px 0 6px}.sub{margin:0 0 14px}.item{border:1px solid #000;padding:10px 12px;margin:10px 0}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #000;vertical-align:-2px;margin:0 6px 0 18px}'
+    . '.facts{padding-left:18px}.sig{margin-top:22px}.line{border-bottom:1px solid #000;height:26px;margin:4px 0 12px}.bar{max-width:7.5in;margin:20px auto 0;font:14px sans-serif}'
+    . '@media print{body{background:#fff}.sheet{margin:0;max-width:none;padding:.5in;page-break-after:always}.bar{display:none}}</style></head><body>'
+    . '<div class="bar"><button onclick="print()">Print</button> ' . count($units) . ' ballot' . (count($units) === 1 ? '' : 's') . '. ' . (!empty($b['test']) ? '<strong>TEST</strong>' : '') . '</div>';
+  foreach ($units as $u) {
+    $names = unit_owner_names($db, $d, $u);
+    echo '<div class="sheet"><h1>' . (!empty($b['test']) ? '[TEST] ' : '') . 'Ethan Allen Condominium Association ballot</h1><p class="sub"><strong>' . h($b['title']) . '</strong><br>Vote without a meeting · 27A V.S.A. § 3-110(d) · Bylaws § 2.12</p>'
+      . '<p><strong>Unit:</strong> ' . h(unit_label($u)) . ($names ? '<br><strong>Owners on file:</strong> ' . h(implode(', ', $names)) : '') . '</p>'
+      . ($b['intro'] !== '' ? '<p>' . nl2br(h($b['intro'])) . '</p>' : '') . '<h2>Mark one box for each item</h2>';
+    foreach ($b['measures'] as $k => $ms) echo '<div class="item"><strong>' . ($k + 1) . '. ' . h($ms['text']) . '</strong><br><span class="box"></span>For<span class="box"></span>Against<br><small>To approve: ' . h(basis_text($ms)) . '.</small></div>';
+    echo '<h2>About this vote</h2><ul class="facts"><li><strong>Return by</strong> ' . h(fmt_time($b['deadline'])) . ' Eastern. Ballots received after this are not counted.</li>'
+      . '<li><strong>How to return it:</strong> ' . h($b['returnTo'] ?? '') . '</li>'
+      . '<li><strong>Quorum:</strong> at least ' . (int) $b['quorum'] . ' of the 19 units must return a ballot for the vote to count.</li>'
+      . '<li><strong>Sharing information with all owners:</strong> ' . h($b['info']) . '</li>'
+      . '<li><strong>Co-owners:</strong> ' . h(CO_RULE) . ' Each owner may sign and return a separate ballot.</li>'
+      . '<li>Once returned, a ballot can’t be changed or withdrawn.</li></ul>'
+      . '<div class="sig"><strong>Owner’s signature</strong><div class="line"></div><strong>Printed name</strong><div class="line"></div><strong>Date</strong><div class="line"></div></div></div>';
+  }
+  echo '</body></html>';
+  exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $action = (string) ($_POST['action'] ?? '');
   $id = (string) ($_POST['id'] ?? '');
   $back = 'ballot-admin.php';
 
+  if (in_array($action, ['voter_add', 'voter_remove', 'voter_resend'], true)) {
+    $text = bal_update(function (&$d) use ($action, $id, $me, $board) {
+      if (!isset($d['voters'])) $d['voters'] = [];
+      if ($action === 'voter_add') {
+        $name = clean($_POST['name'] ?? '', 100);
+        $unit = (string) ($_POST['unit'] ?? '');
+        $email = norm_email($_POST['email'] ?? '');
+        $test = !$board || !empty($_POST['test']);
+        if ($name === '' || !in_array($unit, UNITS, true) || !valid_email($email)) return 'Enter a name, unit and valid email address.';
+        foreach ($d['voters'] as $v) if ($v['email'] === $email && $v['unit'] === $unit) return 'That email is already saved for this unit.';
+        $v = ['id' => new_id(), 'name' => $name, 'unit' => $unit, 'email' => $email, 'test' => $test, 'agreed' => null, 'added' => time(), 'by' => $me['name']];
+        send_agreement_link($v);
+        $d['voters'][] = $v;
+        return "Saved $name and emailed the agreement link.";
+      }
+      $i = find_voter($d, $id);
+      if ($i === null) return 'That email voter no longer exists.';
+      $v = $d['voters'][$i];
+      if (empty($v['test']) && !$board) return 'Only EACA Board members can change official email voters.';
+      if ($action === 'voter_resend') { send_agreement_link($d['voters'][$i]); return "Sent a new agreement link to {$v['email']}."; }
+      array_splice($d['voters'], $i, 1);
+      return "Removed {$v['name']}. Their ballot links no longer work.";
+    });
+    flash($text);
+    redirect($back . '#voters');
+  }
+
   if ($action === 'create') {
+    $returnTo = clean($_POST['returnTo'] ?? '', 300);
     $title = clean($_POST['title'] ?? '', 120);
     $intro = mb_substr(trim(str_replace("\r\n", "\n", (string) ($_POST['intro'] ?? ''))), 0, 3000);
     $info = clean($_POST['info'] ?? '', 500);
@@ -55,10 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($info === '') $err = 'Explain how an owner can share information about the vote with all owners. The law requires it.';
     elseif ($quorum < QUORUM_DEFAULT || $quorum > count(UNITS)) $err = 'The quorum must be between ' . QUORUM_DEFAULT . ' and 19 units.';
     elseif (!$deadline) $err = 'Choose a return deadline.';
+    elseif ($returnTo === '') $err = 'Explain how owners return a paper ballot.';
     if ($err) { flash($err); redirect($back); }
     $nid = new_id();
-    bal_update(function (&$d) use ($nid, $title, $intro, $info, $quorum, $test, $deadline, $measures, $me) {
-      $d['ballots'][] = ['id' => $nid, 'title' => $title, 'intro' => $intro, 'info' => $info, 'quorum' => $quorum, 'test' => $test,
+    bal_update(function (&$d) use ($nid, $title, $intro, $info, $quorum, $test, $deadline, $measures, $me, $returnTo) {
+      $d['ballots'][] = ['id' => $nid, 'title' => $title, 'intro' => $intro, 'info' => $info, 'returnTo' => $returnTo, 'quorum' => $quorum, 'test' => $test,
         'deadline' => $deadline, 'measures' => $measures, 'status' => 'draft', 'created' => time(), 'by' => $me['name'],
         'votes' => [], 'log' => [['t' => time(), 'e' => 'Draft created by ' . $me['name']]]];
     });
@@ -78,8 +143,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($b['deadline'] <= time()) return ['The deadline has already passed. Delete this draft and make a new one.', null];
         $d['ballots'][$i]['status'] = 'open';
         $d['ballots'][$i]['opened'] = time();
+        // A private voting link for each email voter who accepted the agreement.
+        $links = [];
+        $d['ballots'][$i]['etok'] = [];
+        foreach (email_voters($d, !empty($b['test'])) as $v) { $raw = bin2hex(random_bytes(24)); $d['ballots'][$i]['etok'][token_hash($raw)] = $v['id']; $links[] = [$v, $raw]; }
+
         $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => 'Sent by ' . $me['name']];
-        return ['', $d['ballots'][$i]];
+        return ['', $d['ballots'][$i] + ['_links' => $links]];
       case 'delete':
         $closedYear = $b['status'] === 'closed' && time() >= ($b['closed'] ?? 0) + 365 * 86400;
         if ($b['status'] !== 'draft' && empty($b['test']) && !$closedYear) return ['Official ballot records must be kept for one year after the vote (27A V.S.A. § 3-118).', null];
@@ -119,11 +189,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($sent['measures'] as $k => $ms) $items .= ($k + 1) . '. ' . $ms['text'] . "\n   To approve: " . basis_text($ms) . ".\n";
     $body = "A ballot is open for a vote without a meeting.\n\n" . $sent['title'] . "\n\n" . ($sent['intro'] !== '' ? $sent['intro'] . "\n\n" : '') . $items
       . "\nReturn by: " . fmt_time($sent['deadline']) . " Eastern\nQuorum: at least {$sent['quorum']} of the 19 units must return a ballot for the vote to count.\n"
-      . "Sharing information with all owners: {$sent['info']}\n\n" . str_replace('’', "'", CO_RULE) . " Once submitted, a ballot can't be changed.\n\nVote here (sign in first): " . abs_url(account_url('ballots.php?id=' . $sent['id']));
-    foreach ($to as $m) send_mail($m['email'], (!empty($sent['test']) ? '[TEST] ' : '') . 'EACA ballot: ' . $sent['title'], "Hello {$m['name']},\n\n" . $body);
-    $n = count($to);
-    bal_update(function (&$d) use ($sent, $n) { $i = find_ballot($d, $sent['id']); if ($i !== null) { $d['ballots'][$i]['delivered'] = $n; $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => "Emailed to $n member" . ($n === 1 ? '' : 's')]; } });
-    $text = 'Ballot sent. Emailed to ' . $n . ' member' . ($n === 1 ? '' : 's') . '.';
+      . "Sharing information with all owners: {$sent['info']}\n\n" . str_replace('’', "'", CO_RULE) . " Once submitted, a ballot can't be changed.";
+    $subject = (!empty($sent['test']) ? '[TEST] ' : '') . 'EACA ballot: ' . $sent['title'];
+    $url = account_url('ballots.php?id=' . $sent['id']);
+    $phones = 0;
+    foreach ($to as $m) {
+      send_mail($m['email'], $subject, "Hello {$m['name']},\n\n" . $body . "\n\nVote here (sign in first): " . abs_url($url));
+      // Phone notification for members using the app. Tapping it opens the ballot.
+      try { [$dev] = push_send('urgent', (!empty($sent['test']) ? '[TEST] ' : '') . 'Ballot open: ' . mb_substr($sent['title'], 0, 40), 'Vote by ' . fmt_time($sent['deadline']) . '. Tap to vote.', $url, $m['id']); if ($dev) $phones++; } catch (Throwable $e) {}
+    }
+    foreach ($sent['_links'] as [$v, $raw]) send_mail($v['email'], $subject, "Hello {$v['name']},\n\n" . $body . "\n\nVote here with your private link (don't forward it):\n" . abs_url(account_url('vote.php?t=' . $raw)));
+    $n = count($to); $e = count($sent['_links']);
+    bal_update(function (&$d) use ($sent, $n, $e, $phones) { $i = find_ballot($d, $sent['id']); if ($i !== null) { $d['ballots'][$i]['delivered'] = $n + $e; $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => "Emailed to $n portal member" . ($n === 1 ? '' : 's') . " and $e email voter" . ($e === 1 ? '' : 's') . ", phone notification to $phones"]; } });
+    $text = "Ballot sent. Emailed to $n portal member" . ($n === 1 ? '' : 's') . " and $e email voter" . ($e === 1 ? '' : 's') . ". Phone notification to $phones." . (empty($sent['test']) ? ' Print the paper ballots below.' : '');
   }
   flash($text);
   redirect($back . ($action === 'delete' ? '' : '?id=' . rawurlencode($id)));
@@ -152,7 +230,10 @@ if ($id !== '') {
   if ($b['status'] === 'draft') {
     $n = $official ? count(ballot_recipients(db_read())) : 1;
     $html .= '<p>Sending emails this ballot to <strong>' . $n . ' member' . ($n === 1 ? '' : 's') . '</strong>' . ($official ? ' who opted in to electronic ballots' : ' (you)') . '.</p>';
-    if ($official) { $pu = paper_units(db_read()); $html .= $pu ? '<p><strong>Paper ballots needed</strong> No owner of these units has opted in, so EACA must deliver their ballots on paper: ' . h(implode(', ', $pu)) . '.</p>' : '<p>Every unit has an owner who opted in.</p>'; }
+    $ev = count(email_voters($d, !$official));
+    $html .= '<p>It also emails a private voting link to <strong>' . $ev . ' email voter' . ($ev === 1 ? '' : 's') . '</strong>' . ($official ? '' : ' marked for testing') . ', and sends a phone notification to members using the app.</p>';
+    $pu = paper_units(db_read(), $d);
+    $html .= $pu ? '<p><strong>Paper ballots needed</strong> No owner of these units receives ballots electronically, so EACA must deliver theirs on paper: ' . h(implode(', ', $pu)) . '. You can print them after sending.</p>' : '<p>Every unit has an owner receiving ballots electronically.</p>';
     $acts .= $btn('open', $b['id'], 'Send ballot', 'primary', 'Send this ballot now? It can’t be edited afterward.') . $btn('delete', $b['id'], 'Delete draft', 'danger', 'Delete this draft?');
   } elseif ($b['status'] === 'open') {
     $html .= '<p><strong>' . count(units_returned($b)) . ' of 19</strong> units have returned a ballot. Results are hidden until the ballot closes.</p>';
@@ -160,6 +241,9 @@ if ($id !== '') {
     foreach (UNITS as $u) $popts .= '<option value="' . $u . '">' . h(unit_label($u)) . '</option>';
     $pitems = '';
     foreach ($b['measures'] as $k => $ms) $pitems .= '<label for="p' . $k . '">' . ($k + 1) . '. ' . h($ms['text']) . ' (type For or Against)</label><input id="p' . $k . '" name="c[' . h($ms['id']) . ']" required autocomplete="off" pattern="\\s*([Ff][Oo][Rr]|[Aa][Gg][Aa][Ii][Nn][Ss][Tt])\\s*" title="Type For or Against">';
+    $pu = paper_units(db_read(), $d);
+    $html .= '<h2>Paper ballots</h2>' . ($pu ? '<p>These units receive ballots on paper: ' . h(implode(', ', $pu)) . '.</p><p><a class="panel-link" href="ballot-admin.php?print=' . h($b['id']) . '" target="_blank" rel="noopener">Print all paper ballots <span aria-hidden="true">→</span></a></p>' : '<p class="soft">Every unit receives ballots electronically.</p>')
+      . '<p class="soft">For a replacement or extra copy, print one unit: ' . implode(' ', array_map(function ($u) use ($b) { return '<a href="ballot-admin.php?print=' . h($b['id']) . '&amp;unit=' . $u . '" target="_blank" rel="noopener">' . $u . '</a>'; }, UNITS)) . '</p>';
     $html .= '<details class="paper-ballot"><summary>Record a paper ballot</summary><form class="form-card" method="post" action="ballot-admin.php" onsubmit="return confirm(\'Record this paper ballot? It can’t be changed afterward.\')">' . csrf_field()
       . '<input type="hidden" name="action" value="paper"><input type="hidden" name="id" value="' . h($b['id']) . '">'
       . '<label for="punit">Unit</label><select id="punit" name="unit" required>' . $popts . '</select>'
@@ -182,7 +266,7 @@ if ($id !== '') {
     foreach ($b['votes'] as $v) {
       $c = [];
       foreach ($b['measures'] as $k => $ms) $c[] = ($k + 1) . ': ' . (($v['choices'][$ms['id']] ?? '') === 'for' ? 'For' : 'Against');
-      $rows .= '<tr><td>' . h($v['unit']) . '</td><td>' . h($v['name']) . (!empty($v['paper']) ? '<br><span class="cite">Paper, recorded by ' . h($v['by']) . '</span>' : '') . '</td><td>' . h(fmt_time($v['t'])) . '</td><td>' . ($b['status'] === 'closed' ? h(implode(' · ', $c)) : '<em>Hidden until closed</em>') . '</td><td>' . h($v['receipt']) . '</td></tr>';
+      $rows .= '<tr><td>' . h($v['unit']) . '</td><td>' . h($v['name']) . (!empty($v['paper']) ? '<br><span class="cite">Paper, recorded by ' . h($v['by']) . '</span>' : (!empty($v['email']) ? '<br><span class="cite">By email link</span>' : '')) . '</td><td>' . h(fmt_time($v['t'])) . '</td><td>' . ($b['status'] === 'closed' ? h(implode(' · ', $c)) : '<em>Hidden until closed</em>') . '</td><td>' . h($v['receipt']) . '</td></tr>';
     }
     $html .= '<h2>Ballot records</h2><p class="soft">Visible only to EACA Board members and administrators. Owners may ask to inspect these records.</p>'
       . ($rows ? '<div class="scroll"><table><thead><tr><th>Unit</th><th>Cast by</th><th>Received</th><th>Votes</th><th>Receipt</th></tr></thead><tbody>' . $rows . '</tbody></table></div>' : '<p class="soft">No ballots returned yet.</p>')
@@ -201,6 +285,16 @@ foreach (array_reverse($d['ballots']) as $b) {
   $list .= '<div class="acct-row"><div><strong><a href="ballot-admin.php?id=' . h($b['id']) . '">' . h($b['title']) . '</a></strong><span>' . h($state) . '</span>'
     . (!empty($b['test']) ? '<span class="tags"><span class="tag wait">Test</span></span>' : '') . '</div></div>';
 }
+
+$unitOpts = '';
+foreach (UNITS as $u) $unitOpts .= '<option value="' . $u . '">' . h(unit_label($u)) . '</option>';
+$voterRows = '';
+foreach ($d['voters'] ?? [] as $v) {
+  $voterRows .= '<div class="acct-row"><div><strong>' . h($v['name']) . '</strong><span>' . h(unit_label($v['unit'])) . '</span><span>' . h($v['email']) . '</span><span class="tags">'
+    . ($v['agreed'] ? '<span class="tag">Agreed ' . h(date('M j, Y', $v['agreed'])) . '</span>' : '<span class="tag wait">Waiting for agreement</span>') . (!empty($v['test']) ? '<span class="tag wait">Test</span>' : '') . '</span></div>'
+    . (empty($v['test']) && !$board ? '' : '<div class="acct-actions">' . (!$v['agreed'] ? $btn('voter_resend', $v['id'], 'Resend link') : '') . $btn('voter_remove', $v['id'], 'Remove', 'danger', 'Remove ' . $v['name'] . '? Their ballot links will stop working.') . '</div>') . '</div>';
+}
+if (!$voterRows) $voterRows = '<p class="soft">No email voters yet.</p>';
 
 $min = date('Y-m-d\TH:i', time() + MIN_DAYS * 86400 + 3600);
 $basis = '<option value="cast">More than half of ballots cast</option><option value="all67">67% of all units (EACA Declaration amendment)</option><option value="all80">80% of all units (Bylaws amendment)</option>';
@@ -222,6 +316,14 @@ $measureRows = '<div id="items">' . $measureRow(0) . '</div>'
 $html = flash()
   . (!$board ? $testNote : '')
   . '<section class="admin-sec"><h2>Ballots</h2>' . ($list ?: '<p class="soft">No ballots yet.</p>') . '</section>'
+  . '<section class="admin-sec" id="voters"><h2>Email voters</h2><p class="soft">Owners without a portal account can vote by email. Each accepts the agreement from an emailed link before receiving ballots. Owners who choose neither email nor the portal get paper ballots.</p>' . $voterRows . '
+<form class="form-card" method="post" action="ballot-admin.php">' . csrf_field() . '<input type="hidden" name="action" value="voter_add">
+  <label for="vname">Owner’s name</label><input id="vname" name="name" required maxlength="100">
+  <label for="vunit">Unit</label><select id="vunit" name="unit" required>' . $unitOpts . '</select>
+  <label for="vemail">Email</label><input id="vemail" name="email" type="email" required>
+  ' . ($board ? '<label class="check"><input type="checkbox" name="test" value="1"> Test voter (receives test ballots only)</label>' : '<p class="soft">As an administrator, you can add test voters only.</p>') . '
+  <button class="btn" type="submit">Save and email the agreement</button>
+</form></section>'
   . '<section class="admin-sec"><h2>New ballot</h2>
 <form class="form-card ballot-new" method="post" action="ballot-admin.php">' . csrf_field() . '
   <input type="hidden" name="action" value="create">
@@ -230,6 +332,7 @@ $html = flash()
   ' . $measureRows . '
   <label for="deadline">Return deadline (Eastern)</label><input id="deadline" name="deadline" type="datetime-local" required' . ($board ? ' min="' . $min . '"' : '') . '>
   <label for="quorum">Quorum (units that must return a ballot)</label><input id="quorum" name="quorum" type="number" min="' . QUORUM_DEFAULT . '" max="19" value="' . QUORUM_DEFAULT . '" required>
+  <label for="returnTo">How owners return a paper ballot</label><textarea id="returnTo" name="returnTo" rows="2" maxlength="300" required placeholder="e.g., Mail or drop off to the property manager at the address on the envelope."></textarea>
   <label for="info">How an owner can share information about the vote with all owners</label><textarea id="info" name="info" rows="2" maxlength="500" required placeholder="e.g., Email a statement to the property manager by March 1. It will be sent to all owners within 2 days."></textarea>
   ' . ($board ? '<label class="check"><input type="checkbox" name="test" value="1"> Test ballot (not official, emailed only to you)</label>' : '') . '
   <button class="btn" type="submit">Save draft</button>

@@ -154,8 +154,45 @@ function ballot_recipients($db) {
   return array_values(array_filter($db['members'], function ($m) { return $m['status'] === 'active' && !empty($m['unit']) && !empty($m['ebal']); }));
 }
 
-// Units where no owner has opted in. EACA must deliver these ballots on paper.
-function paper_units($db) {
+
+// ---- Email voters (owners without a portal account) ----
+// Saved by the EACA Board. Each accepts the electronic ballot agreement once, from an emailed link,
+// and then receives each ballot with a private voting link. Links carry random tokens stored only as hashes.
+
+function email_voters($d, $test) {
+  return array_values(array_filter($d['voters'] ?? [], function ($v) use ($test) { return !empty($v['agreed']) && !empty($v['test']) === $test; }));
+}
+
+function find_voter($d, $id) {
+  foreach ($d['voters'] ?? [] as $i => $v) if ($v['id'] === $id) return $i;
+  return null;
+}
+
+function token_hash($raw) { return hash('sha256', (string) $raw); }
+function valid_token($raw) { return is_string($raw) && preg_match('/^[a-f0-9]{48}$/', $raw); }
+
+// Emails the agreement link. Returns the raw token; only its hash is stored on the voter.
+function send_agreement_link(&$v) {
+  $raw = bin2hex(random_bytes(24));
+  $v['ah'] = token_hash($raw);
+  send_mail($v['email'], (!empty($v['test']) ? '[TEST] ' : '') . 'Vote on EACA ballots by email',
+    "Hello {$v['name']},\n\nThe EACA Board can send you ballots by email for votes held without a meeting, for " . unit_label($v['unit']) . ".\n\n"
+    . "To receive ballots by email, read and accept the agreement here:\n\n" . abs_url(account_url('vote.php?a=' . $raw)) . "\n\n"
+    . "This is optional. If you don't accept, EACA will deliver your ballots on paper. You can use the same link later to withdraw.");
+  return $raw;
+}
+
+// Units with no owner receiving ballots electronically (portal or email). EACA must deliver these on paper.
+function paper_units($db, $d) {
   $e = array_map(function ($m) { return $m['unit']; }, ballot_recipients($db));
+  foreach (email_voters($d, false) as $v) $e[] = $v['unit'];
   return array_values(array_diff(UNITS, $e));
+}
+
+// Owner names on file for a unit, to address a paper ballot.
+function unit_owner_names($db, $d, $unit) {
+  $n = [];
+  foreach ($db['members'] as $m) if (($m['unit'] ?? '') === $unit && $m['status'] === 'active') $n[] = $m['name'];
+  foreach ($d['voters'] ?? [] as $v) if ($v['unit'] === $unit && empty($v['test'])) $n[] = $v['name'];
+  return array_values(array_unique($n));
 }
