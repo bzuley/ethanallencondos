@@ -1011,3 +1011,8 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .cycle-steps li{padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
 .cs-stage{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
 .cycle-steps .cite{display:block;margin-top:6px}
+.thanks-card{margin-top:clamp(28px,4vw,44px)}
+.thanks-card button.btn{border:0;cursor:pointer;font:inherit;font-weight:700;color:#fff}
+.confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
+.confetti-layer i{position:absolute;top:-20px;animation:confetti-fall linear forwards}
+@keyframes confetti-fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}

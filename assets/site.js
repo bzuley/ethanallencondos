@@ -515,3 +515,21 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   s.addEventListener("animationend", function (e) { if (e.target === s) { s.remove(); document.documentElement.classList.remove("show-splash"); } });
   setTimeout(function () { if (s.parentNode) s.remove(); document.documentElement.classList.remove("show-splash"); }, 3000);
 })();
+
+// Confetti button: pieces fall from the top of the screen. Skipped when reduced motion is preferred.
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-confetti]");
+  if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#f472b6", "#fbbf24", "#34d399", "#60a5fa", "#a78bfa", "#f87171"];
+  const layer = document.createElement("div");
+  layer.className = "confetti-layer";
+  layer.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 140; i++) {
+    const c = document.createElement("i");
+    const size = 6 + Math.random() * 8;
+    c.style.cssText = `left:${Math.random() * 100}vw;width:${size}px;height:${size * (0.4 + Math.random() * 0.8)}px;background:${colors[i % colors.length]};animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${Math.random() * 0.6}s;--dx:${(Math.random() - 0.5) * 240}px;--rot:${(Math.random() * 4 + 1) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
+    layer.appendChild(c);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 5200);
+});
