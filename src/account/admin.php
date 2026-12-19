@@ -1,6 +1,7 @@
 <?php
 // Administrator page: approve or decline account requests, add owners, manage members.
 require __DIR__ . '/_lib.php';
+require __DIR__ . '/_ballots.php';
 
 $me = require_admin();
 
@@ -43,6 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
         $db['members'][$i]['admin'] = empty($m['admin']);
         return empty($m['admin']) ? "{$m['name']} is now an administrator." : "{$m['name']} is no longer an administrator.";
+      case 'board':
+        $db['members'][$i]['board'] = empty($m['board']);
+        return empty($m['board']) ? "{$m['name']} is now marked as an EACA Board member." : "{$m['name']} is no longer marked as an EACA Board member.";
+      case 'unit':
+        $u = (string) ($_POST['unit'] ?? '');
+        if ($u !== '' && !in_array($u, UNITS, true)) return 'Choose a unit from the list.';
+        $db['members'][$i]['unit'] = $u;
+        return $u === '' ? "Removed the unit from {$m['name']}’s account." : "{$m['name']} is linked to " . unit_label($u) . '.';
       case 'remove':
         if ($m['id'] === $me['id']) return 'You can’t remove your own account.';
         if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
@@ -80,8 +89,13 @@ $html .= '</section>';
 
 $html .= '<section class="admin-sec"><h2>Members <span class="count">' . count($members) . '</span></h2>';
 foreach ($members as $m) {
-  $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '');
+  $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '');
+  $uopts = '<option value="">No unit</option>';
+  foreach (UNITS as $u) $uopts .= '<option value="' . $u . '"' . (($m['unit'] ?? '') === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>';
+  $unitForm = '<form method="post" action="admin.php" class="unit-form">' . csrf_field() . '<input type="hidden" name="action" value="unit"><input type="hidden" name="id" value="' . h($m['id']) . '"><label class="sr-only" for="u' . h($m['id']) . '">Unit</label><select id="u' . h($m['id']) . '" name="unit">' . $uopts . '</select><button type="submit" class="mini">Save unit</button></form>';
   $acts = ($m['status'] === 'invited' ? $button('resend', $m['id'], 'Resend invitation') : '')
+    . $unitForm
+    . $button('board', $m['id'], empty($m['board']) ? 'Mark as EACA Board' : 'Unmark EACA Board')
     . $button('admin', $m['id'], empty($m['admin']) ? 'Make administrator' : 'Remove administrator')
     . ($m['id'] === $me['id'] ? '' : $button('remove', $m['id'], 'Remove', 'danger', 'Remove ' . $m['name'] . '? They will no longer be able to sign in.'));
   $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong>' . ($m['address'] ? '<span>' . h($m['address']) . '</span>' : '')

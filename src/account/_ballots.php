@@ -1,0 +1,141 @@
+<?php
+// Shared code for EACA ballots (votes without a meeting, 27A V.S.A. § 3-110(d) and Bylaws § 2.12).
+// Not a page: .htaccess refuses requests for files starting with "_".
+//
+// Ballots live in ballots.json next to members.json, outside the website.
+// One vote per unit. Each owner submits their own ballot, and a ballot can't be changed once cast (§ 3-110(d)(5)).
+// Each vote records the unit, the member who cast it and the time, because ballots are
+// association records owners may inspect (§ 3-118(a)(11)). Those records are shown
+// only to EACA Board members and administrators.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
+
+date_default_timezone_set('America/New_York');
+
+// The 19 units (EACA Declaration § 4.2). Each has an equal 5.263% allocated interest (§ 4.3),
+// so each unit has one equal vote.
+const UNITS = ['1002A', '1002B', '1003A', '1003B', '1003C', '1003D', '1004A', '1004B', '1110', '1111A', '1111B', '1112A', '1112B', '1113A', '1113B', '1114A', '1114B', '1115A', '1115B'];
+const QUORUM_DEFAULT = 4;   // 20% of 19 votes, rounded up (Bylaws § 2.10)
+const MIN_DAYS = 3;         // deadline at least 3 days after delivery (§ 3-110(d)(4)(C))
+
+function unit_label($u) { return $u . ' Ethan Allen Avenue'; }
+
+function is_board($m) { return !empty($m['board']); }
+function can_manage_ballots($m) { return is_board($m) || !empty($m['admin']); }
+
+function require_ballot_manager() {
+  $m = require_member();
+  if (!can_manage_ballots($m)) { page('Not available', '<p>Only EACA Board members can manage ballots.</p><p><a href="' . h(account_url('ballots.php')) . '">Back to ballots</a></p>', 403); exit; }
+  return $m;
+}
+
+// ---- Storage ----
+
+function bal_read() {
+  $f = data_dir() . '/ballots.json';
+  $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+  return is_array($d) ? $d + ['ballots' => []] : ['ballots' => []];
+}
+
+function bal_update(callable $fn) {
+  $dir = data_dir();
+  $lock = fopen("$dir/ballots.lock", 'c');
+  flock($lock, LOCK_EX);
+  $d = bal_read();
+  bal_close_due($d);
+  $r = $fn($d);
+  $tmp = "$dir/ballots.json." . bin2hex(random_bytes(4));
+  file_put_contents($tmp, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+  @chmod($tmp, 0600);
+  rename($tmp, "$dir/ballots.json");
+  flock($lock, LOCK_UN);
+  fclose($lock);
+  return $r;
+}
+
+// Closes open ballots whose deadline has passed. Returns true if any changed.
+function bal_close_due(&$d) {
+  $changed = false;
+  foreach ($d['ballots'] as &$b) {
+    if ($b['status'] === 'open' && time() >= $b['deadline']) {
+      $b['status'] = 'closed';
+      $b['closed'] = $b['deadline'];
+      $b['log'][] = ['t' => $b['deadline'], 'e' => 'Closed at the deadline'];
+      $changed = true;
+    }
+  }
+  return $changed;
+}
+
+// Read for display, closing any ballot past its deadline first.
+function bal_load() {
+  $d = bal_read();
+  foreach ($d['ballots'] as $b) if ($b['status'] === 'open' && time() >= $b['deadline']) return bal_update(function (&$d) { return $d; });
+  return $d;
+}
+
+function find_ballot($d, $id) {
+  foreach ($d['ballots'] as $i => $b) if ($b['id'] === $id) return $i;
+  return null;
+}
+
+// ---- Rules ----
+
+function basis_text($ms) {
+  return $ms['basis'] === 'all'
+    ? 'At least ' . $ms['pct'] . '% of all 19 units must vote for it'
+    : 'More than half of the ballots cast on it must be for it';
+}
+
+// Ballots returned for a unit (one per owner who voted).
+function unit_votes($b, $unit) {
+  return array_values(array_filter($b['votes'], function ($v) use ($unit) { return $v['unit'] === $unit; }));
+}
+
+function my_vote($b, $memberId, $unit) {
+  foreach ($b['votes'] as $v) if ($v['m'] === $memberId && $v['unit'] === $unit) return $v;
+  return null;
+}
+
+// A unit's vote on one item. Co-owners who disagree have no majority in interest,
+// so the unit abstains on that item (Bylaws § 2.7 · 27A V.S.A. § 3-110(b)(2)).
+function unit_choice($b, $unit, $msId) {
+  $seen = [];
+  foreach (unit_votes($b, $unit) as $v) $seen[$v['choices'][$msId] ?? ''] = true;
+  return count($seen) === 1 ? array_key_first($seen) : 'abstain';
+}
+
+function units_returned($b) { return array_values(array_unique(array_map(function ($v) { return $v['unit']; }, $b['votes']))); }
+
+// Totals and outcome for each measure, counted by unit.
+function tally($b) {
+  $units = units_returned($b);
+  $quorum = count($units) >= $b['quorum'];
+  $out = [];
+  foreach ($b['measures'] as $ms) {
+    $n = ['for' => 0, 'against' => 0, 'abstain' => 0];
+    foreach ($units as $u) $n[unit_choice($b, $u, $ms['id'])]++;
+    $passes = $ms['basis'] === 'all' ? ($n['for'] * 100 >= $ms['pct'] * count(UNITS)) : ($n['for'] > $n['against']);
+    $out[$ms['id']] = $n + ['passes' => $quorum && $passes];
+  }
+  return ['returned' => count($units), 'quorum' => $quorum, 'measures' => $out];
+}
+
+function tally_line($r) { return 'For ' . $r['for'] . ' · Against ' . $r['against'] . ($r['abstain'] ? ' · Abstain ' . $r['abstain'] . ' (co-owners disagreed)' : ''); }
+
+function fmt_time($t) { return date('M j, Y, g:i A', $t); }
+
+// The statements every ballot must carry (§ 3-110(d)(3), (d)(4)).
+function ballot_statements($b) {
+  $h = '<ul class="ballot-facts">'
+    . '<li><strong>Return by</strong> ' . h(fmt_time($b['deadline'])) . ' Eastern. Ballots received after this are not counted.</li>'
+    . '<li><strong>Quorum</strong> At least ' . (int) $b['quorum'] . ' of the 19 units must return a ballot for the vote to count.</li>';
+  foreach ($b['measures'] as $k => $ms) $h .= '<li><strong>To approve ' . (count($b['measures']) > 1 ? 'item ' . ($k + 1) : 'this item') . '</strong> ' . h(basis_text($ms)) . '.</li>';
+  $h .= '<li><strong>Sharing information with all owners</strong> ' . h($b['info']) . '</li>'
+    . '<li><strong>Co-owners</strong> Each unit has one vote. Each owner signs in and submits their own ballot. If co-owners disagree on an item, the unit’s vote on that item counts as abstaining.</li><li><strong>Final</strong> Once a ballot is submitted, it can’t be changed or withdrawn.</li></ul>';
+  return $h;
+}
+
+// Members who should receive an official ballot: active, with a unit.
+function ballot_recipients($db) {
+  return array_values(array_filter($db['members'], function ($m) { return $m['status'] === 'active' && !empty($m['unit']); }));
+}
