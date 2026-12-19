@@ -21,20 +21,21 @@ const BANDS = {
 };
 const PORTAL_NAV = [
   ["index.html", "Dashboard"],
-  "Learn",
+  "Your home",
   ["first-week.html", "New homeowner orientation"],
   ["guide.html", "Homeowner guide"],
+  ["directory.html", "Service directory"],
+  "Take part",
+  ["participation.html", "Participation"],
   ["governance.html", "Governance"],
+  ["calendar.html", "Calendar"],
+  ["issues.html", "Petitions for Meeting Agendas"],
+  "Learn",
   ["finances.html", "Finances"],
   ["maintenance.html", "Maintenance"],
   ["history.html", "History"],
-  "Take part",
-  ["participation.html", "Participation"],
-  ["calendar.html", "Calendar"],
-  ["issues.html", "Petitions for Meeting Agendas"],
   "Resources",
   ["documents.html", "Document library"],
-  ["directory.html", "Service directory"],
   ["contact.html", "Contacts"],
 ];
 
