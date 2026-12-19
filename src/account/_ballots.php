@@ -3,7 +3,8 @@
 // Not a page: .htaccess refuses requests for files starting with "_".
 //
 // Ballots live in ballots.json next to members.json, outside the website.
-// One vote per unit. Each owner submits their own ballot, and a ballot can't be changed once cast (§ 3-110(d)(5)).
+// One vote per unit, decided by most of the unit's voting owners. Owners opt in to vote electronically.
+// Paper ballots are recorded by the EACA Board. A ballot can't be changed once cast (§ 3-110(d)(5)).
 // Each vote records the unit, the member who cast it and the time, because ballots are
 // association records owners may inspect (§ 3-118(a)(11)). Those records are shown
 // only to EACA Board members and administrators.
@@ -96,12 +97,25 @@ function my_vote($b, $memberId, $unit) {
   return null;
 }
 
-// A unit's vote on one item. Co-owners who disagree have no majority in interest,
-// so the unit abstains on that item (Bylaws § 2.7 · 27A V.S.A. § 3-110(b)(2)).
+// A unit's vote on one item: the answer most of its voting owners chose. An even split
+// has no majority, so the unit abstains on that item (Bylaws § 2.7 · 27A V.S.A. § 3-110(b)(2)).
+// Owners accept this rule when they opt in to electronic ballots.
 function unit_choice($b, $unit, $msId) {
-  $seen = [];
-  foreach (unit_votes($b, $unit) as $v) $seen[$v['choices'][$msId] ?? ''] = true;
-  return count($seen) === 1 ? array_key_first($seen) : 'abstain';
+  $n = ['for' => 0, 'against' => 0];
+  foreach (unit_votes($b, $unit) as $v) { $c = $v['choices'][$msId] ?? ''; if (isset($n[$c])) $n[$c]++; }
+  return $n['for'] > $n['against'] ? 'for' : ($n['against'] > $n['for'] ? 'against' : 'abstain');
+}
+
+const CO_RULE = 'Each unit has one vote. If more than one owner of a unit votes, the answer chosen by most of them counts. If they are evenly split on an item, the unit’s vote on that item counts as abstaining.';
+
+// The agreement owners accept to vote electronically. Paper ballots remain available.
+function ebal_agreement() {
+  return '<div class="ebal-terms"><p><strong>Electronic ballot agreement</strong></p><p>I choose to receive and return EACA ballots electronically through this website. I understand that:</p><ul>'
+    . '<li>This is optional. If I don’t opt in, EACA must deliver my ballot on paper.</li>'
+    . '<li>' . h(CO_RULE) . ' I agree to this rule for my unit.</li>'
+    . '<li>Once I submit a ballot, it can’t be changed or withdrawn.</li>'
+    . '<li>My ballot records my name, unit, answers and the time. These are EACA records kept for at least one year. EACA Board members can see them, and owners may ask to inspect them.</li>'
+    . '<li>I can withdraw this agreement at any time on this page. It applies to ballots sent after I withdraw.</li></ul></div>';
 }
 
 function units_returned($b) { return array_values(array_unique(array_map(function ($v) { return $v['unit']; }, $b['votes']))); }
@@ -120,7 +134,7 @@ function tally($b) {
   return ['returned' => count($units), 'quorum' => $quorum, 'measures' => $out];
 }
 
-function tally_line($r) { return 'For ' . $r['for'] . ' · Against ' . $r['against'] . ($r['abstain'] ? ' · Abstain ' . $r['abstain'] . ' (co-owners disagreed)' : ''); }
+function tally_line($r) { return 'For ' . $r['for'] . ' · Against ' . $r['against'] . ($r['abstain'] ? ' · Abstain ' . $r['abstain'] . ' (co-owners evenly split)' : ''); }
 
 function fmt_time($t) { return date('M j, Y, g:i A', $t); }
 
@@ -131,11 +145,17 @@ function ballot_statements($b) {
     . '<li><strong>Quorum</strong> At least ' . (int) $b['quorum'] . ' of the 19 units must return a ballot for the vote to count.</li>';
   foreach ($b['measures'] as $k => $ms) $h .= '<li><strong>To approve ' . (count($b['measures']) > 1 ? 'item ' . ($k + 1) : 'this item') . '</strong> ' . h(basis_text($ms)) . '.</li>';
   $h .= '<li><strong>Sharing information with all owners</strong> ' . h($b['info']) . '</li>'
-    . '<li><strong>Co-owners</strong> Each unit has one vote. Each owner signs in and submits their own ballot. If co-owners disagree on an item, the unit’s vote on that item counts as abstaining.</li><li><strong>Final</strong> Once a ballot is submitted, it can’t be changed or withdrawn.</li></ul>';
+    . '<li><strong>Co-owners</strong> ' . h(CO_RULE) . '</li><li><strong>Final</strong> Once a ballot is submitted, it can’t be changed or withdrawn.</li></ul>';
   return $h;
 }
 
-// Members who should receive an official ballot: active, with a unit.
+// Members who receive an official ballot electronically: active, with a unit, opted in.
 function ballot_recipients($db) {
-  return array_values(array_filter($db['members'], function ($m) { return $m['status'] === 'active' && !empty($m['unit']); }));
+  return array_values(array_filter($db['members'], function ($m) { return $m['status'] === 'active' && !empty($m['unit']) && !empty($m['ebal']); }));
+}
+
+// Units where no owner has opted in. EACA must deliver these ballots on paper.
+function paper_units($db) {
+  $e = array_map(function ($m) { return $m['unit']; }, ballot_recipients($db));
+  return array_values(array_diff(UNITS, $e));
 }

@@ -8,6 +8,20 @@ $me = require_member();
 $manager = can_manage_ballots($me);
 $visible = function ($b) use ($manager) { return $b['status'] !== 'draft' && (empty($b['test']) || $manager); };
 
+// Dashboard feed: open ballots this member can see, and whether they have voted.
+if (isset($_GET['open'])) {
+  header('Content-Type: application/json; charset=utf-8');
+  header('Cache-Control: no-store');
+  $list = [];
+  foreach (bal_load()['ballots'] as $b) {
+    if ($b['status'] !== 'open' || !$visible($b)) continue;
+    $voted = empty($b['test']) && !empty($me['unit']) && my_vote($b, $me['id'], $me['unit']);
+    $list[] = ['title' => (!empty($b['test']) ? '[Test] ' : '') . $b['title'], 'deadline' => fmt_time($b['deadline']), 'url' => account_url('ballots.php?id=' . $b['id']), 'voted' => (bool) $voted];
+  }
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal'])], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  exit;
+}
+
 // Document library feed: closed ballots with totals and outcomes only (no names or unit votes).
 if (isset($_GET['library'])) {
   header('Content-Type: application/json; charset=utf-8');
@@ -27,6 +41,19 @@ if (isset($_GET['library'])) {
   exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['optin', 'optout'], true)) {
+  check_csrf();
+  $in = $_POST['action'] === 'optin';
+  if ($in && empty($_POST['agree'])) { flash('Check the box to accept the agreement.'); redirect(account_url('ballots.php')); }
+  db_update(function (&$db) use ($me, $in) {
+    $i = find_member($db, 'id', $me['id']);
+    if ($i === null) return;
+    if ($in) $db['members'][$i]['ebal'] = date('c'); else unset($db['members'][$i]['ebal']);
+  });
+  flash($in ? 'You’ve opted in to electronic ballots.' : 'You’ve withdrawn from electronic ballots. EACA will deliver future ballots to you on paper.');
+  redirect(account_url('ballots.php'));
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $id = (string) ($_POST['id'] ?? '');
@@ -38,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $b = $d['ballots'][$i];
     if ($b['status'] !== 'open') return ['This ballot is closed. Your vote was not counted.', null];
     // Official ballots: the member votes for the unit on their account. Test ballots: a manager picks any unit.
+    if (empty($b['test']) && empty($me['ebal'])) return ['Opt in to electronic ballots first. The agreement is on the Ballots page.', null];
     if (empty($b['test'])) $unit = (string) ($me['unit'] ?? '');
     elseif (!$manager) return ['That ballot is not available.', null];
     if (!in_array($unit, UNITS, true)) return ['Your account isn’t linked to a unit yet. Ask the site administrator to add it.', null];
@@ -85,6 +113,8 @@ if ($id !== '') {
     $co = empty($b['test']) && $myUnit && !$mine && unit_votes($b, $myUnit);
     if ($mine) {
       $html .= msg('A ballot for ' . h(unit_label($myUnit)) . ' was received on ' . h(fmt_time($mine['t'])) . '. Receipt ' . h($mine['receipt']) . '.');
+    } elseif (empty($b['test']) && empty($me['ebal'])) {
+      $html .= msg('To vote here, first opt in to electronic ballots on the <a href="ballots.php">Ballots page</a>. Otherwise EACA will deliver your ballot on paper.', 'error');
     } elseif (empty($b['test']) && !$myUnit) {
       $html .= msg('Your account isn’t linked to a unit yet, so you can’t vote. Ask the site administrator to add it.', 'error');
     } else {
@@ -96,7 +126,7 @@ if ($id !== '') {
         $html .= '<label for="unit">Vote as (testing only)</label><select id="unit" name="unit" required>' . $opts . '</select>';
       } else {
         $html .= '<p>Voting as <strong>' . h($me['name']) . '</strong> for <strong>' . h(unit_label($myUnit)) . '</strong></p>'
-          . ($co ? '<p class="soft">Another owner of your unit has voted. If your answers differ on an item, your unit’s vote on that item counts as abstaining.</p>' : '');
+          . ($co ? '<p class="soft">Another owner of your unit has voted. ' . h(CO_RULE) . '</p>' : '');
       }
       foreach ($b['measures'] as $k => $ms) {
         $html .= '<fieldset class="measure"><legend>' . (count($b['measures']) > 1 ? ($k + 1) . '. ' : '') . h($ms['text']) . '</legend>'
@@ -128,7 +158,13 @@ foreach (array_reverse($d['ballots']) as $b) {
     . (!empty($b['test']) ? '<span class="tags"><span class="tag wait">Test</span></span>' : '') . '</div></div>';
   if ($b['status'] === 'open') $open .= $row; else $closed .= $row;
 }
-$html = flash()
+$optin = !empty($me['ebal'])
+  ? '<section class="admin-sec"><h2>Electronic ballots</h2><p>You opted in on ' . h(date('M j, Y', strtotime($me['ebal']))) . '.</p>' . ebal_agreement()
+    . '<form method="post" action="ballots.php" onsubmit="return confirm(\'Withdraw from electronic ballots? EACA will deliver future ballots to you on paper.\')">' . csrf_field() . '<input type="hidden" name="action" value="optout"><button type="submit" class="mini">Withdraw</button></form></section>'
+  : '<section class="admin-sec"><h2>Electronic ballots</h2><form class="form-card ebal-form" method="post" action="ballots.php">' . csrf_field() . '<input type="hidden" name="action" value="optin">'
+    . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1" required> I agree</label><button class="btn" type="submit">Opt in to electronic ballots</button></form>'
+    . '<p class="soft">Opting in is not required. Without it, you’ll receive ballots on paper.</p></section>';
+$html = flash() . $optin
   . '<section class="admin-sec"><h2>Open ballots</h2>' . ($open ?: '<p class="soft">No ballots are open.</p>') . '</section>'
   . '<section class="admin-sec"><h2>Closed ballots</h2>' . ($closed ?: '<p class="soft">None yet.</p>') . '</section>'
   . ($manager ? '<p><a class="panel-link" href="ballot-admin.php">Manage ballots <span aria-hidden="true">→</span></a></p>' : '')

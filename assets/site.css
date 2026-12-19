@@ -964,3 +964,16 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .ballot-log{padding-left:20px;color:var(--soft);font-size:.9375rem}
 .ballot .acct-actions{margin:16px 0}
 .form-card .add-item,.form-card .remove-item{align-self:flex-start;margin-top:10px}
+.open-ballots{margin-top:clamp(28px,4vw,44px);padding:18px 22px;border-radius:22px;border:1px solid color-mix(in srgb,#7466d0 45%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,#7466d0 14%,var(--bg)),color-mix(in srgb,#7466d0 5%,var(--bg)))}
+.open-ballots .ob-label{margin:0 0 6px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7466d0}
+.ob-item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.ob-item:first-of-type{border-top:0}
+.ob-item strong{font-size:1.1rem}
+.ob-item span{grid-column:1;color:var(--soft)}
+.ob-item .ob-go{grid-column:2;grid-row:1/3;align-self:center;color:#7466d0;font-size:1.3rem}
+.ob-note{margin:8px 0 0;font-size:.9375rem;color:var(--soft)}
+.ebal-terms ul{padding-left:20px;margin:6px 0 0}
+.ebal-terms li{margin-bottom:6px}
+.paper-ballot{margin:16px 0}
+.paper-ballot summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.paper-ballot .form-card{margin-top:12px;max-width:440px}

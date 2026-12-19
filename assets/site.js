@@ -90,6 +90,15 @@
     }).catch(() => fail(out, "The search index"));
   }
 
+  // Dashboard: open ballots at the top, from the member account system. Hidden when there are none.
+  if ($("openBallots")) getJSON("../account/ballots.php?open=1").then(({ ballots, optedIn }) => {
+    if (!ballots || !ballots.length) return;
+    const el = $("openBallots");
+    el.innerHTML = `<p class="ob-label">Open ${ballots.length === 1 ? "ballot" : "ballots"}</p>` + ballots.map((b) => `<a class="ob-item" href="${esc(b.url)}"><strong>${esc(b.title)}</strong><span>${b.voted ? "Your ballot was received" : `Vote by ${esc(b.deadline)} Eastern`}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("")
+      + (optedIn ? "" : `<p class="ob-note">To vote here, opt in to electronic ballots. Otherwise EACA will deliver your ballot on paper.</p>`);
+    el.hidden = false;
+  }).catch(() => {});
+
   // Document library (documents.html), and "recent additions" on the home page
   // Closed ballots are added from the member account system as soon as they close.
   if ($("docList") || $("recentDocs") || $("latestMinutes")) Promise.all([getJSON("data/documents.json"), getJSON("../account/ballots.php?library=1").catch(() => ({ documents: [] }))]).then(([{ categories, documents }, ballots]) => {

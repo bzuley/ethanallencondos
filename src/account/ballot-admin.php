@@ -85,6 +85,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($b['status'] !== 'draft' && empty($b['test']) && !$closedYear) return ['Official ballot records must be kept for one year after the vote (27A V.S.A. § 3-118).', null];
         array_splice($d['ballots'], $i, 1);
         return ['Deleted “' . $b['title'] . '”.', null];
+      case 'paper':
+        // A paper ballot an owner returned, entered by an EACA Board member.
+        if ($b['status'] !== 'open') return ['Paper ballots can be recorded only while the ballot is open.', null];
+        $unit = (string) ($_POST['unit'] ?? '');
+        $owner = clean($_POST['owner'] ?? '', 100);
+        if (!in_array($unit, UNITS, true) || $owner === '') return ['Choose the unit and enter the owner’s name as signed on the paper ballot.', null];
+        foreach (unit_votes($b, $unit) as $v) if (strcasecmp($v['name'], $owner) === 0) return ['A ballot from ' . $owner . ' for ' . unit_label($unit) . ' was already recorded.', null];
+        $clean = [];
+        foreach ($b['measures'] as $ms) {
+          $c = strtolower(trim((string) ($_POST['c'][$ms['id']] ?? '')));
+          if (!in_array($c, ['for', 'against'], true)) return ['Type For or Against for every item, as marked on the paper ballot.', null];
+          $clean[$ms['id']] = $c;
+        }
+        $receipt = strtoupper(substr(bin2hex(random_bytes(5)), 0, 8));
+        $d['ballots'][$i]['votes'][] = ['unit' => $unit, 'm' => 'paper', 'name' => $owner, 'paper' => true, 'by' => $me['name'], 't' => time(), 'choices' => $clean, 'receipt' => $receipt];
+        $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => 'Paper ballot for ' . $unit . ' recorded by ' . $me['name']];
+        return ['Recorded the paper ballot from ' . $owner . ' for ' . unit_label($unit) . '. Receipt ' . $receipt . '.', null];
       case 'close':
         if (empty($b['test']) || $b['status'] !== 'open') return ['Official ballots stay open until the deadline stated on the ballot.', null];
         $d['ballots'][$i]['status'] = 'closed';
@@ -102,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($sent['measures'] as $k => $ms) $items .= ($k + 1) . '. ' . $ms['text'] . "\n   To approve: " . basis_text($ms) . ".\n";
     $body = "A ballot is open for a vote without a meeting.\n\n" . $sent['title'] . "\n\n" . ($sent['intro'] !== '' ? $sent['intro'] . "\n\n" : '') . $items
       . "\nReturn by: " . fmt_time($sent['deadline']) . " Eastern\nQuorum: at least {$sent['quorum']} of the 19 units must return a ballot for the vote to count.\n"
-      . "Sharing information with all owners: {$sent['info']}\n\nEach unit has one vote. Each owner signs in and submits their own ballot. If co-owners disagree on an item, the unit's vote on it counts as abstaining. Once submitted, a ballot can't be changed.\n\nVote here (sign in first): " . abs_url(account_url('ballots.php?id=' . $sent['id']));
+      . "Sharing information with all owners: {$sent['info']}\n\n" . str_replace('’', "'", CO_RULE) . " Once submitted, a ballot can't be changed.\n\nVote here (sign in first): " . abs_url(account_url('ballots.php?id=' . $sent['id']));
     foreach ($to as $m) send_mail($m['email'], (!empty($sent['test']) ? '[TEST] ' : '') . 'EACA ballot: ' . $sent['title'], "Hello {$m['name']},\n\n" . $body);
     $n = count($to);
     bal_update(function (&$d) use ($sent, $n) { $i = find_ballot($d, $sent['id']); if ($i !== null) { $d['ballots'][$i]['delivered'] = $n; $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => "Emailed to $n member" . ($n === 1 ? '' : 's')]; } });
@@ -134,10 +151,20 @@ if ($id !== '') {
   $acts = '';
   if ($b['status'] === 'draft') {
     $n = $official ? count(ballot_recipients(db_read())) : 1;
-    $html .= '<p>Sending emails this ballot to <strong>' . $n . ' member' . ($n === 1 ? '' : 's') . '</strong>' . ($official ? ' with a unit on their account' : ' (you)') . '. Members without a unit can’t vote until one is added on Manage members.</p>';
+    $html .= '<p>Sending emails this ballot to <strong>' . $n . ' member' . ($n === 1 ? '' : 's') . '</strong>' . ($official ? ' who opted in to electronic ballots' : ' (you)') . '.</p>';
+    if ($official) { $pu = paper_units(db_read()); $html .= $pu ? '<p><strong>Paper ballots needed</strong> No owner of these units has opted in, so EACA must deliver their ballots on paper: ' . h(implode(', ', $pu)) . '.</p>' : '<p>Every unit has an owner who opted in.</p>'; }
     $acts .= $btn('open', $b['id'], 'Send ballot', 'primary', 'Send this ballot now? It can’t be edited afterward.') . $btn('delete', $b['id'], 'Delete draft', 'danger', 'Delete this draft?');
   } elseif ($b['status'] === 'open') {
     $html .= '<p><strong>' . count(units_returned($b)) . ' of 19</strong> units have returned a ballot. Results are hidden until the ballot closes.</p>';
+    $popts = '';
+    foreach (UNITS as $u) $popts .= '<option value="' . $u . '">' . h(unit_label($u)) . '</option>';
+    $pitems = '';
+    foreach ($b['measures'] as $k => $ms) $pitems .= '<label for="p' . $k . '">' . ($k + 1) . '. ' . h($ms['text']) . ' (type For or Against)</label><input id="p' . $k . '" name="c[' . h($ms['id']) . ']" required autocomplete="off" pattern="\\s*([Ff][Oo][Rr]|[Aa][Gg][Aa][Ii][Nn][Ss][Tt])\\s*" title="Type For or Against">';
+    $html .= '<details class="paper-ballot"><summary>Record a paper ballot</summary><form class="form-card" method="post" action="ballot-admin.php" onsubmit="return confirm(\'Record this paper ballot? It can’t be changed afterward.\')">' . csrf_field()
+      . '<input type="hidden" name="action" value="paper"><input type="hidden" name="id" value="' . h($b['id']) . '">'
+      . '<label for="punit">Unit</label><select id="punit" name="unit" required>' . $popts . '</select>'
+      . '<label for="powner">Owner’s name, as signed</label><input id="powner" name="owner" required maxlength="100">'
+      . $pitems . '<button class="btn" type="submit">Record paper ballot</button></form><p class="soft">Keep the signed paper ballot with EACA records for at least one year.</p></details>';
     if (!$official) $acts .= $btn('close', $b['id'], 'Close test ballot now', '', 'Close this test ballot now?') . $btn('delete', $b['id'], 'Delete', 'danger', 'Delete this test ballot?');
   } else {
     $t = tally($b);
@@ -155,7 +182,7 @@ if ($id !== '') {
     foreach ($b['votes'] as $v) {
       $c = [];
       foreach ($b['measures'] as $k => $ms) $c[] = ($k + 1) . ': ' . (($v['choices'][$ms['id']] ?? '') === 'for' ? 'For' : 'Against');
-      $rows .= '<tr><td>' . h($v['unit']) . '</td><td>' . h($v['name']) . '</td><td>' . h(fmt_time($v['t'])) . '</td><td>' . ($b['status'] === 'closed' ? h(implode(' · ', $c)) : '<em>Hidden until closed</em>') . '</td><td>' . h($v['receipt']) . '</td></tr>';
+      $rows .= '<tr><td>' . h($v['unit']) . '</td><td>' . h($v['name']) . (!empty($v['paper']) ? '<br><span class="cite">Paper, recorded by ' . h($v['by']) . '</span>' : '') . '</td><td>' . h(fmt_time($v['t'])) . '</td><td>' . ($b['status'] === 'closed' ? h(implode(' · ', $c)) : '<em>Hidden until closed</em>') . '</td><td>' . h($v['receipt']) . '</td></tr>';
     }
     $html .= '<h2>Ballot records</h2><p class="soft">Visible only to EACA Board members and administrators. Owners may ask to inspect these records.</p>'
       . ($rows ? '<div class="scroll"><table><thead><tr><th>Unit</th><th>Cast by</th><th>Received</th><th>Votes</th><th>Receipt</th></tr></thead><tbody>' . $rows . '</tbody></table></div>' : '<p class="soft">No ballots returned yet.</p>')
@@ -207,6 +234,6 @@ $html = flash()
   ' . ($board ? '<label class="check"><input type="checkbox" name="test" value="1"> Test ballot (not official, emailed only to you)</label>' : '') . '
   <button class="btn" type="submit">Save draft</button>
 </form></section>
-<p class="soft">Rules built in: one vote per unit (co-owners who disagree on an item abstain on it), typed answers, the signed-in owner recorded on each ballot, no changes after submitting, a deadline at least 3 days after sending, a quorum of at least 4 of 19 units (Bylaws § 2.10), and records kept for one year (27A V.S.A. §§ 3-110(d), 3-118 · Bylaws § 2.12). Budgets and special assessments are considered at a meeting of the owners (27A V.S.A. § 3-123), so don’t use a ballot for those without advice.</p>';
+<p class="soft">Rules built in: owners opt in to electronic ballots, one vote per unit (most of the unit’s voting owners decide, an even split abstains), paper ballots recorded by the EACA Board, typed answers, the signed-in owner recorded on each ballot, no changes after submitting, a deadline at least 3 days after sending, a quorum of at least 4 of 19 units (Bylaws § 2.10), and records kept for one year (27A V.S.A. §§ 3-110(d), 3-118 · Bylaws § 2.12). Budgets and special assessments are considered at a meeting of the owners (27A V.S.A. § 3-123), so don’t use a ballot for those without advice.</p>';
 
 page('Manage ballots', $html, 200, $board ? 'Prepare and send a vote without a meeting.' : 'Test the ballot tool. Only EACA Board members can send official ballots.');
