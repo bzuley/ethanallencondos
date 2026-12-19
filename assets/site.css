@@ -945,3 +945,6 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 :root[data-theme=dark] .mt-yes{color:#4ade80}:root[data-theme=dark] .mt-no{color:#f87171}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mt-yes{color:#4ade80}:root:not([data-theme=light]) .mt-no{color:#f87171}}
 .next-annual{margin:18px 0}.next-annual h3{margin:0 0 2px}
+.quote-law{--tone:#15803d}.quote-doc{--tone:#34306e}
+:root[data-theme=dark] .quote-law{--tone:#22c55e}:root[data-theme=dark] .quote-doc{--tone:#7c74d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .quote-law{--tone:#22c55e}:root:not([data-theme=light]) .quote-doc{--tone:#7c74d6}}
