@@ -25,7 +25,6 @@ const PORTAL_NAV = [
   ["first-week.html", "New homeowner orientation"],
   ["guide.html", "Homeowner guide"],
   ["maintenance.html", "Maintenance"],
-  ["directory.html", "Service directory"],
   "Take part",
   ["participation.html", "Participation"],
   ["governance.html", "Governance"],
@@ -36,6 +35,7 @@ const PORTAL_NAV = [
   ["history.html", "History"],
   "Resources",
   ["documents.html", "Document library"],
+  ["directory.html", "Service directory"],
   ["contact.html", "Contacts"],
 ];
 
