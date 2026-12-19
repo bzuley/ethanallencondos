@@ -1020,12 +1020,8 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .thanks-head{font-family:var(--serif);font-size:clamp(2rem,7vw,2.9rem);line-height:1;letter-spacing:-.02em;margin:0 0 10px}
 .thanks-text p{margin:0 0 16px;color:rgba(255,255,255,.88)}
 .thanks-text .btn{width:100%;justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#0f1a14}
-/* Footer rider trots in when the footer comes into view, then rests with a slow breathing motion */
+/* Footer rider rears up on his hind legs when the footer comes into view, or when tapped */
 @media (prefers-reduced-motion:no-preference){
-  .foot-rider-col.ride-ready{opacity:0}
-  .foot-rider-col.ride{animation:ride-in 2.6s cubic-bezier(.25,.7,.3,1) forwards}
-  .foot-rider-col.ride .foot-rider{transform-origin:50% 90%;animation:trot .32s ease-in-out 8 alternate,breathe 4.5s ease-in-out 2.8s infinite}
+  .foot-rider.rear{transform-origin:28% 94%;animation:rear-up 1.6s cubic-bezier(.3,.6,.35,1)}
 }
-@keyframes ride-in{from{opacity:0;transform:translateX(-45vw)}12%{opacity:1}to{opacity:1;transform:none}}
-@keyframes trot{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-7px) rotate(1.2deg)}}
-@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) rotate(.4deg)}}
+@keyframes rear-up{0%{transform:none}30%{transform:rotate(-20deg)}45%{transform:rotate(-17deg)}60%{transform:rotate(-20deg)}85%{transform:rotate(2deg)}100%{transform:none}}
