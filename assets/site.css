@@ -1020,8 +1020,3 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .thanks-head{font-family:var(--serif);font-size:clamp(2rem,7vw,2.9rem);line-height:1;letter-spacing:-.02em;margin:0 0 10px}
 .thanks-text p{margin:0 0 16px;color:rgba(255,255,255,.88)}
 .thanks-text .btn{width:100%;justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#0f1a14}
-/* Footer rider rears up on his hind legs when the footer comes into view, or when tapped */
-@media (prefers-reduced-motion:no-preference){
-  .foot-rider.rear{transform-origin:28% 94%;animation:rear-up 1.6s cubic-bezier(.3,.6,.35,1)}
-}
-@keyframes rear-up{0%{transform:none}30%{transform:rotate(-20deg)}45%{transform:rotate(-17deg)}60%{transform:rotate(-20deg)}85%{transform:rotate(2deg)}100%{transform:none}}

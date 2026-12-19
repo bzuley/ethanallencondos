@@ -533,16 +533,3 @@ document.addEventListener("click", (e) => {
   document.body.appendChild(layer);
   setTimeout(() => layer.remove(), 5200);
 });
-
-// Footer rider: rears up the first time the footer scrolls into view, and again when tapped.
-(() => {
-  const r = document.querySelector(".foot-rider");
-  if (!r || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const rear = () => { r.classList.remove("rear"); void r.offsetWidth; r.classList.add("rear"); };
-  r.addEventListener("animationend", () => r.classList.remove("rear"));
-  r.addEventListener("click", rear);
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { rear(); io.disconnect(); } }, { threshold: 0.6 });
-    io.observe(r);
-  }
-})();
