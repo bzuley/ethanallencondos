@@ -3,6 +3,7 @@
 // Test ballots are visible only to EACA Board members and administrators.
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
+require_once __DIR__ . '/_push.php';
 
 $me = require_member();
 $manager = can_manage_ballots($me);
@@ -18,7 +19,9 @@ if (isset($_GET['open'])) {
     $voted = empty($b['test']) && !empty($me['unit']) && my_vote($b, $me['id'], $me['unit']);
     $list[] = ['title' => (!empty($b['test']) ? '[Test] ' : '') . $b['title'], 'deadline' => fmt_time($b['deadline']), 'url' => account_url('ballots.php?id=' . $b['id']), 'voted' => (bool) $voted];
   }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal'])], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  $pushOn = false;
+  foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'pushOn' => $pushOn], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 
@@ -161,7 +164,7 @@ foreach (array_reverse($d['ballots']) as $b) {
 $optin = !empty($me['ebal'])
   ? '<section class="admin-sec"><h2>Electronic ballots</h2><p>You opted in on ' . h(date('M j, Y', strtotime($me['ebal']))) . '.</p>' . ebal_agreement()
     . '<form method="post" action="ballots.php" onsubmit="return confirm(\'Withdraw from electronic ballots? EACA will deliver future ballots to you on paper.\')">' . csrf_field() . '<input type="hidden" name="action" value="optout"><button type="submit" class="mini">Withdraw</button></form></section>'
-  : '<section class="admin-sec"><h2>Electronic ballots</h2><form class="form-card ebal-form" method="post" action="ballots.php">' . csrf_field() . '<input type="hidden" name="action" value="optin">'
+  : '<section class="admin-sec" id="ebal"><h2>Electronic ballots</h2><form class="form-card ebal-form" method="post" action="ballots.php">' . csrf_field() . '<input type="hidden" name="action" value="optin">'
     . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1" required> I agree</label><button class="btn" type="submit">Opt in to electronic ballots</button></form>'
     . '<p class="soft">Opting in is not required. Without it, you’ll receive ballots on paper.</p></section>';
 $html = flash() . $optin

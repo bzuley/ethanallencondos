@@ -91,7 +91,16 @@
   }
 
   // Dashboard: open ballots at the top, from the member account system. Hidden when there are none.
-  if ($("openBallots")) getJSON("../account/ballots.php?open=1").then(({ ballots, optedIn }) => {
+  if ($("openBallots")) getJSON("../account/ballots.php?open=1").then(({ ballots, optedIn, pushOn }) => {
+    // To do: account steps that drop off the list once done.
+    const todo = [
+      !pushOn && ["../account/notifications.php", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
+      !optedIn && ["../account/ballots.php#ebal", "Opt in to electronic ballots", "Optional. Without it, your ballots come on paper"],
+    ].filter(Boolean);
+    if (todo.length && $("todo")) {
+      $("todo").innerHTML = `<p class="ob-label">To do</p>` + todo.map(([u, t, d]) => `<a class="ob-item" href="${u}"><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("");
+      $("todo").hidden = false;
+    }
     if (!ballots || !ballots.length) return;
     const el = $("openBallots");
     el.innerHTML = `<p class="ob-label">Open ${ballots.length === 1 ? "ballot" : "ballots"}</p>` + ballots.map((b) => `<a class="ob-item" href="${esc(b.url)}"><strong>${esc(b.title)}</strong><span>${b.voted ? "Your ballot was received" : `Vote by ${esc(b.deadline)} Eastern`}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("")
