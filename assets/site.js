@@ -91,7 +91,9 @@
   }
 
   // Document library (documents.html), and "recent additions" on the home page
-  if ($("docList") || $("recentDocs") || $("latestMinutes")) getJSON("data/documents.json").then(({ categories, documents }) => {
+  // Closed ballots are added from the member account system as soon as they close.
+  if ($("docList") || $("recentDocs") || $("latestMinutes")) Promise.all([getJSON("data/documents.json"), getJSON("../account/ballots.php?library=1").catch(() => ({ documents: [] }))]).then(([{ categories, documents }, ballots]) => {
+    documents = documents.concat(ballots.documents || []);
     // Dashboard: newest minutes and agenda, so these links stay current as documents are added.
     [["latestMinutes", "Meeting minutes"], ["latestAgenda", "Meeting agendas"]].forEach(([id, cat]) => {
       const el = $(id), d = documents.filter((x) => x.category === cat && x.file && x.date).sort((a, b) => b.date.localeCompare(a.date))[0];

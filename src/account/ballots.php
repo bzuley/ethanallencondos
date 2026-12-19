@@ -8,6 +8,25 @@ $me = require_member();
 $manager = can_manage_ballots($me);
 $visible = function ($b) use ($manager) { return $b['status'] !== 'draft' && (empty($b['test']) || $manager); };
 
+// Document library feed: closed ballots with totals and outcomes only (no names or unit votes).
+if (isset($_GET['library'])) {
+  header('Content-Type: application/json; charset=utf-8');
+  header('Cache-Control: no-store');
+  $docs = [];
+  foreach (bal_load()['ballots'] as $b) {
+    if ($b['status'] !== 'closed' || !$visible($b)) continue;
+    $t = tally($b);
+    $parts = [];
+    foreach ($b['measures'] as $k => $ms) { $r = $t['measures'][$ms['id']]; $parts[] = (count($b['measures']) > 1 ? ($k + 1) . '. ' : '') . $ms['text'] . ': ' . ($r['passes'] ? 'Approved' : 'Not approved') . '. ' . tally_line($r); }
+    $day = date('Y-m-d', $b['closed']);
+    $docs[] = ['category' => 'Ballot results', 'title' => (!empty($b['test']) ? '[Test] ' : '') . 'Ballot results, ' . $b['title'], 'date' => $day, 'added' => $day,
+      'file' => account_url('ballots.php?id=' . $b['id']), 'source' => 'EACA ballot without a meeting',
+      'summary' => $t['returned'] . ' of 19 units returned a ballot. Quorum ' . ($t['quorum'] ? 'met' : 'not met') . '. ' . implode('. ', $parts)];
+  }
+  echo json_encode(['documents' => $docs], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $id = (string) ($_POST['id'] ?? '');
