@@ -823,7 +823,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .glance-label{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .glance-big{font-size:2.2rem;font-weight:750;line-height:1.1}
 .glance-big small{font-size:.95rem;font-weight:500;color:var(--soft);margin-left:6px}
-.glance-list{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:600}
+.glance-list{display:flex;flex-direction:column;gap:4px;font-weight:600}
 .glance-list small{font-weight:500;color:var(--soft)}
 .glance-more{margin-top:auto;font-weight:650;color:var(--accent);font-size:.95rem}
 .glance-tile .load-error{margin:0}
