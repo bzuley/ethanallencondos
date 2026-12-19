@@ -840,6 +840,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
 .glance-d .events{margin:0}
 .glance-d .pay-addr{border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .glance-more{text-decoration:none}
+.glance-head{border-top:0;padding-top:0}
+.glance-tile:has(> .glance-head){align-self:start}
+.glance-head > summary{font-size:.8rem}
+.glance-head > .glance-more{display:inline-block;margin-top:12px}
 .action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .action{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .2s}
 .action:hover{border-color:var(--accent)}
