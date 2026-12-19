@@ -977,3 +977,4 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .paper-ballot{margin:16px 0}
 .paper-ballot summary{cursor:pointer;font-weight:650;color:var(--accent)}
 .paper-ballot .form-card{margin-top:12px;max-width:440px}
+.caution .nm-label{margin:10px 0 4px;font-weight:700}
