@@ -533,3 +533,15 @@ document.addEventListener("click", (e) => {
   document.body.appendChild(layer);
   setTimeout(() => layer.remove(), 5200);
 });
+
+// Footer rider: trot in once, the first time the footer scrolls into view.
+(() => {
+  const col = document.querySelector(".foot-rider-col");
+  if (!col || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  col.classList.add("ride-ready");
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    col.classList.add("ride"); col.classList.remove("ride-ready"); io.disconnect();
+  }, { threshold: 0.3 });
+  io.observe(col);
+})();
