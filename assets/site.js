@@ -516,56 +516,52 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   setTimeout(function () { if (s.parentNode) s.remove(); document.documentElement.classList.remove("show-splash"); }, 3000);
 })();
 
-// Celebrate button: the footer rider plays once. A slow trickle of white confetti and sparkles
-// reaches him as the horse rears, then the bulk falls when the video ends.
-// Skipped when reduced motion is preferred.
+// Celebrate button: the footer rider plays once. White confetti falls in one stream that starts
+// as a trickle, reaches him as the horse rears and is heaviest when the video ends.
+// Sparkles twinkle across the screen. Skipped when reduced motion is preferred.
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-confetti]");
   if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".confetti-layer")) return;
-  const REAR = 6.2; // seconds into the video when the horse rears
+  const REAR = 6.2, END = 8.7; // seconds into the video
   const rider = document.querySelector("video.foot-rider");
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
   layer.setAttribute("aria-hidden", "true");
   document.body.appendChild(layer);
-  const vh = innerHeight, fall = vh * 1.05 + 20;
-  let target = vh * 0.85;
+  const vh = innerHeight, vw = innerWidth, fall = vh * 1.05 + 20;
+  let box = null;
   if (rider) {
     const r = rider.getBoundingClientRect();
-    if (r.top < vh && r.bottom > 0) target = Math.max(vh * 0.3, r.top + r.height * 0.4);
+    if (r.top < vh && r.bottom > 0) box = r;
   }
+  const target = box ? Math.max(vh * 0.3, box.top + box.height * 0.4) : vh * 0.85;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const piece = (delay, dur, dx) => {
+  let last = 0;
+  // One stream: released ever faster through the video, so it starts as a trickle and is heaviest
+  // at the end, then tapers off. The first pieces reach the rider as the horse rears. Later pieces fall a little faster.
+  const firstFall = (REAR * fall) / (target + 20);
+  for (let i = 0; i < 180; i++) {
+    const start = i === 0 ? 0 : i % 4 ? END * Math.cbrt(Math.random()) : END + 2.5 * (1 - Math.sqrt(Math.random()));
+    const dur = (firstFall - (firstFall - 5) * Math.min(1, start / END)) * rnd(0.85, 1.15);
     const c = document.createElement("i");
     const size = rnd(6, 14);
-    c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${delay}s;--dx:${dx}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
+    c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-80, 80)}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
     layer.appendChild(c);
-  };
-  // Trickle: released over five seconds, timed to reach the rider between the rear and the end.
-  for (let i = 0; i < 36; i++) {
-    const d = rnd(0, 5), arrive = rnd(REAR, REAR + 1.6);
-    piece(d, ((arrive - d) * fall) / (target + 20), rnd(-60, 60));
+    last = Math.max(last, start + dur);
   }
-  // Sparkles twinkle in place while the trickle falls.
-  for (let i = 0; i < 34; i++) {
+  // Sparkles twinkle at random spots across the screen for the whole show.
+  for (let i = 0; i < 40; i++) {
     const s = document.createElement("b");
     s.textContent = "\u2726";
-    s.style.cssText = `left:${rnd(2, 96)}vw;top:${rnd(4, 78)}vh;font-size:${rnd(10, 22)}px;animation-duration:${rnd(1.1, 2)}s;animation-delay:${rnd(0, 6)}s`;
+    s.style.cssText = `left:${rnd(2, 95)}vw;top:${rnd(3, 92)}vh;font-size:${rnd(10, 20)}px;animation-duration:${rnd(1, 1.8)}s;animation-delay:${rnd(0, END + 0.8)}s`;
     layer.appendChild(s);
   }
-  let burst = false;
-  const bulk = () => {
-    if (burst) return;
-    burst = true;
-    for (let i = 0; i < 150; i++) piece(rnd(0, 0.9), rnd(3.2, 5), rnd(-120, 120));
-    setTimeout(() => layer.remove(), 6200);
-  };
   if (rider) {
-    rider.onended = () => { rider.currentTime = 0; bulk(); };
+    rider.onended = () => { rider.currentTime = 0; };
     rider.currentTime = 0;
-    rider.play().catch(bulk);
+    rider.play().catch(() => {});
   }
-  setTimeout(bulk, rider ? 10000 : 0); // in case the video can't play
+  setTimeout(() => layer.remove(), (last + 0.5) * 1000);
 });
 
 // Correction links carry the page's name, so the form knows which page it's about.
