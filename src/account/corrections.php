@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
       });
       flash('Deleted the report.');
-      redirect(account_url('corrections.php#all'));
+      redirect(account_url('corrections#all'));
     }
 
     if ($isAdmin && in_array($action, ['fixed', 'open'], true)) {
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
       });
       flash($action === 'fixed' ? 'Marked as fixed.' : 'Reopened.');
-      redirect(account_url('corrections.php#all'));
+      redirect(account_url('corrections#all'));
     }
 
     $v = ['page' => clean($_POST['page'] ?? '', 300), 'text' => trim(mb_substr((string) ($_POST['text'] ?? ''), 0, 3000))];
@@ -104,10 +104,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       });
       send_mail(ADMIN_EMAIL, 'Website correction from ' . $me['name'],
         "{$me['name']} ({$me['email']}) sent a correction.\n\nPage: " . ($v['page'] ?: '(not given)') . "\n\n{$v['text']}\n\n"
-        . ($image ? "Screenshot: " . abs_url(account_url('corrections.php?img=' . $id)) . "\n\n" : '')
-        . "All reports:\n" . abs_url(account_url('corrections.php#all')));
+        . ($image ? "Screenshot: " . abs_url(account_url('corrections?img=' . $id)) . "\n\n" : '')
+        . "All reports:\n" . abs_url(account_url('corrections#all')));
       flash('Thank you. Your report was sent to the site administrator.');
-      redirect(account_url('corrections.php#mine'));
+      redirect(account_url('corrections#mine'));
     }
   }
 }
@@ -120,15 +120,15 @@ function row($c, $isAdmin) {
     . ($isAdmin ? '<strong>' . h($c['name']) . '</strong><span>' . h($c['email']) . '</span>' : '')
     . '<span class="when">' . h(when($c['time'])) . ($c['page'] ? ' · ' . h($c['page']) : '') . '</span>'
     . '<p class="corr-text">' . nl2br(h($c['text'])) . '</p>'
-    . (!empty($c['image']) ? '<a class="corr-shot" href="corrections.php?img=' . h($c['id']) . '" target="_blank" rel="noopener"><img src="corrections.php?img=' . h($c['id']) . '" alt="Screenshot sent with this report" loading="lazy"></a>' : '')
+    . (!empty($c['image']) ? '<a class="corr-shot" href="corrections?img=' . h($c['id']) . '" target="_blank" rel="noopener"><img src="corrections?img=' . h($c['id']) . '" alt="Screenshot sent with this report" loading="lazy"></a>' : '')
     . (!empty($c['reply']) ? '<p class="corr-reply"><strong>Reply:</strong> ' . h($c['reply']) . '</p>' : '')
     . '</div><div class="corr-side"><span class="tag' . ($fixed ? '' : ' wait') . '">' . ($fixed ? 'Fixed' : 'Open') . '</span>';
   if ($isAdmin) {
-    $out .= '<form method="post" action="corrections.php" class="corr-act">' . csrf_field()
+    $out .= '<form method="post" action="corrections" class="corr-act">' . csrf_field()
       . '<input type="hidden" name="id" value="' . h($c['id']) . '"><input type="hidden" name="action" value="' . ($fixed ? 'open' : 'fixed') . '">'
       . '<input type="text" name="note" maxlength="500" placeholder="Reply (optional)" aria-label="Reply" value="' . h($c['reply'] ?? '') . '">'
       . '<button type="submit" class="btn btn-ghost">' . ($fixed ? 'Reopen' : 'Mark fixed') . '</button></form>';
-    $out .= '<form method="post" action="corrections.php" class="corr-act" onsubmit="return confirm(\'Delete this report and its screenshot?\')">' . csrf_field()
+    $out .= '<form method="post" action="corrections" class="corr-act" onsubmit="return confirm(\'Delete this report and its screenshot?\')">' . csrf_field()
       . '<input type="hidden" name="id" value="' . h($c['id']) . '"><input type="hidden" name="action" value="delete"><button type="submit" class="btn btn-ghost">Delete</button></form>';
   }
   return $out . '</div></div>';
@@ -139,7 +139,7 @@ $mine = array_filter($all, function ($c) use ($me) { return $c['m'] === $me['id'
 
 $html = flash() . ($error ? msg(h($error), 'error') : '')
   . '<section class="admin-sec" id="send"><h2>Send a correction</h2>
-<form class="form-card" method="post" action="corrections.php" enctype="multipart/form-data" id="corrForm">' . csrf_field() . '
+<form class="form-card" method="post" action="corrections" enctype="multipart/form-data" id="corrForm">' . csrf_field() . '
 <input type="hidden" name="action" value="send">
 <label for="page">Page or section <span class="opt">(optional)</span></label>
 <input type="text" id="page" name="page" maxlength="300" value="' . h($v['page']) . '" placeholder="For example, Finances, Where the money goes">

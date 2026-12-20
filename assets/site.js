@@ -91,11 +91,11 @@
   }
 
   // Dashboard: open ballots at the top, from the member account system. Hidden when there are none.
-  if ($("openBallots")) getJSON("../account/ballots.php?open=1").then(({ ballots, optedIn, ballotChosen, pushOn }) => {
+  if ($("openBallots")) getJSON("../account/ballots?open=1").then(({ ballots, optedIn, ballotChosen, pushOn }) => {
     // To do: account steps that drop off the list once done.
     const todo = [
-      !pushOn && ["../account/notifications.php", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
-      !ballotChosen && ["../account/ballots.php#ebal", "Choose how you get ballots", "Paper, email or app notification"],
+      !pushOn && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
+      !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
     ].filter(Boolean);
     if (todo.length && $("todo")) {
       $("todo").innerHTML = `<p class="ob-label">To do</p>` + todo.map(([u, t, d]) => `<a class="ob-item" href="${u}"><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("");
@@ -110,7 +110,7 @@
 
   // Document library (documents.html), and "recent additions" on the home page
   // Closed ballots are added from the member account system as soon as they close.
-  if ($("docList") || $("recentDocs") || $("latestMinutes")) Promise.all([getJSON("data/documents.json"), getJSON("../account/ballots.php?library=1").catch(() => ({ documents: [] }))]).then(([{ categories, documents }, ballots]) => {
+  if ($("docList") || $("recentDocs") || $("latestMinutes")) Promise.all([getJSON("data/documents.json"), getJSON("../account/ballots?library=1").catch(() => ({ documents: [] }))]).then(([{ categories, documents }, ballots]) => {
     documents = documents.concat(ballots.documents || []);
     // Dashboard: newest minutes and agenda, so these links stay current as documents are added.
     [["latestMinutes", "Meeting minutes"], ["latestAgenda", "Meeting agendas"]].forEach(([id, cat]) => {
@@ -370,11 +370,11 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   }
 }
 
-// Community issues (issues.html): post, vote thumbs up or down, comment. Data from account/issues.php.
+// Community issues (issues.html): post, vote thumbs up or down, comment. Data from account/issues.
 {
   const list = document.getElementById("issueList");
   if (list) {
-    const API = "../account/issues.php";
+    const API = "../account/issues";
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const para = (s) => esc(s).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
     const date = (d) => { const [y, m, dd] = String(d).split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
@@ -447,7 +447,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
 
   document.addEventListener("submit", function (e) {
     var f = e.target;
-    if (!f.action || f.action.indexOf("logout.php") < 0) return;
+    if (!f.action || f.action.indexOf("logout") < 0) return;
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("clear");
       // Signing out also stops notifications on this device.
@@ -569,7 +569,7 @@ document.addEventListener("click", (e) => {
 });
 
 // Correction links carry the page's name, so the form knows which page it's about.
-document.querySelectorAll('a[href$="account/corrections.php"]').forEach((a) => {
+document.querySelectorAll('a[href$="account/corrections"]').forEach((a) => {
   const name = document.title.replace(/\s*[—|-]\s*Ethan Allen Condo.*$/, "").trim();
   if (name) a.href += "?page=" + encodeURIComponent(name);
 });

@@ -1,6 +1,18 @@
 # Member accounts. Files starting with "_" or "." are code or templates, never pages.
 Options -Indexes
 DirectoryIndex index.php
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Addresses don't show ".php". Old links ending in .php move to the short address.
+# Only page views move, so forms sent to an old address still work.
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s[^\s?]*/account/[A-Za-z-]+\.php[\s?]
+RewriteRule ^([A-Za-z-]+)\.php$ /account/$1 [R=301,L]
+# A short address runs the matching PHP file.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([A-Za-z-]+)$ $1.php [L]
 <FilesMatch "^[_.]">
   <IfModule mod_authz_core.c>
     Require all denied

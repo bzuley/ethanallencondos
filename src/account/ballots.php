@@ -17,7 +17,7 @@ if (isset($_GET['open'])) {
   foreach (bal_load()['ballots'] as $b) {
     if ($b['status'] !== 'open' || !$visible($b)) continue;
     $voted = empty($b['test']) && !empty($me['unit']) && my_vote($b, $me['id'], $me['unit']);
-    $list[] = ['title' => (!empty($b['test']) ? '[Test] ' : '') . $b['title'], 'deadline' => fmt_time($b['deadline']), 'url' => account_url('ballots.php?id=' . $b['id']), 'voted' => (bool) $voted];
+    $list[] = ['title' => (!empty($b['test']) ? '[Test] ' : '') . $b['title'], 'deadline' => fmt_time($b['deadline']), 'url' => account_url('ballots?id=' . $b['id']), 'voted' => (bool) $voted];
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
@@ -37,7 +37,7 @@ if (isset($_GET['library'])) {
     foreach ($b['measures'] as $k => $ms) { $r = $t['measures'][$ms['id']]; $parts[] = (count($b['measures']) > 1 ? ($k + 1) . '. ' : '') . $ms['text'] . ': ' . ($r['passes'] ? 'Approved' : 'Not approved') . '. ' . tally_line($r); }
     $day = date('Y-m-d', $b['closed']);
     $docs[] = ['category' => 'Ballot results', 'title' => (!empty($b['test']) ? '[Test] ' : '') . 'Ballot results, ' . $b['title'], 'date' => $day, 'added' => $day,
-      'file' => account_url('ballots.php?id=' . $b['id']), 'source' => 'EACA ballot without a meeting',
+      'file' => account_url('ballots?id=' . $b['id']), 'source' => 'EACA ballot without a meeting',
       'summary' => $t['returned'] . ' of 19 units returned a ballot. Quorum ' . ($t['quorum'] ? 'met' : 'not met') . '. ' . implode('. ', $parts)];
   }
   echo json_encode(['documents' => $docs], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -47,8 +47,8 @@ if (isset($_GET['library'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'via') {
   check_csrf();
   $via = (string) ($_POST['via'] ?? '');
-  if (!isset(VIA_LABEL[$via])) redirect(account_url('ballots.php'));
-  if ($via !== 'paper' && empty($me['ebal']) && empty($_POST['agree'])) { flash('To get ballots by email or app notification, check the box to accept the agreement.'); redirect(account_url('ballots.php#ebal')); }
+  if (!isset(VIA_LABEL[$via])) redirect(account_url('ballots'));
+  if ($via !== 'paper' && empty($me['ebal']) && empty($_POST['agree'])) { flash('To get ballots by email or app notification, check the box to accept the agreement.'); redirect(account_url('ballots#ebal')); }
   db_update(function (&$db) use ($me, $via) {
     $i = find_member($db, 'id', $me['id']);
     if ($i === null) return;
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'via')
     elseif (empty($db['members'][$i]['ebal'])) $db['members'][$i]['ebal'] = date('c');
   });
   flash($via === 'paper' ? 'Saved. EACA will deliver your ballots on paper.' : ($via === 'email' ? 'Saved. You’ll get each ballot by email, with a link to vote here.' : 'Saved. You’ll get a notification when a ballot opens. Tap it to vote.'));
-  redirect(account_url('ballots.php'));
+  redirect(account_url('ballots'));
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       "Hello {$me['name']},\n\nThe ballot for " . unit_label($unit) . " was received on " . fmt_time(time()) . " Eastern.\n\n$lines\nReceipt: $receipt\n\n" . audit_head_line() . "\n\nBallots can't be changed once submitted. Keep this email for your records.");
   }
   flash($text);
-  redirect(account_url('ballots.php' . ($id ? '?id=' . rawurlencode($id) : '')));
+  redirect(account_url('ballots' . ($id ? '?id=' . rawurlencode($id) : '')));
 }
 
 $d = bal_load();
@@ -107,7 +107,7 @@ $test = '<p class="ballot-test" role="note"><strong>Test ballot</strong> Not an 
 
 if ($id !== '') {
   $i = find_ballot($d, $id);
-  if ($i === null || !$visible($d['ballots'][$i])) { page('Ballot not found', '<p>That ballot is not available.</p><p><a href="ballots.php">All ballots</a></p>', 404); exit; }
+  if ($i === null || !$visible($d['ballots'][$i])) { page('Ballot not found', '<p>That ballot is not available.</p><p><a href="ballots">All ballots</a></p>', 404); exit; }
   $b = $d['ballots'][$i];
   $html = flash() . (!empty($b['test']) ? $test : '');
   $html .= '<section class="admin-sec ballot">';
@@ -121,11 +121,11 @@ if ($id !== '') {
     if ($mine) {
       $html .= msg('A ballot for ' . h(unit_label($myUnit)) . ' was received on ' . h(fmt_time($mine['t'])) . '. Receipt ' . h($mine['receipt']) . '.');
     } elseif (empty($b['test']) && empty($me['ebal'])) {
-      $html .= msg('To vote here, first opt in to electronic ballots on the <a href="ballots.php">Ballots page</a>. Otherwise EACA will deliver your ballot on paper.', 'error');
+      $html .= msg('To vote here, first opt in to electronic ballots on the <a href="ballots">Ballots page</a>. Otherwise EACA will deliver your ballot on paper.', 'error');
     } elseif (empty($b['test']) && !$myUnit) {
       $html .= msg('Your account isn’t linked to a unit yet, so you can’t vote. Ask the site administrator to add it.', 'error');
     } else {
-      $html .= '<form class="form-card ballot-form" method="post" action="ballots.php" onsubmit="return confirm(\'Submit this ballot? It can’t be changed afterward.\')">' . csrf_field()
+      $html .= '<form class="form-card ballot-form" method="post" action="ballots" onsubmit="return confirm(\'Submit this ballot? It can’t be changed afterward.\')">' . csrf_field()
         . '<input type="hidden" name="id" value="' . h($b['id']) . '">';
       if (!empty($b['test'])) {
         $opts = '';
@@ -152,7 +152,7 @@ if ($id !== '') {
     }
     $html .= '<p class="soft">Closed ' . h(fmt_time($b['closed'])) . '. Ballot records are kept for at least one year, and owners may ask to inspect them (27A V.S.A. § 3-118).</p>';
   }
-  $html .= '<p><a href="ballots.php">All ballots</a></p></section>';
+  $html .= '<p><a href="ballots">All ballots</a></p></section>';
   page($b['title'], $html, 200, $b['status'] === 'open' ? 'Open until ' . h(fmt_time($b['deadline'])) . ' Eastern' : 'Closed');
   exit;
 }
@@ -160,7 +160,7 @@ if ($id !== '') {
 $open = ''; $closed = '';
 foreach (array_reverse($d['ballots']) as $b) {
   if (!$visible($b)) continue;
-  $row = '<div class="acct-row"><div><strong><a href="ballots.php?id=' . h($b['id']) . '">' . h($b['title']) . '</a></strong>'
+  $row = '<div class="acct-row"><div><strong><a href="ballots?id=' . h($b['id']) . '">' . h($b['title']) . '</a></strong>'
     . '<span>' . ($b['status'] === 'open' ? 'Return by ' . h(fmt_time($b['deadline'])) : 'Closed ' . h(fmt_time($b['closed']))) . '</span>'
     . (!empty($b['test']) ? '<span class="tags"><span class="tag wait">Test</span></span>' : '') . '</div></div>';
   if ($b['status'] === 'open') $open .= $row; else $closed .= $row;
@@ -172,10 +172,10 @@ $radio = function ($v, $desc) use ($cur, $chosen) {
 };
 $optin = '<section class="admin-sec" id="ebal"><h2>How you get ballots</h2>'
   . ($chosen ? '<p>Your choice: <strong>' . VIA_LABEL[$cur] . '</strong>' . (!empty($me['ebal']) ? ', agreement accepted ' . h(date('M j, Y', strtotime($me['ebal']))) : '') . '.</p>' : '<p>Choose how EACA delivers your ballots. You can change this at any time.</p>')
-  . '<form class="form-card ebal-form" method="post" action="ballots.php">' . csrf_field() . '<input type="hidden" name="action" value="via"><fieldset class="via"><legend class="sr-only">Ballot delivery</legend>'
+  . '<form class="form-card ebal-form" method="post" action="ballots">' . csrf_field() . '<input type="hidden" name="action" value="via"><fieldset class="via"><legend class="sr-only">Ballot delivery</legend>'
   . $radio('paper', 'Delivered to your home. Sign and return it.')
   . $radio('email', 'An email when a ballot opens, with a link to vote here.')
-  . $radio('push', 'A notification on your phone or computer. Tap it to vote here. If no device has <a href="notifications.php">notifications</a> turned on, you’ll get an email instead.')
+  . $radio('push', 'A notification on your phone or computer. Tap it to vote here. If no device has <a href="notifications">notifications</a> turned on, you’ll get an email instead.')
   . '</fieldset>'
   . (empty($me['ebal']) ? '<div class="via-agree" id="viaAgree" hidden>' . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1"> I agree</label></div>'
     . '<script>(function(){var f=document.querySelector(".ebal-form"),a=document.getElementById("viaAgree");if(!f||!a)return;var c=a.querySelector("input");function u(){var v=(f.querySelector("input[name=via]:checked")||{}).value;var need=v==="email"||v==="push";a.hidden=!need;c.required=need;}f.addEventListener("change",u);u();})();</script>' : '<details><summary>Electronic ballot agreement</summary>' . ebal_agreement() . '</details>')
@@ -183,6 +183,6 @@ $optin = '<section class="admin-sec" id="ebal"><h2>How you get ballots</h2>'
 $html = flash() . $optin
   . '<section class="admin-sec"><h2>Open ballots</h2>' . ($open ?: '<p class="soft">No ballots are open.</p>') . '</section>'
   . '<section class="admin-sec"><h2>Closed ballots</h2>' . ($closed ?: '<p class="soft">None yet.</p>') . '</section>'
-  . ($manager ? '<p><a class="panel-link" href="ballot-admin.php">Manage ballots <span aria-hidden="true">→</span></a></p>' : '')
+  . ($manager ? '<p><a class="panel-link" href="ballot-admin">Manage ballots <span aria-hidden="true">→</span></a></p>' : '')
   . '<p class="soft">EACA can hold a vote by paper or electronic ballot without a meeting (27A V.S.A. § 3-110(d) · Bylaws § 2.12). Each unit has one vote.</p>';
 page('Ballots', $html, 200, 'Vote on EACA matters without a meeting.');

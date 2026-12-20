@@ -6,7 +6,7 @@ $db = db_read();
 $t = find_token($db, $raw);
 $i = $t ? find_member($db, 'id', $t['m']) : null;
 if ($i === null) {
-  page('Link expired', '<p>This link has expired or was already used.</p><p><a href="forgot.php">Get a new link</a> · <a href="login.php">Sign in</a></p>', 410);
+  page('Link expired', '<p>This link has expired or was already used.</p><p><a href="forgot">Get a new link</a> · <a href="login">Sign in</a></p>', 410);
   exit;
 }
 $m = $db['members'][$i];
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $db['tokens'] = array_values(array_filter($db['tokens'], function ($x) use ($id) { return $x['m'] !== $id; }));
       return $db['members'][$j];
     });
-    if (!$m) { redirect(account_url('set-password.php?t=' . $raw)); }
+    if (!$m) { redirect(account_url('set-password?t=' . $raw)); }
     sign_in($m);
     flash('Your password is set. Welcome to the member portal.');
     redirect(portal_url('index.html'));
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $invite = $t['p'] === 'invite';
 page($invite ? 'Choose your password' : 'Choose a new password', ($error ? msg(h($error), 'error') : '') . '
-<form class="form-card" method="post" action="set-password.php">' . csrf_field() . '
+<form class="form-card" method="post" action="set-password">' . csrf_field() . '
   <input type="hidden" name="t" value="' . h($raw) . '">
   <input type="email" name="username" autocomplete="username" value="' . h($m['email']) . '" hidden>
   <label for="password">New password</label>

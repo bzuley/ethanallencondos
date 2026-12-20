@@ -3,14 +3,14 @@ require __DIR__ . '/_lib.php';
 require __DIR__ . '/_access.php';
 
 if (current_member()) redirect(portal_url('index.html'));
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect(account_url('login.php#request'));
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect(account_url('login#request'));
 
 $v = ['name' => '', 'address' => '', 'email' => '', 'note' => ''];
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $v = ['name' => clean($_POST['name'] ?? '', 100), 'address' => clean($_POST['address'] ?? '', 120), 'email' => norm_email($_POST['email'] ?? ''), 'note' => clean($_POST['note'] ?? '', 500)];
-  $done = '<p>Thank you. The site administrator will check your request against the list of owners. You’ll get an email at the address you gave once your account is ready.</p><p><a href="login.php">Back to sign-in</a></p>';
+  $done = '<p>Thank you. The site administrator will check your request against the list of owners. You’ll get an email at the address you gave once your account is ready.</p><p><a href="login">Back to sign-in</a></p>';
   if (($_POST['website'] ?? '') !== '') { page('Request sent', $done); exit; } // spam trap
   if ($v['name'] === '' || $v['address'] === '' || !valid_email($v['email'])) {
     $error = 'Please fill in your name, home address, and a valid email address.';
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     });
     if ($new) {
       send_mail(ADMIN_EMAIL, 'Member portal request: ' . $v['name'],
-        "A new member portal account was requested.\n\nName: {$v['name']}\nHome address: {$v['address']}\nEmail: {$v['email']}\nNote: " . ($v['note'] ?: '(none)') . "\n\nApprove or decline it here:\n" . abs_url(account_url('admin.php')));
+        "A new member portal account was requested.\n\nName: {$v['name']}\nHome address: {$v['address']}\nEmail: {$v['email']}\nNote: " . ($v['note'] ?: '(none)') . "\n\nApprove or decline it here:\n" . abs_url(account_url('admin')));
     }
     page('Request sent', $done);
     exit;

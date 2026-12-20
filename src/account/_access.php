@@ -5,7 +5,7 @@ function access_page($o = []) {
   $v = $o['v'];
   page('Member portal sign in', $o['top'] . '
 <div class="access">
-<form id="signin" class="form-card" method="post" action="login.php">' . csrf_field() . '
+<form id="signin" class="form-card" method="post" action="login">' . csrf_field() . '
   <h2>Sign in</h2>
   <p class="form-sub">For homeowners with an account.</p>
   ' . ($o['login_error'] ? msg(h($o['login_error']), 'error') : '') . '
@@ -15,9 +15,9 @@ function access_page($o = []) {
   <label for="password">Password</label>
   <input id="password" name="password" type="password" autocomplete="current-password" required>
   <button class="btn" type="submit">Sign in</button>
-  <p class="form-links"><a href="forgot.php">Forgot your password?</a></p>
+  <p class="form-links"><a href="forgot">Forgot your password?</a></p>
 </form>
-<form id="request" class="form-card" method="post" action="request.php">' . csrf_field() . '
+<form id="request" class="form-card" method="post" action="request">' . csrf_field() . '
   <h2>Request an account</h2>
   <p class="form-sub">For owners of the 19 Ethan Allen Condominium homes. Each request is checked individually, and you’ll get an email once it’s approved.</p>
   ' . ($o['req_error'] ? msg(h($o['req_error']), 'error') : '') . '
@@ -30,7 +30,7 @@ function access_page($o = []) {
   <label for="r-note">Anything else? <span class="opt">(optional)</span></label>
   <textarea id="r-note" name="note" rows="2" maxlength="500" placeholder="For example, if you co-own your home with someone else">' . h($v['note']) . '</textarea>
   <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-  <p class="hint">See what the site keeps about you on the <a href="privacy.php">privacy page</a>.</p>
+  <p class="hint">See what the site keeps about you on the <a href="privacy">privacy page</a>.</p>
   <button class="btn btn-alt" type="submit">Send request</button>
   <p class="form-note">Your name, address, and email are used only to manage your account. They aren’t shown to other members.</p>
 </form>

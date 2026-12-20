@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $p = session_get_cookie_params();
   setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $p['path'], 'secure' => $p['secure'], 'httponly' => true, 'samesite' => 'Lax']);
   session_destroy();
-  redirect(account_url('login.php?out=1'));
+  redirect(account_url('login?out=1'));
 }
-if (!current_member()) redirect(account_url('login.php'));
-page('Sign out', '<form class="form-card" method="post" action="logout.php">' . csrf_field() . '<p>Sign out of the member portal on this device?</p><button class="btn" type="submit">Sign out</button></form>');
+if (!current_member()) redirect(account_url('login'));
+page('Sign out', '<form class="form-card" method="post" action="logout">' . csrf_field() . '<p>Sign out of the member portal on this device?</p><button class="btn" type="submit">Sign out</button></form>');

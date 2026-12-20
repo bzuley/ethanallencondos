@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 page('Change password', ($error ? msg(h($error), 'error') : '') . '
-<form class="form-card" method="post" action="password.php">' . csrf_field() . '
+<form class="form-card" method="post" action="password">' . csrf_field() . '
   <input type="email" name="username" autocomplete="username" value="' . h($m['email']) . '" hidden>
   <label for="current">Current password</label>
   <input id="current" name="current" type="password" autocomplete="current-password" required>

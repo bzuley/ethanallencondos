@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     return 'Unknown action.';
   });
   flash($result);
-  redirect(account_url('admin.php'));
+  redirect(account_url('admin'));
 }
 
 $db = db_read();
@@ -73,7 +73,7 @@ $members = array_filter($db['members'], function ($m) { return $m['status'] !== 
 usort($members, function ($a, $b) { return strcasecmp($a['address'] . $a['name'], $b['address'] . $b['name']); });
 
 $button = function ($action, $id, $label, $class = '', $confirm = '') {
-  return '<form method="post" action="admin.php"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
+  return '<form method="post" action="admin"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
     . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="id" value="' . h($id) . '">'
     . '<button type="submit" class="mini ' . $class . '">' . $label . '</button></form>';
 };
@@ -94,7 +94,7 @@ foreach ($members as $m) {
   $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '') . (!empty($m['ebal']) ? '<span class="tag">Ballots by ' . (($m['ballot_via'] ?? '') === 'email' ? 'email' : 'app notification') . '</span>' : '');
   $uopts = '<option value="">No unit</option>';
   foreach (UNITS as $u) $uopts .= '<option value="' . $u . '"' . (($m['unit'] ?? '') === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>';
-  $unitForm = '<form method="post" action="admin.php" class="unit-form">' . csrf_field() . '<input type="hidden" name="action" value="unit"><input type="hidden" name="id" value="' . h($m['id']) . '"><label class="sr-only" for="u' . h($m['id']) . '">Unit</label><select id="u' . h($m['id']) . '" name="unit">' . $uopts . '</select><button type="submit" class="mini">Save unit</button></form>';
+  $unitForm = '<form method="post" action="admin" class="unit-form">' . csrf_field() . '<input type="hidden" name="action" value="unit"><input type="hidden" name="id" value="' . h($m['id']) . '"><label class="sr-only" for="u' . h($m['id']) . '">Unit</label><select id="u' . h($m['id']) . '" name="unit">' . $uopts . '</select><button type="submit" class="mini">Save unit</button></form>';
   $acts = ($m['status'] === 'invited' ? $button('resend', $m['id'], 'Resend invitation') : '')
     . $unitForm
     . $button('board', $m['id'], empty($m['board']) ? 'Mark as EACA Board' : 'Unmark EACA Board')
@@ -106,7 +106,7 @@ foreach ($members as $m) {
 $html .= '</section>';
 
 $html .= '<section class="admin-sec"><h2>Add an owner</h2>
-<form class="form-card" method="post" action="admin.php">' . csrf_field() . '
+<form class="form-card" method="post" action="admin">' . csrf_field() . '
   <input type="hidden" name="action" value="add">
   <label for="name">Full name</label><input id="name" name="name" required maxlength="100">
   <label for="address">Home address</label><input id="address" name="address" maxlength="120" placeholder="e.g., 1003 Ethan Allen Ave., Unit B">

@@ -25,7 +25,7 @@ function can_manage_ballots($m) { return is_board($m) || !empty($m['admin']); }
 
 function require_ballot_manager() {
   $m = require_member();
-  if (!can_manage_ballots($m)) { page('Not available', '<p>Only EACA Board members can manage ballots.</p><p><a href="' . h(account_url('ballots.php')) . '">Back to ballots</a></p>', 403); exit; }
+  if (!can_manage_ballots($m)) { page('Not available', '<p>Only EACA Board members can manage ballots.</p><p><a href="' . h(account_url('ballots')) . '">Back to ballots</a></p>', 403); exit; }
   return $m;
 }
 
@@ -299,7 +299,7 @@ function send_agreement_link(&$v) {
   $v['ah'] = token_hash($raw);
   send_mail($v['email'], (!empty($v['test']) ? '[TEST] ' : '') . 'Vote on EACA ballots by email',
     "Hello {$v['name']},\n\nThe EACA Board can send you ballots by email for votes held without a meeting, for " . unit_label($v['unit']) . ".\n\n"
-    . "To receive ballots by email, read and accept the agreement here:\n\n" . abs_url(account_url('vote.php?a=' . $raw)) . "\n\n"
+    . "To receive ballots by email, read and accept the agreement here:\n\n" . abs_url(account_url('vote?a=' . $raw)) . "\n\n"
     . "This is optional. If you don't accept, EACA will deliver your ballots on paper. You can use the same link later to withdraw.");
   return $raw;
 }

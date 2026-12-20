@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($i !== null) $db['members'][$i]['notify'] = $chosen;
   });
   flash('Your notification choices are saved.');
-  redirect(account_url('notifications.php'));
+  redirect(account_url('notifications'));
 }
 
 $cats = member_cats($me);
@@ -68,7 +68,7 @@ $html = flash() . '<section class="admin-sec"><h2>This device</h2>
   <p class="soft">Turn notifications on separately on each phone, tablet or computer.</p>
 </div></section>
 <section class="admin-sec"><h2>What to notify me about</h2>
-<form class="form-card" method="post" action="notifications.php">' . csrf_field() . $list . '
+<form class="form-card" method="post" action="notifications">' . csrf_field() . $list . '
   <button class="btn" type="submit">Save choices</button>
 </form></section>
 <script>
@@ -81,7 +81,7 @@ $html = flash() . '<section class="admin-sec"><h2>This device</h2>
   function post(data) {
     var f = new FormData(); f.append("csrf", card.dataset.csrf);
     for (var k in data) f.append(k, data[k]);
-    return fetch("notifications.php", { method: "POST", body: f, credentials: "same-origin" }).then(function (r) { return r.json(); });
+    return fetch("notifications", { method: "POST", body: f, credentials: "same-origin" }).then(function (r) { return r.json(); });
   }
   function key(b64) {
     var s = atob((b64 + "===".slice((b64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(s.length);

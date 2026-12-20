@@ -5,7 +5,7 @@
 require __DIR__ . '/_lib.php';
 
 $hasAdmin = function ($db) { foreach ($db['members'] as $m) if (!empty($m['admin'])) return true; return false; };
-if ($hasAdmin(db_read())) redirect(account_url('login.php'));
+if ($hasAdmin(db_read())) redirect(account_url('login'));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 page('Set up the member portal', '
-<form class="form-card" method="post" action="setup.php">' . csrf_field() . '
+<form class="form-card" method="post" action="setup">' . csrf_field() . '
   <p>The member portal has no administrator yet. The administrator approves account requests and manages members.</p>
   <p>The administrator account uses <strong>' . ADMIN_EMAIL . '</strong>. We’ll email that mailbox a link to choose its password.</p>
   <button class="btn" type="submit">Email the setup link</button>

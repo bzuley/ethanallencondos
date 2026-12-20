@@ -13,7 +13,7 @@ $ext = strtolower(pathinfo((string) $rel, PATHINFO_EXTENSION));
 
 $member = current_member();
 if (!$member) {
-  if ($ext === 'html') redirect(account_url('login.php') . '?next=' . rawurlencode($rel . ($query !== '' ? "?$query" : '')));
+  if ($ext === 'html') redirect(account_url('login') . '?next=' . rawurlencode($rel . ($query !== '' ? "?$query" : '')));
   http_response_code(403);
   header('Cache-Control: no-store');
   exit('Sign in required.');

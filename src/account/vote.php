@@ -23,22 +23,22 @@ if ($a !== '') {
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $in = ($_POST['action'] ?? '') === 'agree';
-    if ($in && empty($_POST['agree'])) { flash('Check the box to accept the agreement.'); redirect(account_url('vote.php?a=' . $a)); }
+    if ($in && empty($_POST['agree'])) { flash('Check the box to accept the agreement.'); redirect(account_url('vote?a=' . $a)); }
     bal_update(function (&$d) use ($find, $in) {
       $i = $find($d);
       if ($i === null) return;
       $d['voters'][$i]['agreed'] = $in ? time() : null;
     });
     flash($in ? 'Thank you. You’ll receive EACA ballots by email.' : 'You’ve withdrawn. EACA will deliver future ballots to you on paper.');
-    redirect(account_url('vote.php?a=' . $a));
+    redirect(account_url('vote?a=' . $a));
   }
   $v = bal_read()['voters'][$find(bal_read())];
   $html = flash() . '<section class="admin-sec ballot"><p>For <strong>' . h($v['name']) . '</strong>, ' . h(unit_label($v['unit'])) . '</p>';
   if (!empty($v['agreed'])) {
     $html .= '<p>You accepted this agreement on ' . h(date('M j, Y', $v['agreed'])) . '.</p>' . ebal_agreement()
-      . '<form method="post" action="vote.php" onsubmit="return confirm(\'Withdraw? EACA will deliver future ballots to you on paper.\')">' . csrf_field() . '<input type="hidden" name="a" value="' . h($a) . '"><input type="hidden" name="action" value="withdraw"><button type="submit" class="mini">Withdraw</button></form>';
+      . '<form method="post" action="vote" onsubmit="return confirm(\'Withdraw? EACA will deliver future ballots to you on paper.\')">' . csrf_field() . '<input type="hidden" name="a" value="' . h($a) . '"><input type="hidden" name="action" value="withdraw"><button type="submit" class="mini">Withdraw</button></form>';
   } else {
-    $html .= '<form class="form-card ebal-form" method="post" action="vote.php">' . csrf_field() . '<input type="hidden" name="a" value="' . h($a) . '"><input type="hidden" name="action" value="agree">'
+    $html .= '<form class="form-card ebal-form" method="post" action="vote">' . csrf_field() . '<input type="hidden" name="a" value="' . h($a) . '"><input type="hidden" name="action" value="agree">'
       . str_replace('through this website', 'by email', ebal_agreement()) . '<label class="check"><input type="checkbox" name="agree" value="1" required> I agree</label><button class="btn" type="submit">Receive ballots by email</button></form>'
       . '<p class="soft">This is optional. If you don’t accept, EACA will deliver your ballots on paper.</p>';
   }
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       "Hello {$voter['name']},\n\nThe ballot for " . unit_label($voter['unit']) . " was received on " . fmt_time(time()) . " Eastern.\n\n$lines\nReceipt: $receipt\n\n" . audit_head_line() . "\n\nBallots can't be changed once submitted. Keep this email for your records.");
   }
   flash($text);
-  redirect(account_url('vote.php?t=' . $t));
+  redirect(account_url('vote?t=' . $t));
 }
 
 $d = bal_load();
@@ -110,7 +110,7 @@ if ($mine) {
 } elseif ($b['status'] !== 'open') {
   $html .= msg('This ballot is closed.', 'error');
 } else {
-  $html .= '<form class="form-card ballot-form" method="post" action="vote.php" onsubmit="return confirm(\'Submit this ballot? It can’t be changed afterward.\')">' . csrf_field()
+  $html .= '<form class="form-card ballot-form" method="post" action="vote" onsubmit="return confirm(\'Submit this ballot? It can’t be changed afterward.\')">' . csrf_field()
     . '<input type="hidden" name="t" value="' . h($t) . '"><p>Voting as <strong>' . h($voter['name']) . '</strong> for <strong>' . h(unit_label($voter['unit'])) . '</strong></p>';
   foreach ($b['measures'] as $k => $ms) {
     $html .= '<fieldset class="measure"><legend>' . (count($b['measures']) > 1 ? ($k + 1) . '. ' : '') . h($ms['text']) . '</legend>'

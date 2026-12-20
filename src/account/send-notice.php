@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $title = clean($_POST['title'] ?? '', 60);
   $body = clean($_POST['body'] ?? '', 240);
   $page = (string) ($_POST['page'] ?? 'index.html');
-  if (!isset(NOTIFY_CATS[$cat]) || $title === '' || $body === '') { flash('Choose a kind of notice and fill in the title and message.'); redirect(account_url('send-notice.php')); }
+  if (!isset(NOTIFY_CATS[$cat]) || $title === '' || $body === '') { flash('Choose a kind of notice and fill in the title and message.'); redirect(account_url('send-notice')); }
   if (!preg_match('/^[a-z0-9-]+\.html(#[a-z0-9-]+)?$/', $page)) $page = 'index.html';
   if (!throttled('notice:' . $me['id'], 20, 3600)) {
     db_update(function (&$db) use ($me) { throttle_add($db, 'notice:' . $me['id'], 3600); });
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   } else {
     flash('Too many notices in the last hour. Try again later.');
   }
-  redirect(account_url('send-notice.php'));
+  redirect(account_url('send-notice'));
 }
 
 $db = db_read();
@@ -46,7 +46,7 @@ foreach (array_slice($push['log'], 0, 10) as $e) {
 }
 
 $html = flash() . '<section class="admin-sec"><h2>New notice</h2>
-<form class="form-card" method="post" action="send-notice.php" onsubmit="return confirm(\'Send this notice now?\')">' . csrf_field() . '
+<form class="form-card" method="post" action="send-notice" onsubmit="return confirm(\'Send this notice now?\')">' . csrf_field() . '
   <label for="cat">Kind of notice</label><select id="cat" name="cat" required>' . $opts . '</select>
   <label for="title">Title</label><input id="title" name="title" required maxlength="60" placeholder="e.g., Meeting Monday at 6 PM">
   <label for="body">Message</label><textarea id="body" name="body" required maxlength="240" rows="3" placeholder="e.g., The EACA Board meets Monday, February 22, at 6:00 PM via Zoom."></textarea>

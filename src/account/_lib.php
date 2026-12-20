@@ -166,7 +166,7 @@ function sign_in($m) {
 
 function require_member() {
   $m = current_member();
-  if (!$m) { redirect(account_url('login.php')); }
+  if (!$m) { redirect(account_url('login')); }
   return $m;
 }
 
@@ -208,12 +208,12 @@ function page($title, $content, $status = 200, $lede = '', $heading = null) {
 // The account links at the foot of the menu.
 function account_panel($member) {
   return '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h($member['name']) . '</strong></p>'
-  . (!empty($member['admin']) ? '<a class="acct-item" href="' . h(account_url('admin.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Manage members</a><a class="acct-item" href="' . h(account_url('send-notice.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Send a notice</a>' : '')
-  . ('<a class="acct-item" href="' . h(account_url('ballots.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 17V9h12v8M9 9V4h6v5M10 13l1.5 1.5L14 12"/></svg>Ballots</a>')
-  . '<a class="acct-item" href="' . h(account_url('notifications.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</a>'
-  . '<a class="acct-item" href="' . h(account_url('corrections.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Submit a correction</a>'
-  . '<a class="acct-item" href="' . h(account_url('password.php')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>Change password</a>'
-  . '<form method="post" action="' . h(account_url('logout.php')) . '">' . csrf_field() . '<button type="submit" class="acct-item signout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form></div>';
+  . (!empty($member['admin']) ? '<a class="acct-item" href="' . h(account_url('admin')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Manage members</a><a class="acct-item" href="' . h(account_url('send-notice')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Send a notice</a>' : '')
+  . ('<a class="acct-item" href="' . h(account_url('ballots')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 17V9h12v8M9 9V4h6v5M10 13l1.5 1.5L14 12"/></svg>Ballots</a>')
+  . '<a class="acct-item" href="' . h(account_url('notifications')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Notifications</a>'
+  . '<a class="acct-item" href="' . h(account_url('corrections')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Submit a correction</a>'
+  . '<a class="acct-item" href="' . h(account_url('password')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></svg>Change password</a>'
+  . '<form method="post" action="' . h(account_url('logout')) . '">' . csrf_field() . '<button type="submit" class="acct-item signout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></form></div>';
 }
 
 
@@ -247,10 +247,10 @@ function send_mail($to, $subject, $body) {
 function send_password_link(&$db, $m, $purpose) {
   $ttl = $purpose === 'invite' ? 7 * 86400 : 30 * 86400;
   $raw = make_token($db, $m['id'], $purpose, $ttl);
-  $link = abs_url(account_url('set-password.php?t=' . $raw));
+  $link = abs_url(account_url('set-password?t=' . $raw));
   if ($purpose === 'invite') {
     send_mail($m['email'], 'Your Ethan Allen Condos member portal account',
-      "Hello {$m['name']},\n\nYour member portal account is ready. Choose your password here (the link works once, for 7 days):\n\n$link\n\nAfterward, sign in with this email address at " . abs_url(account_url('login.php')) . ".");
+      "Hello {$m['name']},\n\nYour member portal account is ready. Choose your password here (the link works once, for 7 days):\n\n$link\n\nAfterward, sign in with this email address at " . abs_url(account_url('login')) . ".");
   } else {
     send_mail($m['email'], 'Reset your Ethan Allen Condos password',
       "Hello {$m['name']},\n\nSomeone asked to reset the password for this member portal account. To choose a new password, open this link (it works once, for 30 days):\n\n$link\n\nIf you didn't ask, ignore this email. Your password stays the same.");

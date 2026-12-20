@@ -7,7 +7,7 @@ $go = portal_url($next ?: 'index.html');
 if (current_member()) redirect($go);
 
 $db = db_read();
-if (!$db['members']) redirect(account_url('setup.php'));
+if (!$db['members']) redirect(account_url('setup'));
 
 $error = '';
 $email = '';

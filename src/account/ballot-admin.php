@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $action = (string) ($_POST['action'] ?? '');
   $id = (string) ($_POST['id'] ?? '');
-  $back = 'ballot-admin.php';
+  $back = 'ballot-admin';
 
   if (in_array($action, ['voter_add', 'voter_remove', 'voter_resend'], true)) {
     $text = bal_update(function (&$d) use ($action, $id, $me, $board) {
@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       . "\nReturn by: " . fmt_time($sent['deadline']) . " Eastern\nQuorum: at least {$sent['quorum']} of the 19 units must return a ballot for the vote to count.\n"
       . "Sharing information with all owners: {$sent['info']}\n\n" . str_replace('’', "'", CO_RULE) . " Once submitted, a ballot can't be changed.";
     $subject = (!empty($sent['test']) ? '[TEST] ' : '') . 'EACA ballot: ' . $sent['title'];
-    $url = account_url('ballots.php?id=' . $sent['id']);
+    $url = account_url('ballots?id=' . $sent['id']);
     $phones = 0;
     $mailed = 0;
     foreach ($to as $m) {
@@ -217,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       send_mail($m['email'], $subject, "Hello {$m['name']},\n\n" . $body . "\n\nVote here (sign in first): " . abs_url($url));
       $mailed++;
     }
-    foreach ($sent['_links'] as [$v, $raw]) send_mail($v['email'], $subject, "Hello {$v['name']},\n\n" . $body . "\n\nVote here with your private link (don't forward it):\n" . abs_url(account_url('vote.php?t=' . $raw)));
+    foreach ($sent['_links'] as [$v, $raw]) send_mail($v['email'], $subject, "Hello {$v['name']},\n\n" . $body . "\n\nVote here with your private link (don't forward it):\n" . abs_url(account_url('vote?t=' . $raw)));
     $n = count($to); $e = count($sent['_links']);
     bal_update(function (&$d) use ($sent, $n, $e, $phones, $mailed) { $i = find_ballot($d, $sent['id']); if ($i !== null) { $d['ballots'][$i]['delivered'] = $n + $e; $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => "Portal members: $mailed by email, $phones by app notification. Email voters: $e"]; } });
     $text = "Ballot sent. Portal members: $mailed by email, $phones by app notification. Email voters: $e." . (empty($sent['test']) ? ' Print the paper ballots below.' : '');
@@ -230,14 +230,14 @@ $d = bal_load();
 $id = (string) ($_GET['id'] ?? '');
 $testNote = '<p class="ballot-test" role="note"><strong>Test ballot</strong> Not an official EACA vote. Visible only to EACA Board members and administrators, and emailed only to the sender.</p>';
 $btn = function ($action, $id, $label, $class = '', $confirm = '') {
-  return '<form method="post" action="ballot-admin.php"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
+  return '<form method="post" action="ballot-admin"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
     . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="id" value="' . h($id) . '">'
     . '<button type="submit" class="mini ' . $class . '">' . $label . '</button></form>';
 };
 
 if ($id !== '') {
   $i = find_ballot($d, $id);
-  if ($i === null) { page('Ballot not found', '<p>That ballot no longer exists.</p><p><a href="ballot-admin.php">Manage ballots</a></p>', 404); exit; }
+  if ($i === null) { page('Ballot not found', '<p>That ballot no longer exists.</p><p><a href="ballot-admin">Manage ballots</a></p>', 404); exit; }
   $b = $d['ballots'][$i];
   $official = empty($b['test']);
   $html = flash() . (!$official ? $testNote : '') . '<section class="admin-sec ballot">';
@@ -261,9 +261,9 @@ if ($id !== '') {
     $pitems = '';
     foreach ($b['measures'] as $k => $ms) $pitems .= '<label for="p' . $k . '">' . ($k + 1) . '. ' . h($ms['text']) . ' (type For or Against)</label><input id="p' . $k . '" name="c[' . h($ms['id']) . ']" required autocomplete="off" pattern="\\s*([Ff][Oo][Rr]|[Aa][Gg][Aa][Ii][Nn][Ss][Tt])\\s*" title="Type For or Against">';
     $pu = paper_units(db_read(), $d);
-    $html .= '<h2>Paper ballots</h2>' . ($pu ? '<p>These units receive ballots on paper: ' . h(implode(', ', $pu)) . '.</p><p><a class="panel-link" href="ballot-admin.php?print=' . h($b['id']) . '" target="_blank" rel="noopener">Print all paper ballots <span aria-hidden="true">→</span></a></p>' : '<p class="soft">Every unit receives ballots electronically.</p>')
-      . '<p class="soft">For a replacement or extra copy, print one unit: ' . implode(' ', array_map(function ($u) use ($b) { return '<a href="ballot-admin.php?print=' . h($b['id']) . '&amp;unit=' . $u . '" target="_blank" rel="noopener">' . $u . '</a>'; }, UNITS)) . '</p>';
-    $html .= '<details class="paper-ballot"><summary>Record a paper ballot</summary><form class="form-card" method="post" action="ballot-admin.php" onsubmit="return confirm(\'Record this paper ballot? It can’t be changed afterward.\')">' . csrf_field()
+    $html .= '<h2>Paper ballots</h2>' . ($pu ? '<p>These units receive ballots on paper: ' . h(implode(', ', $pu)) . '.</p><p><a class="panel-link" href="ballot-admin?print=' . h($b['id']) . '" target="_blank" rel="noopener">Print all paper ballots <span aria-hidden="true">→</span></a></p>' : '<p class="soft">Every unit receives ballots electronically.</p>')
+      . '<p class="soft">For a replacement or extra copy, print one unit: ' . implode(' ', array_map(function ($u) use ($b) { return '<a href="ballot-admin?print=' . h($b['id']) . '&amp;unit=' . $u . '" target="_blank" rel="noopener">' . $u . '</a>'; }, UNITS)) . '</p>';
+    $html .= '<details class="paper-ballot"><summary>Record a paper ballot</summary><form class="form-card" method="post" action="ballot-admin" onsubmit="return confirm(\'Record this paper ballot? It can’t be changed afterward.\')">' . csrf_field()
       . '<input type="hidden" name="action" value="paper"><input type="hidden" name="id" value="' . h($b['id']) . '">'
       . '<label for="punit">Unit</label><select id="punit" name="unit" required>' . $popts . '</select>'
       . '<label for="powner">Owner’s name, as signed</label><input id="powner" name="owner" required maxlength="100">'
@@ -289,11 +289,11 @@ if ($id !== '') {
     }
     $html .= '<h2>Ballot records</h2><p class="soft">Visible only to EACA Board members and administrators. Owners may ask to inspect these records.</p>'
       . ($rows ? '<div class="scroll"><table><thead><tr><th>Unit</th><th>Cast by</th><th>Received</th><th>Votes</th><th>Receipt</th></tr></thead><tbody>' . $rows . '</tbody></table></div>' : '<p class="soft">No ballots returned yet.</p>')
-      . ($b['status'] === 'closed' && $rows ? '<p><a class="panel-link" href="ballot-admin.php?csv=' . h($b['id']) . '">Download records (CSV) <span aria-hidden="true">→</span></a></p>' : '');
+      . ($b['status'] === 'closed' && $rows ? '<p><a class="panel-link" href="ballot-admin?csv=' . h($b['id']) . '">Download records (CSV) <span aria-hidden="true">→</span></a></p>' : '');
   }
   $log = '';
   foreach ($b['log'] as $e) $log .= '<li>' . h(fmt_time($e['t'])) . ' · ' . h($e['e']) . '</li>';
-  $html .= ($acts ? '<div class="acct-actions">' . $acts . '</div>' : '') . '<h2>History</h2><ul class="ballot-log">' . $log . '</ul><p><a href="ballot-admin.php">All ballots</a></p></section>';
+  $html .= ($acts ? '<div class="acct-actions">' . $acts . '</div>' : '') . '<h2>History</h2><ul class="ballot-log">' . $log . '</ul><p><a href="ballot-admin">All ballots</a></p></section>';
   page($b['title'], $html, 200, ucfirst($b['status']) . ($official ? '' : ' · Test'));
   exit;
 }
@@ -301,7 +301,7 @@ if ($id !== '') {
 $list = '';
 foreach (array_reverse($d['ballots']) as $b) {
   $state = $b['status'] === 'draft' ? 'Draft' : ($b['status'] === 'open' ? 'Open until ' . fmt_time($b['deadline']) . ' · ' . count(units_returned($b)) . ' of 19 returned' : 'Closed ' . fmt_time($b['closed']));
-  $list .= '<div class="acct-row"><div><strong><a href="ballot-admin.php?id=' . h($b['id']) . '">' . h($b['title']) . '</a></strong><span>' . h($state) . '</span>'
+  $list .= '<div class="acct-row"><div><strong><a href="ballot-admin?id=' . h($b['id']) . '">' . h($b['title']) . '</a></strong><span>' . h($state) . '</span>'
     . (!empty($b['test']) ? '<span class="tags"><span class="tag wait">Test</span></span>' : '') . '</div></div>';
 }
 
@@ -343,10 +343,10 @@ $html = flash()
     return '<section class="admin-sec" id="change-log"><h2>Change log</h2>'
       . ($c['problems'] ? msg('<strong>Problem found.</strong> ' . implode(' ', array_map('h', $c['problems'])), 'error') : '<p>' . $c['entries'] . ' entries. Every line checks out, and every ballot on file matches the log.</p>')
       . '<p class="soft">Every change to ballots is added to this log and never rewritten. Each line carries a code made from the line before it, so a changed or removed line shows up here. Vote receipts emailed to owners include the latest code. Current code: <strong>' . h(audit_code($c['head'])) . '</strong></p>'
-      . '<p><a class="panel-link" href="ballot-admin.php?log=1">Download the change log <span aria-hidden="true">→</span></a></p></section>';
+      . '<p><a class="panel-link" href="ballot-admin?log=1">Download the change log <span aria-hidden="true">→</span></a></p></section>';
   })()
   . '<section class="admin-sec" id="voters"><h2>Email voters</h2><p class="soft">Owners without a portal account can vote by email. Each accepts the agreement from an emailed link before receiving ballots. Owners who choose neither email nor the portal get paper ballots.</p>' . $voterRows . '
-<form class="form-card" method="post" action="ballot-admin.php">' . csrf_field() . '<input type="hidden" name="action" value="voter_add">
+<form class="form-card" method="post" action="ballot-admin">' . csrf_field() . '<input type="hidden" name="action" value="voter_add">
   <label for="vname">Owner’s name</label><input id="vname" name="name" required maxlength="100">
   <label for="vunit">Unit</label><select id="vunit" name="unit" required>' . $unitOpts . '</select>
   <label for="vemail">Email</label><input id="vemail" name="email" type="email" required>
@@ -354,7 +354,7 @@ $html = flash()
   <button class="btn" type="submit">Save and email the agreement</button>
 </form></section>'
   . '<section class="admin-sec"><h2>New ballot</h2>
-<form class="form-card ballot-new" method="post" action="ballot-admin.php">' . csrf_field() . '
+<form class="form-card ballot-new" method="post" action="ballot-admin">' . csrf_field() . '
   <input type="hidden" name="action" value="create">
   <label for="title">Title</label><input id="title" name="title" required maxlength="120" placeholder="e.g., Exterior door repainting">
   <label for="intro">Explanation (optional)</label><textarea id="intro" name="intro" rows="4" maxlength="3000"></textarea>
