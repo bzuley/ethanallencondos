@@ -517,32 +517,26 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
 })();
 
 // Celebrate button: the footer rider plays once. White confetti falls in one stream that starts
-// as a trickle, reaches him as the horse rears, is heaviest near the end and is gone when the video ends.
+// as a trickle, builds as the horse rears, is heaviest near the end and is gone when the video ends.
 // Sparkles twinkle across the screen. Skipped when reduced motion is preferred.
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-confetti]");
   if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".confetti-layer") || (document.querySelector("video.foot-rider") && !document.querySelector("video.foot-rider").paused)) return;
-  const REAR = 6.2, END = 8.7; // seconds into the video
+  const END = 8.7; // seconds: length of the video
   const rider = document.querySelector("video.foot-rider");
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
   layer.setAttribute("aria-hidden", "true");
-  const vh = innerHeight, fall = vh * 1.05 + 20;
-  let box = null;
-  if (rider) {
-    const r = rider.getBoundingClientRect();
-    if (r.top < vh && r.bottom > 0) box = r;
-  }
-  const target = box ? Math.max(vh * 0.3, box.top + box.height * 0.4) : vh * 0.85;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  // One stream: released ever faster, so it starts as a trickle and is heaviest near the end.
-  // The first pieces reach the rider as the horse rears. Every piece is off the screen
-  // by the time the video ends.
+  // One stream: it starts as a trickle and is heaviest near the end.
+  // Every piece is off the screen by the time the video ends.
   const STOP = END - 0.2;
-  const firstFall = (REAR * fall) / (target + 20);
+  // Each piece crosses the screen in about 3.2 seconds at first, about 2.2 at the end.
+  // Released from the start, ever faster, so the stream is building as he rears.
+  const S0 = 0.3, S1 = 6.2;
   for (let i = 0; i < 180; i++) {
-    const start = i === 0 ? 0 : 6 * Math.cbrt(Math.random());
-    const dur = Math.min((firstFall - (firstFall - 2.4) * (start / 6)) * rnd(0.9, 1.1), STOP - start);
+    const start = i === 0 ? S0 : S0 + (S1 - S0) * Math.cbrt(Math.random());
+    const dur = Math.min((3.2 - 1 * ((start - S0) / (S1 - S0))) * rnd(0.9, 1.1), STOP - start);
     const c = document.createElement("i");
     const size = rnd(6, 14);
     c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-80, 80)}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
