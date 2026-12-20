@@ -260,7 +260,7 @@ body.account .pill{display:none}
 .form-card{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
 .form-card p{margin:0 0 8px}
 .form-card label{font-weight:650;font-size:0.9375rem;margin-top:10px}
-.form-card input:not([type=checkbox]),.form-card textarea{font-size:1rem;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px;width:100%;box-sizing:border-box}
+.form-card input:not([type=checkbox]):not([type=radio]),.form-card textarea{font-size:1rem;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px;width:100%;box-sizing:border-box}
 .form-card textarea{resize:vertical;min-height:90px}
 .form-card input:focus,.form-card textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
 .form-card .btn{margin-top:18px;min-height:48px}
@@ -1021,3 +1021,11 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .thanks-head{font-family:var(--serif);font-size:clamp(2rem,7vw,2.9rem);line-height:1;letter-spacing:-.02em;margin:0 0 10px}
 .thanks-text p{margin:0 0 16px;color:rgba(255,255,255,.88)}
 .thanks-text .btn{width:100%;justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:#0f1a14}
+fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.via-opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.via-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.form-card .via-opt input[type=radio]{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--accent)}
+.via-opt span{display:flex;flex-direction:column;gap:2px}
+.via-opt small{color:var(--soft);font-size:.92rem}
+.ebal-form details{margin:4px 0 14px}
+.ebal-form details summary{cursor:pointer;font-weight:650}

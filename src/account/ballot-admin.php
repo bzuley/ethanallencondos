@@ -194,15 +194,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $subject = (!empty($sent['test']) ? '[TEST] ' : '') . 'EACA ballot: ' . $sent['title'];
     $url = account_url('ballots.php?id=' . $sent['id']);
     $phones = 0;
+    $mailed = 0;
     foreach ($to as $m) {
+      // Each member's choice: app notification (email if no device has notifications on), or email.
+      $dev = 0;
+      if (ballot_via($m) === 'push') {
+        try { [$dev] = push_send('urgent', (!empty($sent['test']) ? '[TEST] ' : '') . 'Ballot open: ' . mb_substr($sent['title'], 0, 40), 'Vote by ' . fmt_time($sent['deadline']) . '. Tap to vote.', $url, $m['id']); } catch (Throwable $e) {}
+      }
+      if ($dev) { $phones++; continue; }
       send_mail($m['email'], $subject, "Hello {$m['name']},\n\n" . $body . "\n\nVote here (sign in first): " . abs_url($url));
-      // Phone notification for members using the app. Tapping it opens the ballot.
-      try { [$dev] = push_send('urgent', (!empty($sent['test']) ? '[TEST] ' : '') . 'Ballot open: ' . mb_substr($sent['title'], 0, 40), 'Vote by ' . fmt_time($sent['deadline']) . '. Tap to vote.', $url, $m['id']); if ($dev) $phones++; } catch (Throwable $e) {}
+      $mailed++;
     }
     foreach ($sent['_links'] as [$v, $raw]) send_mail($v['email'], $subject, "Hello {$v['name']},\n\n" . $body . "\n\nVote here with your private link (don't forward it):\n" . abs_url(account_url('vote.php?t=' . $raw)));
     $n = count($to); $e = count($sent['_links']);
-    bal_update(function (&$d) use ($sent, $n, $e, $phones) { $i = find_ballot($d, $sent['id']); if ($i !== null) { $d['ballots'][$i]['delivered'] = $n + $e; $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => "Emailed to $n portal member" . ($n === 1 ? '' : 's') . " and $e email voter" . ($e === 1 ? '' : 's') . ", phone notification to $phones"]; } });
-    $text = "Ballot sent. Emailed to $n portal member" . ($n === 1 ? '' : 's') . " and $e email voter" . ($e === 1 ? '' : 's') . ". Phone notification to $phones." . (empty($sent['test']) ? ' Print the paper ballots below.' : '');
+    bal_update(function (&$d) use ($sent, $n, $e, $phones, $mailed) { $i = find_ballot($d, $sent['id']); if ($i !== null) { $d['ballots'][$i]['delivered'] = $n + $e; $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => "Portal members: $mailed by email, $phones by app notification. Email voters: $e"]; } });
+    $text = "Ballot sent. Portal members: $mailed by email, $phones by app notification. Email voters: $e." . (empty($sent['test']) ? ' Print the paper ballots below.' : '');
   }
   flash($text);
   redirect($back . ($action === 'delete' ? '' : '?id=' . rawurlencode($id)));

@@ -110,13 +110,20 @@ function unit_choice($b, $unit, $msId) {
 const CO_RULE = 'Each unit has one vote. If more than one owner of a unit votes, the answer chosen by most of them counts. If they are evenly split on an item, the unit’s vote on that item counts as abstaining.';
 
 // The agreement owners accept to vote electronically. Paper ballots remain available.
+// How a member gets ballots: paper (default), email, or an app notification. Email and app need the agreement.
+const VIA_LABEL = ['paper' => 'Paper ballot', 'email' => 'Email', 'push' => 'App notification'];
+function ballot_via($m) {
+  if (empty($m['ebal'])) return 'paper';
+  return ($m['ballot_via'] ?? '') === 'email' ? 'email' : 'push';
+}
+
 function ebal_agreement() {
   return '<div class="ebal-terms"><p><strong>Electronic ballot agreement</strong></p><p>I choose to receive and return EACA ballots electronically through this website. I understand that:</p><ul>'
-    . '<li>This is optional. If I don’t opt in, EACA must deliver my ballot on paper.</li>'
+    . '<li>This is optional. If I choose paper, EACA must deliver my ballot on paper.</li>'
     . '<li>' . h(CO_RULE) . ' I agree to this rule for my unit.</li>'
     . '<li>Once I submit a ballot, it can’t be changed or withdrawn.</li>'
     . '<li>My ballot records my name, unit, answers and the time. These are EACA records kept for at least one year. EACA Board members can see them, and owners may ask to inspect them.</li>'
-    . '<li>I can withdraw this agreement at any time on this page. It applies to ballots sent after I withdraw.</li></ul></div>';
+    . '<li>I can switch back to paper at any time on this page. It applies to ballots sent after I switch.</li></ul></div>';
 }
 
 function units_returned($b) { return array_values(array_unique(array_map(function ($v) { return $v['unit']; }, $b['votes']))); }

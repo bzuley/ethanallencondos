@@ -21,7 +21,7 @@ if (isset($_GET['open'])) {
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'pushOn' => $pushOn], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 
@@ -44,16 +44,19 @@ if (isset($_GET['library'])) {
   exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['optin', 'optout'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'via') {
   check_csrf();
-  $in = $_POST['action'] === 'optin';
-  if ($in && empty($_POST['agree'])) { flash('Check the box to accept the agreement.'); redirect(account_url('ballots.php')); }
-  db_update(function (&$db) use ($me, $in) {
+  $via = (string) ($_POST['via'] ?? '');
+  if (!isset(VIA_LABEL[$via])) redirect(account_url('ballots.php'));
+  if ($via !== 'paper' && empty($me['ebal']) && empty($_POST['agree'])) { flash('To get ballots by email or app notification, check the box to accept the agreement.'); redirect(account_url('ballots.php#ebal')); }
+  db_update(function (&$db) use ($me, $via) {
     $i = find_member($db, 'id', $me['id']);
     if ($i === null) return;
-    if ($in) $db['members'][$i]['ebal'] = date('c'); else unset($db['members'][$i]['ebal']);
+    $db['members'][$i]['ballot_via'] = $via;
+    if ($via === 'paper') unset($db['members'][$i]['ebal']);
+    elseif (empty($db['members'][$i]['ebal'])) $db['members'][$i]['ebal'] = date('c');
   });
-  flash($in ? 'You’ve opted in to electronic ballots.' : 'You’ve withdrawn from electronic ballots. EACA will deliver future ballots to you on paper.');
+  flash($via === 'paper' ? 'Saved. EACA will deliver your ballots on paper.' : ($via === 'email' ? 'Saved. You’ll get each ballot by email, with a link to vote here.' : 'Saved. You’ll get a notification when a ballot opens. Tap it to vote.'));
   redirect(account_url('ballots.php'));
 }
 
@@ -68,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $b = $d['ballots'][$i];
     if ($b['status'] !== 'open') return ['This ballot is closed. Your vote was not counted.', null];
     // Official ballots: the member votes for the unit on their account. Test ballots: a manager picks any unit.
-    if (empty($b['test']) && empty($me['ebal'])) return ['Opt in to electronic ballots first. The agreement is on the Ballots page.', null];
+    if (empty($b['test']) && empty($me['ebal'])) return ['Choose email or app notification on the Ballots page to vote here. Otherwise EACA will deliver your ballot on paper.', null];
     if (empty($b['test'])) $unit = (string) ($me['unit'] ?? '');
     elseif (!$manager) return ['That ballot is not available.', null];
     if (!in_array($unit, UNITS, true)) return ['Your account isn’t linked to a unit yet. Ask the site administrator to add it.', null];
@@ -161,12 +164,20 @@ foreach (array_reverse($d['ballots']) as $b) {
     . (!empty($b['test']) ? '<span class="tags"><span class="tag wait">Test</span></span>' : '') . '</div></div>';
   if ($b['status'] === 'open') $open .= $row; else $closed .= $row;
 }
-$optin = !empty($me['ebal'])
-  ? '<section class="admin-sec"><h2>Electronic ballots</h2><p>You opted in on ' . h(date('M j, Y', strtotime($me['ebal']))) . '.</p>' . ebal_agreement()
-    . '<form method="post" action="ballots.php" onsubmit="return confirm(\'Withdraw from electronic ballots? EACA will deliver future ballots to you on paper.\')">' . csrf_field() . '<input type="hidden" name="action" value="optout"><button type="submit" class="mini">Withdraw</button></form></section>'
-  : '<section class="admin-sec" id="ebal"><h2>Electronic ballots</h2><form class="form-card ebal-form" method="post" action="ballots.php">' . csrf_field() . '<input type="hidden" name="action" value="optin">'
-    . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1" required> I agree</label><button class="btn" type="submit">Opt in to electronic ballots</button></form>'
-    . '<p class="soft">Opting in is not required. Without it, you’ll receive ballots on paper.</p></section>';
+$cur = ballot_via($me);
+$chosen = isset($me['ballot_via']) || !empty($me['ebal']);
+$radio = function ($v, $desc) use ($cur, $chosen) {
+  return '<label class="via-opt"><input type="radio" name="via" value="' . $v . '"' . ($chosen && $cur === $v ? ' checked' : '') . ' required><span><strong>' . VIA_LABEL[$v] . '</strong><small>' . $desc . '</small></span></label>';
+};
+$optin = '<section class="admin-sec" id="ebal"><h2>How you get ballots</h2>'
+  . ($chosen ? '<p>Your choice: <strong>' . VIA_LABEL[$cur] . '</strong>' . (!empty($me['ebal']) ? ', agreement accepted ' . h(date('M j, Y', strtotime($me['ebal']))) : '') . '.</p>' : '<p>Choose how EACA delivers your ballots. You can change this at any time.</p>')
+  . '<form class="form-card ebal-form" method="post" action="ballots.php">' . csrf_field() . '<input type="hidden" name="action" value="via"><fieldset class="via"><legend class="sr-only">Ballot delivery</legend>'
+  . $radio('paper', 'Delivered to your home. Sign and return it.')
+  . $radio('email', 'An email when a ballot opens, with a link to vote here.')
+  . $radio('push', 'A notification on your phone or computer. Tap it to vote here. If no device has <a href="notifications.php">notifications</a> turned on, you’ll get an email instead.')
+  . '</fieldset>'
+  . (empty($me['ebal']) ? '<div class="via-agree">' . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1"> I agree (needed for email or app notification)</label></div>' : '<details><summary>Electronic ballot agreement</summary>' . ebal_agreement() . '</details>')
+  . '<button class="btn" type="submit">Save</button></form></section>';
 $html = flash() . $optin
   . '<section class="admin-sec"><h2>Open ballots</h2>' . ($open ?: '<p class="soft">No ballots are open.</p>') . '</section>'
   . '<section class="admin-sec"><h2>Closed ballots</h2>' . ($closed ?: '<p class="soft">None yet.</p>') . '</section>'
