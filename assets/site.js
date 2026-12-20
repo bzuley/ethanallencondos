@@ -516,9 +516,9 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   setTimeout(function () { if (s.parentNode) s.remove(); document.documentElement.classList.remove("show-splash"); }, 3000);
 })();
 
-// Celebrate button: the footer rider plays once. White and gold confetti falls in one stream that starts
+// Celebrate button: the footer rider plays once. White and mint confetti falls in one stream that starts
 // as a trickle, builds as the horse rears, is heaviest near the end and is gone when the video ends.
-// About a third of the pieces are gold. Skipped when reduced motion is preferred.
+// About a third of the pieces are mint green, the site accent. Skipped when reduced motion is preferred.
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-confetti]");
   if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".confetti-layer") || (document.querySelector("video.foot-rider") && !document.querySelector("video.foot-rider").paused)) return;
@@ -541,7 +541,7 @@ document.addEventListener("click", (e) => {
     // Small paper strips, not dots: dots read as snow.
     const w = rnd(3, 5);
     c.style.cssText = `left:${rnd(0, 100)}vw;width:${w}px;height:${w * rnd(2, 2.8)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-70, 70)}px;--sw:${rnd(6, 18) * (Math.random() < 0.5 ? -1 : 1)}px;--rot:${rnd(0.5, 2) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;--flip:${rnd(0.45, 0.9)}s`;
-    if (i % 3 === 0) c.className = "gold";
+    if (i % 3 === 0) c.className = "mint";
     layer.appendChild(c);
   }
   // Start the confetti when the video actually starts, so they stay in step.

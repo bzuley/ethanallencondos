@@ -1019,7 +1019,7 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 /* Each strip flips as it falls, so it flashes bright and dim like paper catching the light */
 .confetti-layer i::before{content:"";position:absolute;inset:0;background:#fff;border-radius:1px;animation:confetti-flip var(--flip) linear infinite}
 /* Second color */
-.confetti-layer i.gold::before{background:#e8b93c}
+.confetti-layer i.mint::before{background:#6fd3b1}
 @keyframes confetti-flip{0%{transform:rotateX(0) rotateY(0);filter:brightness(1)}25%{filter:brightness(.62)}50%{transform:rotateX(180deg) rotateY(90deg);filter:brightness(1)}75%{filter:brightness(.62)}to{transform:rotateX(360deg) rotateY(180deg);filter:brightness(1)}}
 @keyframes confetti-fall{25%{transform:translate(calc(var(--dx) * .25 + var(--sw)),26vh) rotate(calc(var(--rot) * .25))}50%{transform:translate(calc(var(--dx) * .5 - var(--sw)),52vh) rotate(calc(var(--rot) * .5))}75%{transform:translate(calc(var(--dx) * .75 + var(--sw)),78vh) rotate(calc(var(--rot) * .75))}to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
 .thanks-photo{position:relative;margin:clamp(28px,4vw,44px) auto 0;max-width:560px;border-radius:22px;overflow:hidden;color:#fff}
