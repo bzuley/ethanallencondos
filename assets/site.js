@@ -516,23 +516,56 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
   setTimeout(function () { if (s.parentNode) s.remove(); document.documentElement.classList.remove("show-splash"); }, 3000);
 })();
 
-// Celebrate button: white confetti falls from the top of the screen and the footer rider plays once. Skipped when reduced motion is preferred.
+// Celebrate button: the footer rider plays once. A slow trickle of white confetti and sparkles
+// reaches him as the horse rears, then the bulk falls when the video ends.
+// Skipped when reduced motion is preferred.
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-confetti]");
-  if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".confetti-layer")) return;
+  const REAR = 6.2; // seconds into the video when the horse rears
   const rider = document.querySelector("video.foot-rider");
-  if (rider) { rider.onended = () => { rider.currentTime = 0; }; rider.currentTime = 0; rider.play().catch(() => {}); }
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
   layer.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 140; i++) {
-    const c = document.createElement("i");
-    const size = 6 + Math.random() * 8;
-    c.style.cssText = `left:${Math.random() * 100}vw;width:${size}px;height:${size * (0.4 + Math.random() * 0.8)}px;background:#fff;animation-duration:${2.4 + Math.random() * 2}s;animation-delay:${Math.random() * 0.6}s;--dx:${(Math.random() - 0.5) * 240}px;--rot:${(Math.random() * 4 + 1) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
-    layer.appendChild(c);
-  }
   document.body.appendChild(layer);
-  setTimeout(() => layer.remove(), 5200);
+  const vh = innerHeight, fall = vh * 1.05 + 20;
+  let target = vh * 0.85;
+  if (rider) {
+    const r = rider.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) target = Math.max(vh * 0.3, r.top + r.height * 0.4);
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const piece = (delay, dur, dx) => {
+    const c = document.createElement("i");
+    const size = rnd(6, 14);
+    c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${delay}s;--dx:${dx}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
+    layer.appendChild(c);
+  };
+  // Trickle: released over five seconds, timed to reach the rider between the rear and the end.
+  for (let i = 0; i < 36; i++) {
+    const d = rnd(0, 5), arrive = rnd(REAR, REAR + 1.6);
+    piece(d, ((arrive - d) * fall) / (target + 20), rnd(-60, 60));
+  }
+  // Sparkles twinkle in place while the trickle falls.
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement("b");
+    s.textContent = "\u2726";
+    s.style.cssText = `left:${rnd(2, 96)}vw;top:${rnd(4, 78)}vh;font-size:${rnd(10, 22)}px;animation-duration:${rnd(1.1, 2)}s;animation-delay:${rnd(0, 6)}s`;
+    layer.appendChild(s);
+  }
+  let burst = false;
+  const bulk = () => {
+    if (burst) return;
+    burst = true;
+    for (let i = 0; i < 150; i++) piece(rnd(0, 0.9), rnd(3.2, 5), rnd(-120, 120));
+    setTimeout(() => layer.remove(), 6200);
+  };
+  if (rider) {
+    rider.onended = () => { rider.currentTime = 0; bulk(); };
+    rider.currentTime = 0;
+    rider.play().catch(bulk);
+  }
+  setTimeout(bulk, rider ? 10000 : 0); // in case the video can't play
 });
 
 // Correction links carry the page's name, so the form knows which page it's about.

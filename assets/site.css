@@ -1015,7 +1015,9 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .cs-stage{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
 .cycle-steps .cite{display:block;margin-top:6px}
 .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
-.confetti-layer i{position:absolute;top:-20px;animation:confetti-fall linear forwards}
+.confetti-layer i{position:absolute;top:-20px;background:#fff;animation:confetti-fall linear forwards}
+.confetti-layer b{position:absolute;color:#fff;line-height:1;opacity:0;transform:scale(0);text-shadow:0 0 6px rgba(255,255,255,.9);animation:sparkle ease-in-out forwards}
+@keyframes sparkle{50%{opacity:1;transform:scale(1) rotate(45deg)}to{opacity:0;transform:scale(0) rotate(90deg)}}
 @keyframes confetti-fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
 .thanks-photo{position:relative;margin:clamp(28px,4vw,44px) auto 0;max-width:560px;border-radius:22px;overflow:hidden;color:#fff}
 .thanks-photo img{display:block;width:100%;height:auto}
@@ -1045,5 +1047,7 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 @media (max-width:640px){.corr-side,.corr-act{align-items:stretch;width:100%}.corr-side .tag{align-self:flex-start}.corr-act input{width:100%}}
 /* White confetti gets a faint edge on light backgrounds so it stays visible */
 .confetti-layer i{box-shadow:0 0 0 1px rgba(0,0,0,.14)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .confetti-layer i{box-shadow:none}}
+.confetti-layer b{text-shadow:0 0 2px rgba(0,0,0,.35),0 0 6px rgba(255,255,255,.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .confetti-layer i{box-shadow:none}:root:not([data-theme=light]) .confetti-layer b{text-shadow:0 0 6px rgba(255,255,255,.9)}}
 :root[data-theme=dark] .confetti-layer i{box-shadow:none}
+:root[data-theme=dark] .confetti-layer b{text-shadow:0 0 6px rgba(255,255,255,.9)}
