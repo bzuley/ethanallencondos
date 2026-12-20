@@ -176,7 +176,8 @@ $optin = '<section class="admin-sec" id="ebal"><h2>How you get ballots</h2>'
   . $radio('email', 'An email when a ballot opens, with a link to vote here.')
   . $radio('push', 'A notification on your phone or computer. Tap it to vote here. If no device has <a href="notifications.php">notifications</a> turned on, you’ll get an email instead.')
   . '</fieldset>'
-  . (empty($me['ebal']) ? '<div class="via-agree">' . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1"> I agree (needed for email or app notification)</label></div>' : '<details><summary>Electronic ballot agreement</summary>' . ebal_agreement() . '</details>')
+  . (empty($me['ebal']) ? '<div class="via-agree" id="viaAgree" hidden>' . ebal_agreement() . '<label class="check"><input type="checkbox" name="agree" value="1"> I agree</label></div>'
+    . '<script>(function(){var f=document.querySelector(".ebal-form"),a=document.getElementById("viaAgree");if(!f||!a)return;var c=a.querySelector("input");function u(){var v=(f.querySelector("input[name=via]:checked")||{}).value;var need=v==="email"||v==="push";a.hidden=!need;c.required=need;}f.addEventListener("change",u);u();})();</script>' : '<details><summary>Electronic ballot agreement</summary>' . ebal_agreement() . '</details>')
   . '<button class="btn" type="submit">Save</button></form></section>';
 $html = flash() . $optin
   . '<section class="admin-sec"><h2>Open ballots</h2>' . ($open ?: '<p class="soft">No ballots are open.</p>') . '</section>'
