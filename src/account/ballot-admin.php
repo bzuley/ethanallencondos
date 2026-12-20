@@ -112,7 +112,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if (count($measures) >= 10) break;
       $basis = (string) ($row['basis'] ?? 'cast');
       $pct = $basis === 'all67' ? 67 : ($basis === 'all80' ? 80 : 50);
-      $measures[] = ['id' => new_id(), 'text' => $text, 'basis' => $basis === 'cast' ? 'cast' : 'all', 'pct' => $pct];
+      $type = $basis === 'all67' ? 'EACA Declaration amendment' : ($basis === 'all80' ? 'Bylaws amendment' : 'General decision');
+      $measures[] = ['id' => new_id(), 'text' => $text, 'type' => $type, 'basis' => $basis === 'cast' ? 'cast' : 'all', 'pct' => $pct];
     }
     $err = '';
     if ($title === '' || !$measures) $err = 'Add a title and at least one item to vote on.';
@@ -297,11 +298,11 @@ foreach ($d['voters'] ?? [] as $v) {
 if (!$voterRows) $voterRows = '<p class="soft">No email voters yet.</p>';
 
 $min = date('Y-m-d\TH:i', time() + MIN_DAYS * 86400 + 3600);
-$basis = '<option value="cast">More than half of ballots cast</option><option value="all67">67% of all units (EACA Declaration amendment)</option><option value="all80">80% of all units (Bylaws amendment)</option>';
+$basis = '<option value="cast">General decision · more yes than no</option><option value="all67">EACA Declaration amendment · 13 of 19 units</option><option value="all80">Bylaws amendment · 16 of 19 units</option>';
 $measureRow = function ($k) use ($basis) {
   return '<fieldset class="measure"><legend>Item ' . ($k + 1) . '</legend>'
     . '<textarea name="m[' . $k . '][text]" rows="2" maxlength="500" required placeholder="e.g., Approve repainting all exterior doors in 2027."></textarea>'
-    . '<label for="b' . $k . '">Needed to approve</label><select id="b' . $k . '" name="m[' . $k . '][basis]">' . $basis . '</select>'
+    . '<label for="b' . $k . '">Type and votes needed to pass</label><select id="b' . $k . '" name="m[' . $k . '][basis]">' . $basis . '</select>'
     . ($k ? '<button type="button" class="mini remove-item">Remove item</button>' : '') . '</fieldset>';
 };
 // One item to start. "Add an item" copies the template, up to 10 items.

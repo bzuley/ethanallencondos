@@ -82,9 +82,10 @@ function find_ballot($d, $id) {
 // ---- Rules ----
 
 function basis_text($ms) {
-  return $ms['basis'] === 'all'
-    ? 'At least ' . $ms['pct'] . '% of all 19 units must vote for it'
-    : 'More than half of the ballots cast on it must be for it';
+  $rule = $ms['basis'] === 'all'
+    ? 'at least ' . (int) ceil($ms['pct'] * count(UNITS) / 100) . ' of all ' . count(UNITS) . ' units must vote for it'
+    : 'more of the ballots cast on it must be for it than against';
+  return !empty($ms['type']) ? $ms['type'] . ', ' . $rule : ucfirst($rule);
 }
 
 // Ballots returned for a unit (one per owner who voted).
