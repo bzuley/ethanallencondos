@@ -538,7 +538,7 @@ document.addEventListener("click", (e) => {
     const start = i === 0 ? S0 : S0 + (S1 - S0) * Math.cbrt(Math.random());
     const dur = Math.min((3.2 - 1 * ((start - S0) / (S1 - S0))) * rnd(0.9, 1.1), STOP - start);
     const c = document.createElement("i");
-    const size = rnd(6, 14);
+    const size = rnd(3.5, 7.5);
     c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-80, 80)}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
     layer.appendChild(c);
   }
