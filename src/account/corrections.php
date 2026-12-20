@@ -48,6 +48,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $action = (string) ($_POST['action'] ?? 'send');
 
+    if ($isAdmin && $action === 'delete') {
+      $id = (string) ($_POST['id'] ?? '');
+      db_update(function (&$db) use ($id) {
+        foreach ($db['corrections'] ?? [] as $i => $c) if ($c['id'] === $id) {
+          if (!empty($c['image'])) @unlink(shot_dir() . '/' . basename($c['image']));
+          array_splice($db['corrections'], $i, 1);
+          break;
+        }
+      });
+      flash('Deleted the report.');
+      redirect(account_url('corrections.php#all'));
+    }
+
     if ($isAdmin && in_array($action, ['fixed', 'open'], true)) {
       $id = (string) ($_POST['id'] ?? '');
       $note = clean($_POST['note'] ?? '', 500);
@@ -115,6 +128,8 @@ function row($c, $isAdmin) {
       . '<input type="hidden" name="id" value="' . h($c['id']) . '"><input type="hidden" name="action" value="' . ($fixed ? 'open' : 'fixed') . '">'
       . '<input type="text" name="note" maxlength="500" placeholder="Reply (optional)" aria-label="Reply" value="' . h($c['reply'] ?? '') . '">'
       . '<button type="submit" class="btn btn-ghost">' . ($fixed ? 'Reopen' : 'Mark fixed') . '</button></form>';
+    $out .= '<form method="post" action="corrections.php" class="corr-act" onsubmit="return confirm(\'Delete this report and its screenshot?\')">' . csrf_field()
+      . '<input type="hidden" name="id" value="' . h($c['id']) . '"><input type="hidden" name="action" value="delete"><button type="submit" class="btn btn-ghost">Delete</button></form>';
   }
   return $out . '</div></div>';
 }

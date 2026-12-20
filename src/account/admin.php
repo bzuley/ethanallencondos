@@ -2,6 +2,7 @@
 // Administrator page: approve or decline account requests, add owners, manage members.
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
+require_once __DIR__ . '/_push.php';
 
 $me = require_admin();
 
@@ -57,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
         array_splice($db['members'], $i, 1);
         $db['tokens'] = array_values(array_filter($db['tokens'], function ($t) use ($m) { return $t['m'] !== $m['id']; }));
+        push_update(function (&$d) use ($m) { $d['subs'] = array_values(array_filter($d['subs'], function ($x) use ($m) { return $x['m'] !== $m['id']; })); });
         return "Removed {$m['name']}. They can no longer sign in.";
     }
     return 'Unknown action.';

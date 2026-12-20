@@ -12,6 +12,9 @@ ErrorDocument 404 /index.html
 # Always check for a fresh page, so style changes show up right away.
 # CSS and JS carry a version in their URL, so they can still be cached.
 <IfModule mod_headers.c>
+  # Browsers always use https here. Pages may load only this site's own files.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
   <FilesMatch "(\.(html|json|webmanifest)|sw\.js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

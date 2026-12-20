@@ -1,0 +1,41 @@
+<?php
+// Public page: what the site keeps about people, who can see it, and how long it is kept.
+require __DIR__ . '/_lib.php';
+
+$html = '<section class="admin-sec"><h2>What the site keeps</h2>
+<ul>
+<li><strong>Your account:</strong> your name, home address, email, unit, the note you sent with your request, when your account was made and when you last signed in. Your password is stored only in scrambled form, so nobody can read it.</li>
+<li><strong>Your choices:</strong> how you get ballots, the date you accepted the electronic ballot agreement, and which notifications you want.</li>
+<li><strong>Notifications:</strong> for each device where you turn them on, the address the browser gives for sending notifications and a short description of the browser.</li>
+<li><strong>Ballots:</strong> for each ballot returned, the owner’s name, unit, answers, the time and a receipt number. These also go into the ballot change log.</li>
+<li><strong>Email voters:</strong> the name, unit and email of owners the EACA Board adds to vote by email, and the date each accepted the agreement.</li>
+<li><strong>Community issues:</strong> posts, votes and comments are stored under coded identifiers, not names, and names are never shown.</li>
+<li><strong>Corrections:</strong> what you write, the page, your name and email, and any screenshot you attach.</li>
+<li><strong>Sign-in protection:</strong> coded records of recent sign-in attempts, used to block repeated guessing. They are cleared after a day.</li>
+</ul></section>
+
+<section class="admin-sec"><h2>Who can see it</h2>
+<ul>
+<li><strong>The site administrator</strong> can see account information, ballot records, the email voter list and corrections.</li>
+<li><strong>EACA Board members</strong> can see ballot records, the email voter list and the ballot change log.</li>
+<li><strong>Other members</strong> can’t see your information. Ballot results show totals, not names.</li>
+<li><strong>Owners</strong> may ask to inspect ballot records, because they are EACA records. · 27A V.S.A. § 3-118</li>
+</ul></section>
+
+<section class="admin-sec"><h2>Where it is kept</h2>
+<p>On the site’s web host, in a folder outside the public part of the website. Emails from the site are sent through the same host.</p>
+<p>The site has no ads, no tracking and no analytics, and it doesn’t load anything from other websites. It doesn’t sell or share your information.</p>
+<p>The site sets one cookie, to keep you signed in for up to 30 days.</p>
+</section>
+
+<section class="admin-sec"><h2>How long it is kept</h2>
+<ul>
+<li>Account information is kept until your account is removed. Removing it deletes your account information and turns off notifications on your devices. Ballot records and corrections you sent stay.</li>
+<li>Ballot records are kept for at least one year after the vote. · 27A V.S.A. § 3-118</li>
+<li>The ballot change log is kept, so past votes can be checked.</li>
+<li>Corrections are kept until the site administrator deletes them. You can ask for yours to be deleted.</li>
+</ul>
+<p>To see your information, correct it, or have your account removed, email <a href="mailto:' . h(ADMIN_EMAIL) . '">' . h(ADMIN_EMAIL) . '</a>.</p>
+</section>';
+
+page('Privacy', $html, 200, 'What this site keeps about you, who can see it, and how long it is kept.');

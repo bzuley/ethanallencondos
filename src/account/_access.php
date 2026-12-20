@@ -30,6 +30,7 @@ function access_page($o = []) {
   <label for="r-note">Anything else? <span class="opt">(optional)</span></label>
   <textarea id="r-note" name="note" rows="2" maxlength="500" placeholder="For example, if you co-own your home with someone else">' . h($v['note']) . '</textarea>
   <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  <p class="hint">See what the site keeps about you on the <a href="privacy.php">privacy page</a>.</p>
   <button class="btn btn-alt" type="submit">Send request</button>
   <p class="form-note">Your name, address, and email are used only to manage your account. They aren’t shown to other members.</p>
 </form>

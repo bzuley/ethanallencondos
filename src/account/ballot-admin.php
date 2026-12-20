@@ -8,6 +8,15 @@ require __DIR__ . '/_push.php';
 $me = require_ballot_manager();
 $board = is_board($me);
 
+// The change log, as a file anyone given it can check line by line.
+if (isset($_GET['log'])) {
+  header('Content-Type: application/x-ndjson; charset=utf-8');
+  header('Content-Disposition: attachment; filename="eaca-ballot-change-log.jsonl"');
+  header('Cache-Control: no-store');
+  if (is_file(audit_file())) readfile(audit_file());
+  exit;
+}
+
 // CSV of ballot records (EACA Board and administrators only).
 if (isset($_GET['csv'])) {
   $d = bal_load();
@@ -80,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $test = !$board || !empty($_POST['test']);
         if ($name === '' || !in_array($unit, UNITS, true) || !valid_email($email)) return 'Enter a name, unit and valid email address.';
         foreach ($d['voters'] as $v) if ($v['email'] === $email && $v['unit'] === $unit) return 'That email is already saved for this unit.';
+        if (!$test && find_member(db_read(), 'email', $email) !== null) return 'That email belongs to a portal account. The owner chooses how to get ballots on the portal.';
         $v = ['id' => new_id(), 'name' => $name, 'unit' => $unit, 'email' => $email, 'test' => $test, 'agreed' => null, 'added' => time(), 'by' => $me['name']];
         send_agreement_link($v);
         $d['voters'][] = $v;
@@ -147,7 +157,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // A private voting link for each email voter who accepted the agreement.
         $links = [];
         $d['ballots'][$i]['etok'] = [];
-        foreach (email_voters($d, !empty($b['test'])) as $v) { $raw = bin2hex(random_bytes(24)); $d['ballots'][$i]['etok'][token_hash($raw)] = $v['id']; $links[] = [$v, $raw]; }
+        // An owner on the portal gets the ballot there, not a second one by email link.
+        $portal = empty($b['test']) ? array_map(function ($m) { return norm_email($m['email']); }, ballot_recipients(db_read())) : [];
+        foreach (email_voters($d, !empty($b['test'])) as $v) { if (in_array($v['email'], $portal, true)) continue; $raw = bin2hex(random_bytes(24)); $d['ballots'][$i]['etok'][token_hash($raw)] = $v['id']; $links[] = [$v, $raw]; }
 
         $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => 'Sent by ' . $me['name']];
         return ['', $d['ballots'][$i] + ['_links' => $links]];
@@ -162,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $unit = (string) ($_POST['unit'] ?? '');
         $owner = clean($_POST['owner'] ?? '', 100);
         if (!in_array($unit, UNITS, true) || $owner === '') return ['Choose the unit and enter the owner’s name as signed on the paper ballot.', null];
-        foreach (unit_votes($b, $unit) as $v) if (strcasecmp($v['name'], $owner) === 0) return ['A ballot from ' . $owner . ' for ' . unit_label($unit) . ' was already recorded.', null];
+        if ($prior = owner_voted($b, $unit, $owner)) return ['A ballot from ' . $owner . ' for ' . unit_label($unit) . ' was already received by ' . vote_route($prior) . '. Each owner votes once.', null];
         $clean = [];
         foreach ($b['measures'] as $ms) {
           $c = strtolower(trim((string) ($_POST['c'][$ms['id']] ?? '')));
@@ -323,6 +335,16 @@ $measureRows = '<div id="items">' . $measureRow(0) . '</div>'
 $html = flash()
   . (!$board ? $testNote : '')
   . '<section class="admin-sec"><h2>Ballots</h2>' . ($list ?: '<p class="soft">No ballots yet.</p>') . '</section>'
+  . (function () {
+    // Start the log with what is already on file, the first time this page is opened.
+    if (!is_file(audit_file())) bal_update(function (&$d) {});
+    $c = audit_check(bal_load());
+    if (!$c['entries']) return '';
+    return '<section class="admin-sec" id="change-log"><h2>Change log</h2>'
+      . ($c['problems'] ? msg('<strong>Problem found.</strong> ' . implode(' ', array_map('h', $c['problems'])), 'error') : '<p>' . $c['entries'] . ' entries. Every line checks out, and every ballot on file matches the log.</p>')
+      . '<p class="soft">Every change to ballots is added to this log and never rewritten. Each line carries a code made from the line before it, so a changed or removed line shows up here. Vote receipts emailed to owners include the latest code. Current code: <strong>' . h(audit_code($c['head'])) . '</strong></p>'
+      . '<p><a class="panel-link" href="ballot-admin.php?log=1">Download the change log <span aria-hidden="true">→</span></a></p></section>';
+  })()
   . '<section class="admin-sec" id="voters"><h2>Email voters</h2><p class="soft">Owners without a portal account can vote by email. Each accepts the agreement from an emailed link before receiving ballots. Owners who choose neither email nor the portal get paper ballots.</p>' . $voterRows . '
 <form class="form-card" method="post" action="ballot-admin.php">' . csrf_field() . '<input type="hidden" name="action" value="voter_add">
   <label for="vname">Owner’s name</label><input id="vname" name="name" required maxlength="100">

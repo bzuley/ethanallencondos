@@ -42,12 +42,15 @@ function bal_update(callable $fn) {
   $lock = fopen("$dir/ballots.lock", 'c');
   flock($lock, LOCK_EX);
   $d = bal_read();
+  // The change log starts with everything already on file the first time it runs.
+  $before = is_file(audit_file()) ? $d : ['ballots' => [], 'voters' => []];
   bal_close_due($d);
   $r = $fn($d);
   $tmp = "$dir/ballots.json." . bin2hex(random_bytes(4));
   file_put_contents($tmp, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
   @chmod($tmp, 0600);
   rename($tmp, "$dir/ballots.json");
+  audit_append(audit_events($before, $d));
   flock($lock, LOCK_UN);
   fclose($lock);
   return $r;
@@ -91,6 +94,117 @@ function basis_text($ms) {
 // Ballots returned for a unit (one per owner who voted).
 function unit_votes($b, $unit) {
   return array_values(array_filter($b['votes'], function ($v) use ($unit) { return $v['unit'] === $unit; }));
+}
+
+// ---- One ballot per owner ----
+// An owner may be on the portal, on the EACA Board's email voter list, and sent a paper ballot.
+// Whichever way they vote first is the one that counts. Matched by email, or by name.
+function owner_key($name) { return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $name))); }
+
+function owner_voted($b, $unit, $name, $email = '') {
+  foreach (unit_votes($b, $unit) as $v) {
+    if ($email !== '' && ($v['em'] ?? '') === $email) return $v;
+    if (owner_key($v['name']) === owner_key($name)) return $v;
+  }
+  return null;
+}
+
+function vote_route($v) { return !empty($v['paper']) ? 'paper' : (!empty($v['email']) ? 'email link' : 'portal'); }
+
+// ---- Change log ----
+// Every change to ballots is added to ballot-log.jsonl, one line each, never rewritten.
+// Each line carries a code made from the line before it, so a changed or removed line
+// breaks every code after it. Vote receipts carry the latest code, so the voter's own
+// email can later show the log wasn't rebuilt.
+
+function audit_file() { return data_dir() . '/ballot-log.jsonl'; }
+
+function audit_hash($prev, $e) { return hash('sha256', $prev . json_encode([$e['n'], $e['t'], $e['b'], $e['e'], $e['d']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); }
+
+function audit_read() {
+  $f = audit_file();
+  if (!is_file($f)) return [];
+  $out = [];
+  foreach (file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) $out[] = json_decode($line, true);
+  return $out;
+}
+
+function audit_events($a, $b) {
+  $ev = [];
+  $old = []; foreach ($a['ballots'] ?? [] as $x) $old[$x['id']] = $x;
+  $new = []; foreach ($b['ballots'] ?? [] as $x) $new[$x['id']] = $x;
+  foreach ($new as $id => $x) {
+    $o = $old[$id] ?? null;
+    if (!$o) $ev[] = [$id, 'Ballot created', ['title' => $x['title'] ?? '', 'test' => !empty($x['test']), 'measures' => $x['measures'] ?? [], 'deadline' => $x['deadline'] ?? null, 'quorum' => $x['quorum'] ?? null]];
+    elseif (json_encode([$o['title'] ?? '', $o['measures'] ?? [], $o['deadline'] ?? null, $o['quorum'] ?? null]) !== json_encode([$x['title'] ?? '', $x['measures'] ?? [], $x['deadline'] ?? null, $x['quorum'] ?? null]))
+      $ev[] = [$id, 'Ballot details changed', ['title' => $x['title'] ?? '', 'measures' => $x['measures'] ?? [], 'deadline' => $x['deadline'] ?? null, 'quorum' => $x['quorum'] ?? null]];
+    if (($o['status'] ?? null) !== ($x['status'] ?? null)) $ev[] = [$id, 'Status: ' . ($x['status'] ?? ''), null];
+    $ov = count($o['votes'] ?? []);
+    if (count($x['votes'] ?? []) < $ov) $ev[] = [$id, 'Ballots removed', ['before' => $ov, 'after' => count($x['votes'] ?? [])]];
+    foreach (array_slice($x['votes'] ?? [], $ov) as $v)
+      $ev[] = [$id, 'Ballot cast', ['unit' => $v['unit'], 'name' => $v['name'], 'route' => vote_route($v), 'by' => $v['by'] ?? null, 'receipt' => $v['receipt'], 'choices' => $v['choices'], 'time' => $v['t']]];
+    foreach (array_slice($x['log'] ?? [], count($o['log'] ?? [])) as $l) $ev[] = [$id, $l['e'], ['time' => $l['t']]];
+  }
+  foreach ($old as $id => $o) if (!isset($new[$id])) $ev[] = [$id, 'Ballot deleted', ['title' => $o['title'] ?? '', 'ballots' => count($o['votes'] ?? [])]];
+  $ov = []; foreach ($a['voters'] ?? [] as $v) $ov[$v['id']] = $v;
+  $nv = []; foreach ($b['voters'] ?? [] as $v) $nv[$v['id']] = $v;
+  foreach ($nv as $id => $v) {
+    if (!isset($ov[$id])) $ev[] = ['', 'Email voter added', ['unit' => $v['unit'], 'name' => $v['name'], 'test' => !empty($v['test']), 'by' => $v['by'] ?? null]];
+    if (!empty($v['agreed']) && empty($ov[$id]['agreed'])) $ev[] = ['', 'Email voter accepted the agreement', ['unit' => $v['unit'], 'name' => $v['name']]];
+  }
+  foreach ($ov as $id => $v) if (!isset($nv[$id])) $ev[] = ['', 'Email voter removed', ['unit' => $v['unit'], 'name' => $v['name']]];
+  return $ev;
+}
+
+// Called inside bal_update, under its lock.
+function audit_append($events) {
+  if (!$events) return;
+  $log = audit_read();
+  $last = $log ? end($log) : null;
+  $prev = $last['h'] ?? '';
+  $n = $last['n'] ?? 0;
+  $lines = '';
+  foreach ($events as [$b, $e, $d]) {
+    $row = ['n' => ++$n, 't' => time(), 'b' => $b, 'e' => $e, 'd' => $d];
+    $row['prev'] = $prev;
+    $row['h'] = $prev = audit_hash($row['prev'], $row);
+    $lines .= json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n";
+  }
+  file_put_contents(audit_file(), $lines, FILE_APPEND);
+  @chmod(audit_file(), 0600);
+}
+
+// Checks the codes, and that every ballot on file matches what the log recorded.
+function audit_check($d) {
+  $log = audit_read();
+  $prev = '';
+  $problems = [];
+  $cast = [];
+  foreach ($log as $k => $row) {
+    if (!is_array($row) || ($row['prev'] ?? null) !== $prev || audit_hash($prev, $row) !== ($row['h'] ?? '') || ($row['n'] ?? 0) !== $k + 1) { $problems[] = 'Log line ' . ($k + 1) . ' was changed or removed.'; break; }
+    $prev = $row['h'];
+    if ($row['e'] === 'Ballot cast') $cast[$row['b']][$row['d']['receipt']] = $row['d'];
+    if ($row['e'] === 'Ballot deleted') unset($cast[$row['b']]);
+  }
+  foreach ($d['ballots'] as $b) {
+    $seen = [];
+    foreach ($b['votes'] ?? [] as $v) {
+      $l = $cast[$b['id']][$v['receipt']] ?? null;
+      $seen[$v['receipt']] = true;
+      if (!$l) $problems[] = 'Receipt ' . $v['receipt'] . ' (' . $b['title'] . ') is not in the log.';
+      elseif ($l['unit'] !== $v['unit'] || $l['choices'] != $v['choices'] || $l['name'] !== $v['name']) $problems[] = 'Receipt ' . $v['receipt'] . ' (' . $b['title'] . ') doesn’t match the log.';
+    }
+    foreach ($cast[$b['id']] ?? [] as $r => $l) if (empty($seen[$r])) $problems[] = 'Receipt ' . $r . ' (' . $b['title'] . ') is in the log but missing from the records.';
+  }
+  return ['entries' => count($log), 'head' => $prev, 'problems' => $problems];
+}
+
+function audit_code($h) { return $h === '' ? '' : strtoupper(implode('-', str_split(substr($h, 0, 12), 4))); }
+
+function audit_head_line() {
+  $log = audit_read();
+  $last = $log ? end($log) : null;
+  return $last ? "Change log check: " . audit_code($last['h']) . " (entry {$last['n']}). This code shows your ballot was added to the EACA ballot change log. Keep it with this receipt." : '';
 }
 
 function my_vote($b, $memberId, $unit) {

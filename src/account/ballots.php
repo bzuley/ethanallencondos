@@ -77,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!in_array($unit, UNITS, true)) return ['Your account isn’t linked to a unit yet. Ask the site administrator to add it.', null];
     // Official: each owner once. Test: up to two ballots per unit, to try the co-owner rule.
     if (empty($b['test']) ? my_vote($b, $me['id'], $unit) : count(unit_votes($b, $unit)) >= 2) return ['You already submitted a ballot for ' . unit_label($unit) . '. It can’t be changed.', null];
+    if (empty($b['test']) && ($prior = owner_voted($b, $unit, $me['name'], norm_email($me['email'])))) return ['A ballot from you for ' . unit_label($unit) . ' was already received by ' . vote_route($prior) . '. Each owner votes once, and it can’t be changed.', null];
     $clean = [];
     foreach ($b['measures'] as $ms) {
       $c = strtolower(trim((string) ($choices[$ms['id']] ?? '')));
@@ -84,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $clean[$ms['id']] = $c;
     }
     $receipt = strtoupper(substr(bin2hex(random_bytes(5)), 0, 8));
-    $d['ballots'][$i]['votes'][] = ['unit' => $unit, 'm' => $me['id'], 'name' => $me['name'], 't' => time(), 'choices' => $clean, 'receipt' => $receipt];
+    $d['ballots'][$i]['votes'][] = ['unit' => $unit, 'm' => $me['id'], 'name' => $me['name'], 'em' => norm_email($me['email']), 't' => time(), 'choices' => $clean, 'receipt' => $receipt];
     $d['ballots'][$i]['log'][] = ['t' => time(), 'e' => 'Ballot received for ' . $unit];
     return ['Your ballot for ' . unit_label($unit) . ' was received. Receipt ' . $receipt . '.', [$b, $unit, $clean, $receipt]];
   });
@@ -94,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $lines = '';
     foreach ($b['measures'] as $k => $ms) $lines .= ($k + 1) . '. ' . $ms['text'] . "\n   Your vote: " . ($clean[$ms['id']] === 'for' ? 'For' : 'Against') . "\n";
     send_mail($me['email'], (!empty($b['test']) ? '[TEST] ' : '') . 'Ballot received: ' . $b['title'],
-      "Hello {$me['name']},\n\nThe ballot for " . unit_label($unit) . " was received on " . fmt_time(time()) . " Eastern.\n\n$lines\nReceipt: $receipt\n\nBallots can't be changed once submitted. Keep this email for your records.");
+      "Hello {$me['name']},\n\nThe ballot for " . unit_label($unit) . " was received on " . fmt_time(time()) . " Eastern.\n\n$lines\nReceipt: $receipt\n\n" . audit_head_line() . "\n\nBallots can't be changed once submitted. Keep this email for your records.");
   }
   flash($text);
   redirect(account_url('ballots.php' . ($id ? '?id=' . rawurlencode($id) : '')));
