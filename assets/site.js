@@ -66,7 +66,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden) { setPanel(false); aaBtn.focus(); } });
 
   const params = new URLSearchParams(location.search);
-  if (params.get("q") && location.pathname.endsWith("search.html")) for (const id of ["q", "q2"]) if ($(id)) $(id).value = params.get("q");
+  if (params.get("q") && /\/search(\.html)?$/.test(location.pathname)) for (const id of ["q", "q2"]) if ($(id)) $(id).value = params.get("q");
 
   // Site-wide search (search.html)
   if ($("searchResults")) {
@@ -86,7 +86,7 @@
         const x = e.text, i = x.toLowerCase().indexOf(terms[0]);
         const snip = (i > 60 ? "…" : "") + x.slice(Math.max(0, i - 60), i + 160) + "…";
         return `<li><a href="${esc(e.url)}">${esc(e.title)}</a><br><small>${esc(snip)}</small></li>`;
-      }).join("")}</ol>` : "<p>No matches. Try a different word, or browse the <a href=\"documents.html\">Document library</a>.</p>";
+      }).join("")}</ol>` : "<p>No matches. Try a different word, or browse the <a href=\"documents\">Document library</a>.</p>";
     }).catch(() => fail(out, "The search index"));
   }
 

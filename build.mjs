@@ -129,7 +129,7 @@ const render = (dir, file, portal) => {
   const here = portal ? file : (file === "index.html" ? "../index.html" : "");
   const link = ([href, label]) => `<a href="${href === "../index.html" ? (portal ? href : "index.html") : pre + href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`;
   const nav = PORTAL_NAV.map((x) => typeof x === "string" ? `<p class="nav-label">${x}</p>` : link(x)).join("") +
-    '<a class="nav-signout" href="../account/logout.php"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a>';
+    '<a class="nav-signout" href="../account/logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a>';
   let html = layout
     .replaceAll("{{title}}", !portal && file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
     .replaceAll("{{description}}", description)
@@ -142,16 +142,19 @@ const render = (dir, file, portal) => {
   // The public front page has no menu: everything else is behind the member portal login.
   if (!portal) html = html.replace(/<!--menu-->[\s\S]*?<!--\/menu-->/g, "");
   else html = html.replace(/<!--\/?menu-->/g, "");
-  writeFileSync(`${portal ? `${OUT}/portal` : OUT}/${file}`, html);
+  writeFileSync(`${portal ? `${OUT}/portal` : OUT}/${file}`, cleanUrls(html));
   if (!portal) return;
   // Search index (portal only): one entry per page section (each <section id="...">), plus the page itself.
   const sections = [...body.matchAll(/<section[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
-  if (sections.length === 0) index.push({ url: file, title, text: strip(body) });
+  if (sections.length === 0) index.push({ url: cleanUrl(file), title, text: strip(body) });
   for (const [, id, inner] of sections) {
     const h = inner.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
-    index.push({ url: `${file}#${id}`, title: `${title}: ${h ? strip(h[1]) : id}`, text: strip(inner) });
+    index.push({ url: cleanUrl(`${file}#${id}`), title: `${title}: ${h ? strip(h[1]) : id}`, text: strip(inner) });
   }
 };
+// Addresses without ".html": "finances.html#x" becomes "finances#x", "index.html" becomes "./".
+const cleanUrl = (u) => u.replace(/^((?:[^"#?:]*\/)?)([A-Za-z0-9_-]+)\.html(?=$|[#?])/, (m, dir, name) => name === "index" ? (dir || "./") : dir + name);
+const cleanUrls = (html) => html.replace(/\b(href|action)="(?![a-z]+:|\/\/)([^"]*)"/g, (m, attr, u) => `${attr}="${cleanUrl(u)}"`);
 mkdirSync(`${OUT}/portal`, { recursive: true });
 for (const f of readdirSync("src/pages").filter((f) => f.endsWith(".html")).sort()) render("src/pages", f, false);
 for (const f of readdirSync("src/portal").filter((f) => f.endsWith(".html")).sort()) render("src/portal", f, true);
@@ -159,25 +162,25 @@ for (const f of readdirSync("src/portal").filter((f) => f.endsWith(".html")).sor
 // Documents are searchable too.
 const docs = JSON.parse(readFileSync("data/documents.json", "utf8"));
 for (const d of docs.documents) {
-  index.push({ url: `documents.html?q=${encodeURIComponent(d.title)}`, title: `Document: ${d.title}`, text: `${d.category} ${d.date || ""} ${d.summary || ""}` });
+  index.push({ url: `documents?q=${encodeURIComponent(d.title)}`, title: `Document: ${d.title}`, text: `${d.category} ${d.date || ""} ${d.summary || ""}` });
 }
 
 writeFileSync(`${OUT}/portal/search-index.json`, JSON.stringify(index));
 // Member accounts: PHP pages plus a shell made from the layout (title and content filled in by PHP).
 cpSync("src/account", `${OUT}/account`, { recursive: true });
 cpSync("src/gate", `${OUT}/portal`, { recursive: true });
-writeFileSync(`${OUT}/account/_shell.html`, layout
+writeFileSync(`${OUT}/account/_shell.html`, cleanUrls(layout
   .replaceAll("{{title}}", "<!--title-->").replaceAll("{{description}}", "Ethan Allen Condos member sign-in")
   .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
   .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account")
-  .replace(/<!--menu-->[\s\S]*?<!--\/menu-->/g, "").replace("{{content}}", "<!--content-->"));
+  .replace(/<!--menu-->[\s\S]*?<!--\/menu-->/g, "").replace("{{content}}", "<!--content-->")));
 // Signed-in account pages (notifications, password, admin) get the portal menu.
-writeFileSync(`${OUT}/account/_shell-member.html`, layout
+writeFileSync(`${OUT}/account/_shell-member.html`, cleanUrls(layout
   .replaceAll("{{title}}", "<!--title-->").replaceAll("{{description}}", "Ethan Allen Condos member account")
   .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
   .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account portal")
   .replace("{{nav}}", PORTAL_NAV.map((x) => typeof x === "string" ? `<p class="nav-label">${x}</p>` : `<a href="${x[0] === "../index.html" ? "../index.html" : "../portal/" + x[0]}">${x[1]}</a>`).join(""))
-  .replace(/<!--\/?menu-->/g, "").replace("{{content}}", "<!--content-->"));
+  .replace(/<!--\/?menu-->/g, "").replace("{{content}}", "<!--content-->")));
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });
 if (!preview) for (const f of [".htaccess", "robots.txt"]) if (existsSync(f)) cpSync(f, `dist/${f}`);

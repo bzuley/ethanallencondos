@@ -181,7 +181,8 @@ function require_admin() {
 // Both account/ and portal/ sit one level below the site root (which is /preview-…/ before launch).
 function site_base() { return rtrim(str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME']))), '/'); }
 function account_url($p = '') { return site_base() . '/account/' . $p; }
-function portal_url($p = '') { return site_base() . '/portal/' . $p; }
+// Portal addresses have no ".html": finances.html#lines becomes finances#lines, index.html becomes the folder.
+function portal_url($p = '') { return site_base() . '/portal/' . preg_replace(['#(^|/)index\.html(?=$|[?\#])#', '#\.html(?=$|[?\#])#'], ['$1', ''], (string) $p); }
 // Links in emails always use the real domain, never the request's Host header.
 function abs_url($path) { return (dev() ? 'http://' . $_SERVER['HTTP_HOST'] : 'https://' . SITE_HOST) . $path; }
 

@@ -10,10 +10,16 @@ if ($path === rtrim($prefix, '/')) redirect($prefix);
 $rel = strpos($path, $prefix) === 0 ? substr($path, strlen($prefix)) : null;
 if ($rel === '' || ($rel !== null && substr($rel, -1) === '/')) $rel .= 'index.html';
 $ext = strtolower(pathinfo((string) $rel, PATHINFO_EXTENSION));
+// Addresses have no ".html". Old links that have it move to the short address.
+if ($rel !== null && $ext === 'html' && preg_match('#\.html$#', $path) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+  header('Location: ' . portal_url($rel) . ($query !== '' ? "?$query" : ''), true, 301);
+  exit;
+}
+if ($rel !== null && $ext === '' && preg_match('#^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$#', $rel) && is_file(__DIR__ . "/$rel.html")) { $rel .= '.html'; $ext = 'html'; }
 
 $member = current_member();
 if (!$member) {
-  if ($ext === 'html') redirect(account_url('login') . '?next=' . rawurlencode($rel . ($query !== '' ? "?$query" : '')));
+  if ($ext === 'html' || $ext === '') redirect(account_url('login') . '?next=' . rawurlencode(preg_replace(['#(^|/)index\.html$#', '#\.html$#'], ['$1', ''], $rel) . ($query !== '' ? "?$query" : '')));
   http_response_code(403);
   header('Cache-Control: no-store');
   exit('Sign in required.');

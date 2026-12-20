@@ -3,7 +3,7 @@
   "short_name": "EA Condos",
   "description": "An independent homeowner resource for Ethan Allen Condominium, Essex, Vermont.",
   "id": "/",
-  "start_url": "/portal/index.html?source=app",
+  "start_url": "/portal/?source=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#34306e",
