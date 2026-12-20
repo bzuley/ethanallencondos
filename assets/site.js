@@ -517,18 +517,17 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
 })();
 
 // Celebrate button: the footer rider plays once. White confetti falls in one stream that starts
-// as a trickle, reaches him as the horse rears and is heaviest when the video ends.
+// as a trickle, reaches him as the horse rears, is heaviest near the end and is gone when the video ends.
 // Sparkles twinkle across the screen. Skipped when reduced motion is preferred.
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-confetti]");
-  if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".confetti-layer")) return;
+  if (!btn || matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".confetti-layer") || (document.querySelector("video.foot-rider") && !document.querySelector("video.foot-rider").paused)) return;
   const REAR = 6.2, END = 8.7; // seconds into the video
   const rider = document.querySelector("video.foot-rider");
   const layer = document.createElement("div");
   layer.className = "confetti-layer";
   layer.setAttribute("aria-hidden", "true");
-  document.body.appendChild(layer);
-  const vh = innerHeight, vw = innerWidth, fall = vh * 1.05 + 20;
+  const vh = innerHeight, fall = vh * 1.05 + 20;
   let box = null;
   if (rider) {
     const r = rider.getBoundingClientRect();
@@ -536,32 +535,37 @@ document.addEventListener("click", (e) => {
   }
   const target = box ? Math.max(vh * 0.3, box.top + box.height * 0.4) : vh * 0.85;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  let last = 0;
-  // One stream: released ever faster through the video, so it starts as a trickle and is heaviest
-  // at the end, then tapers off. The first pieces reach the rider as the horse rears. Later pieces fall a little faster.
+  // One stream: released ever faster, so it starts as a trickle and is heaviest near the end.
+  // The first pieces reach the rider as the horse rears. Every piece is off the screen
+  // by the time the video ends.
+  const STOP = END - 0.2;
   const firstFall = (REAR * fall) / (target + 20);
   for (let i = 0; i < 180; i++) {
-    const start = i === 0 ? 0 : i % 4 ? END * Math.cbrt(Math.random()) : END + 2.5 * (1 - Math.sqrt(Math.random()));
-    const dur = (firstFall - (firstFall - 5) * Math.min(1, start / END)) * rnd(0.85, 1.15);
+    const start = i === 0 ? 0 : 6 * Math.cbrt(Math.random());
+    const dur = Math.min((firstFall - (firstFall - 2.4) * (start / 6)) * rnd(0.9, 1.1), STOP - start);
     const c = document.createElement("i");
     const size = rnd(6, 14);
     c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-80, 80)}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
     layer.appendChild(c);
-    last = Math.max(last, start + dur);
   }
-  // Sparkles twinkle at random spots across the screen for the whole show.
+  // Sparkles twinkle at random spots across the screen until the video ends.
   for (let i = 0; i < 40; i++) {
     const s = document.createElement("b");
     s.textContent = "\u2726";
-    s.style.cssText = `left:${rnd(2, 95)}vw;top:${rnd(3, 92)}vh;font-size:${rnd(10, 20)}px;animation-duration:${rnd(1, 1.8)}s;animation-delay:${rnd(0, END + 0.8)}s`;
+    const d = rnd(1, 1.6);
+    s.style.cssText = `left:${rnd(2, 95)}vw;top:${rnd(3, 92)}vh;font-size:${rnd(10, 20)}px;animation-duration:${d}s;animation-delay:${rnd(0, END - d)}s`;
     layer.appendChild(s);
   }
+  // Start the confetti when the video actually starts, so they stay in step.
+  const go = () => {
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), (STOP + 0.3) * 1000);
+  };
   if (rider) {
     rider.onended = () => { rider.currentTime = 0; };
     rider.currentTime = 0;
-    rider.play().catch(() => {});
-  }
-  setTimeout(() => layer.remove(), (last + 0.5) * 1000);
+    rider.play().then(go, go);
+  } else go();
 });
 
 // Correction links carry the page's name, so the form knows which page it's about.
