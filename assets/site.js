@@ -533,3 +533,9 @@ document.addEventListener("click", (e) => {
   document.body.appendChild(layer);
   setTimeout(() => layer.remove(), 5200);
 });
+
+// Correction links carry the page's name, so the form knows which page it's about.
+document.querySelectorAll('a[href$="account/corrections.php"]').forEach((a) => {
+  const name = document.title.replace(/\s*[—|-]\s*Ethan Allen Condo.*$/, "").trim();
+  if (name) a.href += "?page=" + encodeURIComponent(name);
+});

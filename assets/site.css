@@ -1029,3 +1029,15 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .via-opt small{color:var(--soft);font-size:.92rem}
 .ebal-form details{margin:4px 0 14px}
 .ebal-form details summary{cursor:pointer;font-weight:650}
+
+/* Corrections */
+.corr-row > div:first-child{flex:1 1 320px}
+.corr-text{margin:6px 0 0;color:var(--ink);overflow-wrap:anywhere}
+.corr-reply{margin:6px 0 0;font-size:0.9375rem;color:var(--soft)}
+.corr-shot img{display:block;margin-top:10px;max-width:220px;max-height:260px;border:1px solid var(--line);border-radius:10px;object-fit:cover}
+.corr-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.corr-act{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.corr-act input{font-size:0.9375rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:220px;max-width:100%}
+.form-card input[type=file]{padding:8px 10px}
+.admin-sec h2 .tag{vertical-align:middle;font-size:0.8125rem;margin-left:6px}
+@media (max-width:640px){.corr-side,.corr-act{align-items:stretch;width:100%}.corr-side .tag{align-self:flex-start}.corr-act input{width:100%}}
