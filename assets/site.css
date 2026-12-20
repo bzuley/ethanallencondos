@@ -1015,10 +1015,13 @@ fieldset.measure legend{font-weight:700;padding:0 6px}
 .cs-stage{display:block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
 .cycle-steps .cite{display:block;margin-top:6px}
 .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden}
-.confetti-layer i{position:absolute;top:-20px;background:#fff;animation:confetti-fall linear forwards}
+.confetti-layer i{position:absolute;top:-20px;perspective:40px;animation:confetti-fall linear forwards}
+/* Each strip flips as it falls, so it flashes bright and dim like paper catching the light */
+.confetti-layer i::before{content:"";position:absolute;inset:0;background:#fff;border-radius:1px;animation:confetti-flip var(--flip) linear infinite}
+@keyframes confetti-flip{0%{transform:rotateX(0) rotateY(0);filter:brightness(1)}25%{filter:brightness(.62)}50%{transform:rotateX(180deg) rotateY(90deg);filter:brightness(1)}75%{filter:brightness(.62)}to{transform:rotateX(360deg) rotateY(180deg);filter:brightness(1)}}
 .confetti-layer b{position:absolute;color:#fff;line-height:1;opacity:0;transform:scale(0);text-shadow:0 0 6px rgba(255,255,255,.9);animation:sparkle ease-in-out forwards}
 @keyframes sparkle{50%{opacity:1;transform:scale(1) rotate(45deg)}to{opacity:0;transform:scale(0) rotate(90deg)}}
-@keyframes confetti-fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
+@keyframes confetti-fall{25%{transform:translate(calc(var(--dx) * .25 + var(--sw)),26vh) rotate(calc(var(--rot) * .25))}50%{transform:translate(calc(var(--dx) * .5 - var(--sw)),52vh) rotate(calc(var(--rot) * .5))}75%{transform:translate(calc(var(--dx) * .75 + var(--sw)),78vh) rotate(calc(var(--rot) * .75))}to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
 .thanks-photo{position:relative;margin:clamp(28px,4vw,44px) auto 0;max-width:560px;border-radius:22px;overflow:hidden;color:#fff}
 .thanks-photo img{display:block;width:100%;height:auto}
 .thanks-text{position:absolute;inset:auto 0 0 0;padding:clamp(70px,14vw,120px) clamp(22px,4vw,36px) clamp(22px,4vw,32px);background:linear-gradient(to top,rgba(8,16,12,.9) 0%,rgba(8,16,12,.72) 55%,rgba(8,16,12,0) 100%)}
@@ -1046,8 +1049,8 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .admin-sec h2 .tag{vertical-align:middle;font-size:0.8125rem;margin-left:6px}
 @media (max-width:640px){.corr-side,.corr-act{align-items:stretch;width:100%}.corr-side .tag{align-self:flex-start}.corr-act input{width:100%}}
 /* White confetti gets a faint edge on light backgrounds so it stays visible */
-.confetti-layer i{box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+.confetti-layer i::before{box-shadow:0 0 0 1px rgba(0,0,0,.16)}
 .confetti-layer b{text-shadow:0 0 2px rgba(0,0,0,.35),0 0 6px rgba(255,255,255,.9)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .confetti-layer i{box-shadow:none}:root:not([data-theme=light]) .confetti-layer b{text-shadow:0 0 6px rgba(255,255,255,.9)}}
-:root[data-theme=dark] .confetti-layer i{box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .confetti-layer i::before{box-shadow:none}:root:not([data-theme=light]) .confetti-layer b{text-shadow:0 0 6px rgba(255,255,255,.9)}}
+:root[data-theme=dark] .confetti-layer i::before{box-shadow:none}
 :root[data-theme=dark] .confetti-layer b{text-shadow:0 0 6px rgba(255,255,255,.9)}

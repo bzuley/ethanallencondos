@@ -538,8 +538,9 @@ document.addEventListener("click", (e) => {
     const start = i === 0 ? S0 : S0 + (S1 - S0) * Math.cbrt(Math.random());
     const dur = Math.min((3.2 - 1 * ((start - S0) / (S1 - S0))) * rnd(0.9, 1.1), STOP - start);
     const c = document.createElement("i");
-    const size = rnd(3.5, 7.5);
-    c.style.cssText = `left:${rnd(0, 100)}vw;width:${size}px;height:${size * rnd(0.4, 1.2)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-80, 80)}px;--rot:${rnd(1, 5) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;border-radius:${Math.random() < 0.3 ? "50%" : "2px"}`;
+    // Small paper strips, not dots: dots read as snow.
+    const w = rnd(3, 5);
+    c.style.cssText = `left:${rnd(0, 100)}vw;width:${w}px;height:${w * rnd(2, 2.8)}px;animation-duration:${dur}s;animation-delay:${start}s;--dx:${rnd(-70, 70)}px;--sw:${rnd(6, 18) * (Math.random() < 0.5 ? -1 : 1)}px;--rot:${rnd(0.5, 2) * 360 * (Math.random() < 0.5 ? -1 : 1)}deg;--flip:${rnd(0.45, 0.9)}s`;
     layer.appendChild(c);
   }
   // Sparkles twinkle at random spots across the screen until the video ends.
