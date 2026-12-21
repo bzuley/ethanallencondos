@@ -420,8 +420,8 @@ body.public section.plain > h2::before{border-radius:0}
 .org .org-cta .btn,.cta-card .btn{grid-column:2;grid-row:1 / span 2;align-self:end;background:#0f1a14;box-shadow:0 14px 30px -12px rgba(15,26,20,.6)}
 @media (max-width:700px){.org .org-cta,.cta-card{grid-template-columns:1fr}.org .org-cta .btn,.cta-card .btn{grid-column:1;grid-row:auto;width:100%;justify-content:center;margin-top:8px}}
 /* Voter rights: dusk, pink into plum, same in light and dark */
-.org .org-cta,.cta-card{background:linear-gradient(120deg,#f08a74 0%,#e0789a 28%,#a03d6e 60%,var(--eaca) 100%);color:#f8efe8}
-.org .org-cta-head,.org .org-cta-text,.org .org-cta a:not(.btn),.cta-card .org-cta-head,.cta-card .org-cta-text,.cta-card a:not(.btn){color:#f8efe8}.org .org-cta .cite,.cta-card .cite{color:rgba(248,239,232,.8)}
+.org .org-cta,.cta-card{background:linear-gradient(120deg,#c8665a 0%,#b24d76 30%,#85305f 62%,var(--eaca) 100%);color:#fff8f2}
+.org .org-cta-head,.org .org-cta-text,.org .org-cta a:not(.btn),.cta-card .org-cta-head,.cta-card .org-cta-text,.cta-card a:not(.btn){color:#fff8f2}.org .org-cta .cite,.cta-card .cite{color:rgba(255,248,242,.88)}.org .org-cta-head,.org .org-cta-text,.cta-card .org-cta-head,.cta-card .org-cta-text{text-shadow:0 1px 2px rgba(40,10,30,.35)}
 .org .org-cta .btn,.cta-card .btn{background:#f8efe8;color:var(--eaca)}
 /* Front-page hero runs edge to edge */
 .hero{margin:0 calc(50% - 50vw);border-radius:0;box-shadow:none;min-height:clamp(520px,80vh,780px);padding:clamp(40px,7vw,88px) 0}
