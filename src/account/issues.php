@@ -1,7 +1,8 @@
 <?php
 // Community issues: members post issues, vote thumbs up or down, and comment.
 // JSON API used by portal/issues.html. Signed-in members only.
-// Names are never shown: posts, votes and comments are stored under keyed hashes,
+// Posts and comments show the poster's name (from Dec 21, 2026; earlier ones stay anonymous).
+// Votes show totals only. Ownership is checked with keyed hashes,
 // so the page can show totals and let people change or delete their own entries.
 require __DIR__ . '/_lib.php';
 
@@ -76,10 +77,10 @@ function view($d, $m) {
     foreach ($x['votes'] as $v) { if ($v > 0) $up++; elseif ($v < 0) $down++; }
     $comments = [];
     foreach ($x['comments'] as $c) {
-      $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'mine' => $c['by'] === who($m, 'c:' . $c['id'])];
+      $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'] ?? null, 'mine' => $c['by'] === who($m, 'c:' . $c['id'])];
     }
     $mine = $x['by'] === who($m, 'i:' . $x['id']);
-    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null,
+    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'] ?? null, 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null,
       'up' => $up, 'down' => $down, 'vote' => $x['votes'][who($m, 'v:' . $x['id'])] ?? 0,
       'mine' => $mine, 'ignored' => !empty($x['ignored'][who($m, 'x:' . $x['id'])]), 'canDelete' => $mine || $admin, 'comments' => $comments];
   }
@@ -104,7 +105,7 @@ if ($action === 'create') {
   db_update(function (&$db) use ($m) { throttle_add($db, 'issue:' . $m['id'], 86400); });
   iss_update(function (&$d) use ($m, $title, $body, $goal) {
     $nid = new_id();
-    $d['issues'][] = ['id' => $nid, 'title' => $title, 'body' => $body, 'goal' => $goal, 'created' => date('Y-m-d'), 'by' => who($m, 'i:' . $nid), 'votes' => [], 'comments' => []];
+    $d['issues'][] = ['id' => $nid, 'title' => $title, 'body' => $body, 'goal' => $goal, 'name' => $m['name'], 'created' => date('Y-m-d'), 'by' => who($m, 'i:' . $nid), 'votes' => [], 'comments' => []];
   });
 } elseif ($action === 'escalate') {
   $ok = iss_update(function (&$d) use ($m, $id) {
@@ -145,7 +146,7 @@ if ($action === 'create') {
     $i = find_issue($d, $id);
     if ($i === null) return false;
     $cid = new_id();
-    $d['issues'][$i]['comments'][] = ['id' => $cid, 'text' => $text, 'created' => date('Y-m-d'), 'by' => who($m, 'c:' . $cid)];
+    $d['issues'][$i]['comments'][] = ['id' => $cid, 'text' => $text, 'name' => $m['name'], 'created' => date('Y-m-d'), 'by' => who($m, 'c:' . $cid)];
     return true;
   });
   if (!$ok) out(['error' => 'That issue no longer exists.'], 404);

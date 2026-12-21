@@ -381,7 +381,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     const up = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></svg>';
     const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg>';
     const GOALS = { discuss: "Discussion", advice: "Advice wanted", agenda: "Agenda item", special: "Special meeting" };
-    const specialNote = '<p class="goal-note">Support here is anonymous. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. <a href="participation#concerns">How to call a special meeting</a></p>';
+    const specialNote = '<p class="goal-note">Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. <a href="participation#concerns">How to call a special meeting</a></p>';
     let state = { issues: [], csrf: "" }, showIgnored = false, sort = "top", open = new Set(), more = new Set();
     const msg = document.getElementById("issueMsg");
     const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
@@ -398,14 +398,14 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
       list.innerHTML = items.map((x) => `<article class="issue${x.ignored ? " is-ignored" : ""}" data-id="${esc(x.id)}">
         <div class="issue-main"><span class="goal-tag goal-${esc(x.goal)}">${esc(GOALS[x.goal] || GOALS.discuss)}</span><h3>${esc(x.title)}</h3><div class="issue-body">${para(x.body)}</div><button type="button" class="link-btn read-more" data-more hidden>${more.has(x.id) ? "Show less" : "Read more"}</button>
         ${x.goal === "special" ? specialNote : ""}
-        <p class="issue-meta">Posted ${date(x.created)}${x.escalated ? ` · escalated ${date(x.escalated)}` : ""}${x.mine ? " · by you" : ""}${x.mine && x.goal !== "special" ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
+        <p class="issue-meta">Posted ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""}${x.escalated ? ` · escalated ${date(x.escalated)}` : ""}${x.mine && x.goal !== "special" ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
         <div class="issue-votes">
           <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
           <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
         </div>
         <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
-          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${date(c.created)}${c.mine ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Delete</button>` : (state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Remove</button>` : "")}</p></li>`).join("")}</ul>
-          <form class="comment-form"><label class="sr" for="c-${esc(x.id)}">Add an anonymous comment</label><textarea id="c-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add an anonymous comment"></textarea><button type="submit" class="btn">Comment</button></form>
+          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : c.name ? esc(c.name) : "Anonymous"} · ${date(c.created)}${c.mine ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Delete</button>` : (state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Remove</button>` : "")}</p></li>`).join("")}</ul>
+          <form class="comment-form"><label class="sr" for="c-${esc(x.id)}">Add a comment</label><textarea id="c-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add a comment"></textarea><button type="submit" class="btn">Comment</button></form>
         </details></article>`).join("") + toggle;
       list.querySelectorAll(".issue").forEach((a) => { const b = a.querySelector(".issue-body"); if (b.scrollHeight > parseFloat(getComputedStyle(b).lineHeight) * 4.5) { a.querySelector("[data-more]").hidden = false; if (!more.has(a.dataset.id)) b.classList.add("clamp"); } });
     };
@@ -417,9 +417,9 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     // A bit of guidance for each choice in "What are you looking for?"
     const HINTS = {
       discuss: "A conversation among owners. Posts here aren’t sent to the EACA Board.",
-      advice: "Ask other owners for ideas or experience. Comments are anonymous.",
+      advice: "Ask other owners for ideas or experience.",
       agenda: "Support here shows interest. To place it on an agenda, write to the EACA Board and ask. Date it and keep a copy. You can also speak on any topic at any meeting.",
-      special: "Support here is anonymous and isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting.",
+      special: "Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting.",
     };
     const goalSel = document.getElementById("issueGoal"), goalHint = document.getElementById("goalHint");
     const showHint = () => { goalHint.textContent = HINTS[goalSel.value] || ""; goalHint.className = "goal-hint goal-hint-" + goalSel.value; };

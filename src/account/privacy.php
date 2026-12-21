@@ -9,7 +9,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <li><strong>Notifications:</strong> for each device where you turn them on, the address the browser gives for sending notifications and a short description of the browser.</li>
 <li><strong>Ballots:</strong> for each ballot returned, the owner’s name, unit, answers, the time and a receipt number. These also go into the ballot change log.</li>
 <li><strong>Email voters:</strong> the name, unit and email of owners the EACA Board adds to vote by email, and the date each accepted the agreement.</li>
-<li><strong>Community issues:</strong> posts, votes and comments are stored under coded identifiers, not names, and names are never shown.</li>
+<li><strong>Owner Forum:</strong> posts and comments show the poster’s name to signed-in members. Posts and comments from before December 21, 2026 stay anonymous. Thumbs up and down show totals only, and the votes are stored under coded identifiers, not names. If you ignore an issue, that is stored the same way.</li>
 <li><strong>Corrections:</strong> what you write, the page, your name and email, and any screenshot you attach.</li>
 <li><strong>Sign-in protection:</strong> coded records of recent sign-in attempts, used to block repeated guessing. They are cleared after a day.</li>
 </ul></section>
