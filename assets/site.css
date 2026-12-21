@@ -1068,4 +1068,3 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 #siteNav details[open] summary::after{transform:rotate(225deg)}
 #siteNav details a{padding-left:48px}
 #siteNav > a:not(.nav-signout){min-height:48px;font-weight:650;font-size:1rem}
-.topic-board{display:flex;flex-direction:column;gap:6px;padding:8px 4px 12px;border-bottom:1px solid var(--line)}

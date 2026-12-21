@@ -52,9 +52,8 @@ const navHtml = (prefix, here, list = PORTAL_NAV) => list.map((x) => {
 // Dashboard tiles: the same five topics, with their pages listed.
 const topicTiles = (list = PORTAL_NAV) => '<div class="topics">\n' + list.filter((x) => !Array.isArray(x)).map((x) =>
   `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3><ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`
-  // After Rules and who decides, a tile for the EACA Board: who holds each position, and where the positions are explained. Not for restricted owners.
-  + (x.icon === "rules" && list === PORTAL_NAV ? `\n<div class="topic"><h3>${navIcon("board")}EACA Board</h3><div id="gBoard" class="glance-list topic-board">…</div><ul class="key-docs">${BOARD_LINKS.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>` : "")).join("\n") + "\n</div>";
-const BOARD_LINKS = [["bylaws.html#art3", "What the EACA Board does"], ["bylaws.html#art4", "Officer positions and duties"], ["governance.html#board", "Members, officers and terms"], ["contact.html#board", "Contact the EACA Board"]];
+  // After Rules and who decides, a tile for the EACA Board: each position with who holds it, linked to what the position does. Not for restricted owners.
+  + (x.icon === "rules" && list === PORTAL_NAV ? `\n<div class="topic"><h3>${navIcon("board")}EACA Board</h3><ul id="gBoard" class="key-docs"><li>…</li></ul></div>` : "")).join("\n") + "\n</div>";
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);

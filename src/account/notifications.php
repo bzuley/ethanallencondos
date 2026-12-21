@@ -28,13 +28,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'])) json_out(['error' => 'Reload the page and try again.'], 400);
     // A notice or new document acknowledged in To do. Kept on the account, so it clears on every device.
     if ($action === 'ack') {
-      $nid = (string) ($_POST['id'] ?? '');
-      if (!preg_match('/^(doc:[\w\/.()\#=:%\-]{1,200}|[a-zA-Z0-9_-]{1,40})$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
-      db_update(function (&$db) use ($me, $nid) {
+      // One id, or several from Dismiss all.
+      $ids = array_slice(array_map('strval', (array) ($_POST['id'] ?? [])), 0, 200);
+      foreach ($ids as $nid) if (!preg_match('/^(doc:[\w\/.()\#=:%\-]{1,200}|[a-zA-Z0-9_-]{1,40})$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
+      db_update(function (&$db) use ($me, $ids) {
         $i = find_member($db, 'id', $me['id']);
         if ($i === null) return;
         $a = $db['members'][$i]['acked'] ?? [];
-        if (!in_array($nid, $a, true)) $a[] = $nid;
+        foreach ($ids as $nid) if (!in_array($nid, $a, true)) $a[] = $nid;
         $db['members'][$i]['acked'] = array_slice($a, -1000);
       });
       json_out(['ok' => true]);

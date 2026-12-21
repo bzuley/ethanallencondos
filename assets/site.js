@@ -166,7 +166,7 @@
             ? `<div class="ob-main"><strong>${t}</strong><span>${d}</span></div>`
             : `<a class="ob-main" href="${u}" data-ack><strong>${t}</strong><span>${d}</span></a><a class="ob-go" href="${u}" data-ack aria-label="Open">→</a>`)
           + `<button type="button" class="ob-x" data-ack aria-label="Dismiss">×</button></div>`
-        : `<a class="ob-item" href="${u}"${doc ? ` data-doc="${esc(doc)}"` : ""}><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("") + `</div>`).join("");
+        : `<a class="ob-item" href="${u}"${doc ? ` data-doc="${esc(doc)}"` : ""}><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("") + (items.length > 1 && items.every((x) => x[5]) ? `<p class="btn-row"><button type="button" class="btn btn-ghost" data-ackall>Dismiss all</button></p>` : "") + `</div>`).join("");
     el.querySelectorAll(".todo-type").forEach((btn) => btn.addEventListener("click", () => {
       const open = btn.getAttribute("aria-expanded") !== "true";
       el.querySelectorAll(".todo-type").forEach((x) => { x.setAttribute("aria-expanded", "false"); $(x.getAttribute("aria-controls")).hidden = true; });
@@ -174,6 +174,17 @@
       $(btn.getAttribute("aria-controls")).hidden = !open;
     }));
     el.addEventListener("click", (e) => {
+      const all = e.target.closest("[data-ackall]");
+      if (all) {
+        // Acknowledge every item in this type at once, then remove the type.
+        const list = all.closest(".todo-cards"), f = new FormData();
+        f.append("csrf", csrf); f.append("action", "ack");
+        list.querySelectorAll("[data-notice]").forEach((c) => f.append("id[]", c.dataset.notice));
+        fetch("../account/notifications", { method: "POST", body: f, credentials: "same-origin" }).catch(() => {});
+        el.querySelector(`[aria-controls="${list.id}"]`).remove(); list.remove();
+        if (!el.querySelector(".todo-type")) el.hidden = true;
+        return;
+      }
       const ack = e.target.closest("[data-ack]");
       if (ack) {
         const card = ack.closest("[data-notice]"), f = new FormData();
@@ -184,7 +195,7 @@
         const list = card.parentElement, tile = el.querySelector(`[aria-controls="${list.id}"]`);
         card.remove();
         const left = list.querySelectorAll("[data-notice]").length;  // the count of what is left in this type
-        if (left) tile.querySelector("b").textContent = left;
+        if (left) { tile.querySelector("b").textContent = left; if (left === 1) list.querySelector("[data-ackall]")?.parentElement.remove(); }
         else { tile.remove(); list.remove(); if (!el.querySelector(".todo-type")) el.hidden = true; }
         return;
       }
@@ -315,7 +326,9 @@
     const emails = ((organizations || []).find((o) => o.id === "board")?.members || []).map((m) => m.email).filter(Boolean);
     if ($("aBoard") && emails.length) $("aBoard").href = "mailto:" + emails.join(",");
     if (!$("gBoard")) return;
-    $("gBoard").innerHTML = board.length ? board.map((m) => `<span>${esc(m.name)} <small>${esc(m.office)}</small></span>`).join("") : "Not confirmed";
+    // Each position in bold with the name below, linked to what that position does in the Bylaws.
+    const duty = (o) => ({ President: "bylaws.html#president", Secretary: "bylaws.html#secretary", Treasurer: "bylaws.html#treasurer" })[o] || "bylaws.html#art3";
+    $("gBoard").innerHTML = board.length ? board.map((m) => `<li><a href="${duty(m.office)}"><strong>${esc(m.office)}</strong><span>${esc(m.name)}</span></a></li>`).join("") : "<li>Not confirmed</li>";
   }).catch(() => fail($("gBoard")));
   if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
     if ($("boardList")) $("boardList").innerHTML = board.length ? `<div class="scroll"><table><thead><tr><th>Office</th><th>Name</th></tr></thead><tbody>${board.map((m) => `<tr><td>${esc(m.office)}${m.source ? `<br><span class="cite">${esc(m.source)}</span>` : ""}</td><td>${m.name ? esc(m.name) : "<em>Not confirmed</em>"}<br><span class="cite">${esc(m.term || "Term not recorded")}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">Current EACA Board members and officers have not been confirmed.</p>`;
