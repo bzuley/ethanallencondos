@@ -18,11 +18,11 @@ html{font-size:calc(100% * var(--scale,1))}
   --radius:18px;
   --max:1120px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#34306e;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#7a6fe6;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}}
-:root[data-theme=dark]{--eaca-t:#34306e;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+:root[data-theme=dark]{--eaca-t:#7a6fe6;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}
@@ -1102,6 +1102,6 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .survey-bar strong{text-align:right}
 .survey-text{padding-left:1.1em}.survey-text li{margin:0 0 8px}
 
-/* EACA and Upper Tier in dark theme: the app icon's purple and cream */
-:root[data-theme=dark] .eaca-card,:root[data-theme=dark] .flow-ut .flow-who,:root[data-theme=dark] .flow-board .flow-who{background:var(--eaca);border-color:var(--eaca);color:#f4eddf}:root[data-theme=dark] .eaca-card h3,:root[data-theme=dark] .eaca-card .mt-k,:root[data-theme=dark] .flow-ut .flow-who strong,:root[data-theme=dark] .flow-board .flow-who strong{color:#f4eddf}:root[data-theme=dark] .eaca-card .mt-head svg{stroke:#f4eddf}:root[data-theme=dark] .eaca-card .cite,:root[data-theme=dark] .eaca-card .mt-sub,:root[data-theme=dark] .flow-ut .flow-who .cite,:root[data-theme=dark] .flow-board .flow-who .cite{color:rgba(244,237,223,.75)}:root[data-theme=dark] .eaca-card li{border-top-color:rgba(244,237,223,.18)}:root[data-theme=dark] .eaca-card a,:root[data-theme=dark] .flow-ut .flow-who a,:root[data-theme=dark] .flow-board .flow-who a{color:#f4eddf}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eaca-card,:root:not([data-theme=light]) .flow-ut .flow-who,:root:not([data-theme=light]) .flow-board .flow-who{background:var(--eaca);border-color:var(--eaca);color:#f4eddf}:root:not([data-theme=light]) .eaca-card h3,:root:not([data-theme=light]) .eaca-card .mt-k,:root:not([data-theme=light]) .flow-ut .flow-who strong,:root:not([data-theme=light]) .flow-board .flow-who strong{color:#f4eddf}:root:not([data-theme=light]) .eaca-card .mt-head svg{stroke:#f4eddf}:root:not([data-theme=light]) .eaca-card .cite,:root:not([data-theme=light]) .eaca-card .mt-sub,:root:not([data-theme=light]) .flow-ut .flow-who .cite,:root:not([data-theme=light]) .flow-board .flow-who .cite{color:rgba(244,237,223,.75)}:root:not([data-theme=light]) .eaca-card li{border-top-color:rgba(244,237,223,.18)}:root:not([data-theme=light]) .eaca-card a,:root:not([data-theme=light]) .flow-ut .flow-who a,:root:not([data-theme=light]) .flow-board .flow-who a{color:#f4eddf}}
+/* EACA and Upper Tier text in dark theme: the icon's purple, brightened just enough to read, not mixed toward white */
+:root[data-theme=dark] .eaca-card h3,:root[data-theme=dark] .flow-ut .flow-who strong,:root[data-theme=dark] .flow-board .flow-who strong{color:var(--eaca-t)}:root[data-theme=dark] .eaca-card .mt-head svg{stroke:var(--eaca-t)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eaca-card h3,:root:not([data-theme=light]) .flow-ut .flow-who strong,:root:not([data-theme=light]) .flow-board .flow-who strong{color:var(--eaca-t)}:root:not([data-theme=light]) .eaca-card .mt-head svg{stroke:var(--eaca-t)}}
