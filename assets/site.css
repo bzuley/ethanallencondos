@@ -1081,3 +1081,5 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .bamt{margin:0;font-size:1.35rem;font-weight:700;text-align:right}
 .bamt small{display:block;font-size:.75rem;font-weight:500;color:var(--soft)}
 .bline .glance-d{margin-top:14px}
+.bars.pct .v strong{font-size:1.05rem}
+.bars.pct .v small{color:var(--soft)}
