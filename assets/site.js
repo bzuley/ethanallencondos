@@ -275,7 +275,7 @@
         for (let y = rows[0].year + 1; y <= rows[rows.length - 1].year; y++) { const prev = fee; if (by[y] != null) fee = by[y]; all.push({ y, fee, c: (fee - prev) / prev * 100 }); }
         const max = Math.max(...all.map((p) => p.fee));
         return `<p class="cite">Monthly fee by year. The percent on the right is the increase from the year before.</p><div class="bars pct" role="img" aria-label="Monthly fee and percent increase by year, ${all.map((p) => `${p.y} ${money(p.fee)} ${Math.round(p.c * 10) / 10}%`).join(", ")}">${all.map((p) => `<div class="b"><span>${p.y}</span><span class="fill" style="width:${(p.fee / max * 100).toFixed(1)}%;background-size:${(max / p.fee * 100).toFixed(1)}% 100%">$${p.fee}</span><span class="v"><strong>${p.c > 0 ? "+" : ""}${Math.round(p.c * 10) / 10}%</strong></span></div>`).join("")}</div>`;
-      })()}<div class="scroll"><table><thead><tr><th>Year</th><th class="num">Monthly fee</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.year)}<br><span class="cite">${esc(r.source || "Source not recorded")}</span></td><td class="num">${money(r.monthly)}</td></tr>`).join("")}</tbody></table></div>`;
+      })()}`;
     }
     const b = $("budgetCompare");
     if (!b) return;
