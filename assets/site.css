@@ -7,7 +7,7 @@ html{font-size:calc(100% * var(--scale,1))}
   color-scheme:light dark;
   --bg:#eef1ef; --ink:#0c1611; --soft:#3f4c44; --line:#d2d9d4; --panel:#e2e7e3;
   --accent:#1f6f5c; --brick:#b4472f; --hl:#fff3c4;
-  /* Color meanings: yellow = attention · mint = links at the end of a section · Vermont Green (Pantone 356 C) = Vermont law · app icon plum = EACA documents and the Upper Tier · red-orange = watch out, a little more orange = property management */
+  /* Color meanings: yellow = attention · mint = links at the end of a section · Vermont Green (Pantone 356 C) = Vermont law · slate = federal law · app icon plum = EACA documents and the Upper Tier · red-orange = watch out, a little more orange = property management */
   --vt:#007a33; --eaca:#4a2b6b; --eaca-t:#4a2b6b; --ut-t:#8c3d84; --watch:#c8553d; --pma-c:#d36b3c;
   /* Signature gradients */
   --grad:linear-gradient(135deg,#0f3d2e 0%,#1f6f5c 48%,#2c4f86 100%);
@@ -109,7 +109,7 @@ body.public main{padding-top:0}
 .missing{display:block;border:1px dashed color-mix(in srgb,var(--soft) 60%,transparent);border-radius:12px;padding:10px 14px;color:var(--soft);font-size:0.9375rem;margin:10px 0;background:var(--panel)}
 .missing::before{content:"Not yet available: ";font-weight:700}
 .label{display:inline-block;font-size:0.7812rem;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
-.law{background:var(--vt);color:#fff}.town{background:#1e3a8a;color:#dbeafe}.doc{background:var(--eaca);color:#f4eddf}.practice{background:#78350f;color:#fef3c7}
+.law{background:var(--vt);color:#fff}.fed{background:#3d4852;color:#fff}.town{background:#1e3a8a;color:#dbeafe}.doc{background:var(--eaca);color:#f4eddf}.practice{background:#78350f;color:#fef3c7}
 
 
 .key{font-size:0.875rem;color:var(--soft);margin:8px 0 20px}
@@ -934,8 +934,8 @@ body.has-app-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .orig-docs{padding-left:1.2em;line-height:1.6}.orig-docs li{margin-bottom:6px}
 .disclaimer{margin:20px 0 0;padding:14px 16px;border-left:4px solid var(--soft);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--soft) 10%,var(--bg));max-width:65ch}
 .disclaimer strong{display:block;margin-bottom:4px}
-.hier-tags::before{background:linear-gradient(var(--vt),#1d4ed8 30%,var(--eaca) 55%,color-mix(in srgb,var(--eaca) 20%,transparent))}
-.hier-tags .k-law{--k:var(--vt)}.hier-tags .k-town{--k:#1d4ed8}.hier-tags .k-doc{--k:var(--eaca)}
+.hier-tags::before{background:linear-gradient(#5b6875,var(--vt) 15%,#1d4ed8 30%,var(--eaca) 55%,color-mix(in srgb,var(--eaca) 20%,transparent))}
+.hier-tags .k-law{--k:var(--vt)}.hier-tags .k-fed{--k:#5b6875}.hier-tags .k-town{--k:#1d4ed8}.hier-tags .k-doc{--k:var(--eaca)}
 .hier-tags li .hier-icon{background:var(--k)!important}
 .hier-l5 .hier-icon{--s:30px}.hier-l6 .hier-icon{--s:28px}.hier-l7 .hier-icon{--s:26px}
 .hier-tags .hier-l0 .hier-icon,.hier-tags .hier-l1 .hier-icon{--s:46px}.hier-tags .hier-l2 .hier-icon{--s:42px}.hier-tags .hier-l3 .hier-icon{--s:40px}.hier-tags .hier-l4 .hier-icon{--s:38px}.hier-tags .hier-l5 .hier-icon{--s:34px}.hier-tags .hier-l6 .hier-icon{--s:32px}.hier-tags .hier-l7 .hier-icon{--s:30px}
