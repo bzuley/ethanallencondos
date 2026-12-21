@@ -464,6 +464,7 @@ body.sec-index main{padding-top:0}
 .panel-link:hover{background:linear-gradient(120deg,#cdf0de 0%,#a9dfc4 100%)}
 :root[data-theme=dark] .panel-link{color:#bdf0d9;background:linear-gradient(120deg,#12352a 0%,#174536 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel-link{color:#bdf0d9;background:linear-gradient(120deg,#12352a 0%,#174536 100%)}}
+.text-link{font-weight:650;color:var(--accent);text-decoration:none}.text-link span{display:inline-block;transition:transform .2s}.text-link:hover span{transform:translateX(4px)}
 .panel-links{display:flex;flex-wrap:wrap;gap:10px}
 .panel-link span{display:inline-block;transition:transform .2s}.panel-link:hover span{transform:translateX(4px)}
 .events time{font-family:var(--serif);font-weight:400;font-size:1.25rem;line-height:1.15}
