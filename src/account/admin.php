@@ -117,4 +117,5 @@ $html .= '<section class="admin-sec"><h2>Add an owner</h2>
 
 $html .= '<p class="soft">Member names, addresses, and emails are visible only on this page, to administrators. When a home is sold, remove the seller’s account.</p>';
 
+$html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
 page('Manage members', $html, 200, 'Approve requests, add owners, and remove accounts.');
