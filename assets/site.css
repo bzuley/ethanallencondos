@@ -8,7 +8,7 @@ html{font-size:calc(100% * var(--scale,1))}
   --bg:#eef1ef; --ink:#0c1611; --soft:#3f4c44; --line:#d2d9d4; --panel:#e2e7e3;
   --accent:#1f6f5c; --brick:#b4472f; --hl:#fff3c4;
   /* Color meanings: yellow = attention · mint = links at the end of a section · Vermont Green (Pantone 356 C) = Vermont law · app icon plum = EACA documents and the Upper Tier · red-orange = watch out, a little more orange = property management */
-  --vt:#007a33; --eaca:#4a2b6b; --eaca-t:#4a2b6b; --ut-t:#a0367f; --watch:#c8553d; --pma-c:#d36b3c;
+  --vt:#007a33; --eaca:#4a2b6b; --eaca-t:#4a2b6b; --ut-t:#8c3d84; --watch:#c8553d; --pma-c:#d36b3c;
   /* Signature gradients */
   --grad:linear-gradient(135deg,#0f3d2e 0%,#1f6f5c 48%,#2c4f86 100%);
   --grad-dark:linear-gradient(170deg,#0b1511 0%,#102a1f 45%,#1a2444 100%);
@@ -18,11 +18,11 @@ html{font-size:calc(100% * var(--scale,1))}
   --radius:18px;
   --max:1120px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#b08ad4;--ut-t:#f08ccf;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#b08ad4;--ut-t:#e398d3;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}}
-:root[data-theme=dark]{--eaca-t:#b08ad4;--ut-t:#f08ccf;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+:root[data-theme=dark]{--eaca-t:#b08ad4;--ut-t:#e398d3;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}
@@ -1118,7 +1118,7 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 :root[data-theme=dark] .callout:not(.callout-alert){--tone:#ffd58f;--ink:#f4ece0;--soft:#cbbfa8;--line:rgba(255,255,255,.12);--panel:#3a2e18;background:linear-gradient(120deg,#5a4414 0%,#45301a 55%,#2e2434 100%)}:root[data-theme=dark] .callout:not(.callout-alert) .callout-title{color:#ffd58f}:root[data-theme=dark] .org .org-cta,:root[data-theme=dark] .cta-card{background:linear-gradient(120deg,#6a2e30 0%,#55223f 50%,#2f2050 100%)}:root[data-theme=dark] .org .org-cta-head,:root[data-theme=dark] .cta-card .org-cta-head{color:#f8b4ab;text-shadow:none}:root[data-theme=dark] .org .org-cta-text,:root[data-theme=dark] .cta-card .org-cta-text{color:#f4e6e2;text-shadow:none}:root[data-theme=dark] .org .org-cta .cite,:root[data-theme=dark] .cta-card .cite{color:rgba(244,230,226,.75)}:root[data-theme=dark] .money-card{--ink:#e3f5ec;--soft:#a8dcc6;--line:rgba(255,255,255,.12);--accent:#8be3c4;background:linear-gradient(120deg,#11402f 0%,#143a3c 55%,#1c2742 100%)}:root[data-theme=dark] .money-card .glance-big{color:#8be3c4}:root[data-theme=dark] .money-card.assess-card{--tone:#8be3c4}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .callout:not(.callout-alert){--tone:#ffd58f;--ink:#f4ece0;--soft:#cbbfa8;--line:rgba(255,255,255,.12);--panel:#3a2e18;background:linear-gradient(120deg,#5a4414 0%,#45301a 55%,#2e2434 100%)}:root:not([data-theme=light]) .callout:not(.callout-alert) .callout-title{color:#ffd58f}:root:not([data-theme=light]) .org .org-cta,:root:not([data-theme=light]) .cta-card{background:linear-gradient(120deg,#6a2e30 0%,#55223f 50%,#2f2050 100%)}:root:not([data-theme=light]) .org .org-cta-head,:root:not([data-theme=light]) .cta-card .org-cta-head{color:#f8b4ab;text-shadow:none}:root:not([data-theme=light]) .org .org-cta-text,:root:not([data-theme=light]) .cta-card .org-cta-text{color:#f4e6e2;text-shadow:none}:root:not([data-theme=light]) .org .org-cta .cite,:root:not([data-theme=light]) .cta-card .cite{color:rgba(244,230,226,.75)}:root:not([data-theme=light]) .money-card{--ink:#e3f5ec;--soft:#a8dcc6;--line:rgba(255,255,255,.12);--accent:#8be3c4;background:linear-gradient(120deg,#11402f 0%,#143a3c 55%,#1c2742 100%)}:root:not([data-theme=light]) .money-card .glance-big{color:#8be3c4}:root:not([data-theme=light]) .money-card.assess-card{--tone:#8be3c4}}
 /* Two tones in each family: EACA = deep plum, Upper Tier = magenta orchid · regular assessment = pale mint, special assessment = deep jade */
-.eaca-card,.ut-card{background:color-mix(in srgb,var(--t) 16%,var(--bg))}
-.assess-special.money-card{--ink:#f2fbf6;--soft:#bfe6d6;--line:rgba(255,255,255,.18);--accent:#bdf0d9;--tone:#bdf0d9;color:var(--ink);background:linear-gradient(120deg,#13775a 0%,#0f5f5a 55%,#1d4a66 100%)}
-:root[data-theme=dark] .ut-card h3,:root[data-theme=dark] .flow-ut .flow-who strong{color:var(--ut-t)}:root[data-theme=dark] .ut-card .mt-head svg{stroke:var(--ut-t)}:root[data-theme=dark] .assess-special.money-card{background:linear-gradient(120deg,#1f8a68 0%,#17706a 55%,#245a78 100%)}:root[data-theme=dark] .eaca-card,:root[data-theme=dark] .ut-card{background:color-mix(in srgb,var(--t) 14%,var(--bg))}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ut-card h3,:root:not([data-theme=light]) .flow-ut .flow-who strong{color:var(--ut-t)}:root:not([data-theme=light]) .ut-card .mt-head svg{stroke:var(--ut-t)}:root:not([data-theme=light]) .assess-special.money-card{background:linear-gradient(120deg,#1f8a68 0%,#17706a 55%,#245a78 100%)}:root:not([data-theme=light]) .eaca-card,:root:not([data-theme=light]) .ut-card{background:color-mix(in srgb,var(--t) 14%,var(--bg))}}
+.eaca-card,.ut-card{background:color-mix(in srgb,var(--t) 13%,var(--bg))}
+.assess-special.money-card{--tone:#0b5a44;background:linear-gradient(120deg,#a6e0c8 0%,#7fcbb1 55%,#93c9cc 100%)}
+:root[data-theme=dark] .ut-card h3,:root[data-theme=dark] .flow-ut .flow-who strong{color:var(--ut-t)}:root[data-theme=dark] .ut-card .mt-head svg{stroke:var(--ut-t)}:root[data-theme=dark] .assess-special.money-card{background:linear-gradient(120deg,#16694f 0%,#136059 55%,#1f4f6a 100%)}:root[data-theme=dark] .eaca-card,:root[data-theme=dark] .ut-card{background:color-mix(in srgb,var(--t) 14%,var(--bg))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ut-card h3,:root:not([data-theme=light]) .flow-ut .flow-who strong{color:var(--ut-t)}:root:not([data-theme=light]) .ut-card .mt-head svg{stroke:var(--ut-t)}:root:not([data-theme=light]) .assess-special.money-card{background:linear-gradient(120deg,#16694f 0%,#136059 55%,#1f4f6a 100%)}:root:not([data-theme=light]) .eaca-card,:root:not([data-theme=light]) .ut-card{background:color-mix(in srgb,var(--t) 14%,var(--bg))}}
