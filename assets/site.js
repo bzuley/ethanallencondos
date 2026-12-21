@@ -310,8 +310,7 @@
     typeSel.innerHTML = `<option value="">All types</option>` + types.map((t) => `<option>${esc(t)}</option>`).join("");
     const draw = () => {
       const t = typeSel.value, up = events.filter((e) => e.date >= today && (!t || e.type === t)).sort((a, b) => a.date.localeCompare(b.date));
-      const past = events.filter((e) => e.date < today && (!t || e.type === t)).sort((a, b) => b.date.localeCompare(a.date));
-      $("calendarList").innerHTML = `<h2>Upcoming</h2>${up.length ? `<ul class="events" style="list-style:none;padding:0">${up.map(li).join("")}</ul>` : `<p class="missing">No upcoming dates of this type have been published or confirmed.</p>`}<h2>Past</h2>${past.length ? `<ul class="events" style="list-style:none;padding:0">${past.map(li).join("")}</ul>` : "<p>None recorded.</p>"}`;
+$("calendarList").innerHTML = `<h2>Upcoming</h2>${up.length ? `<ul class="events" style="list-style:none;padding:0">${up.map(li).join("")}</ul>` : `<p class="missing">No upcoming dates of this type have been published or confirmed.</p>`}`;
     };
     typeSel.addEventListener("change", draw); draw();
     if ($("recurring")) $("recurring").innerHTML = recurring.length ? `<ul>${recurring.map((r) => `<li><strong>${esc(r.title)}</strong>: ${esc(r.schedule)}${r.source ? ` <small class="cite">Source: ${esc(r.source)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="missing">No recurring schedules (trash, recycling, snow removal, regular EACA Board meetings) have been confirmed yet.</p>`;
