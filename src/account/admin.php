@@ -12,12 +12,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $id = (string) ($_POST['id'] ?? '');
   $result = db_update(function (&$db) use ($action, $id, $me) {
     if ($action === 'add') {
-      $name = clean($_POST['name'] ?? '', 100);
-      $address = clean($_POST['address'] ?? '', 120);
+      $name = clean($_POST['name'] ?? '', 40);
+      $unit = in_array($_POST['unit'] ?? '', UNITS, true) ? $_POST['unit'] : '';
+      $address = $unit === '' ? '' : unit_label($unit);
       $email = norm_email($_POST['email'] ?? '');
       if ($name === '' || !valid_email($email)) return 'Enter a name and a valid email address.';
       if (find_member($db, 'email', $email) !== null) return 'An account with that email already exists.';
-      $m = ['id' => new_id(), 'name' => $name, 'address' => $address, 'email' => $email, 'note' => '', 'status' => 'invited', 'admin' => !empty($_POST['admin']), 'created' => date('c')];
+      $m = ['id' => new_id(), 'name' => $name, 'address' => $address, 'unit' => $unit, 'email' => $email, 'note' => '', 'status' => 'invited', 'admin' => !empty($_POST['admin']), 'created' => date('c')];
       $db['members'][] = $m;
       send_password_link($db, $m, 'invite');
       return "Added $name and emailed an invitation.";
@@ -49,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($m['status'] !== 'pending') return 'That request was already handled.';
         $db['members'][$i]['status'] = 'invited';
         $db['members'][$i]['approved'] = date('c');
+        if (empty($m['unit']) && in_array($m['req_unit'] ?? '', UNITS, true)) $db['members'][$i]['unit'] = $m['req_unit'];
         send_password_link($db, $db['members'][$i], 'invite');
         return "Approved {$m['name']}. They’ve been emailed a link to choose a password.";
       case 'decline':
@@ -143,8 +145,8 @@ $html .= '</section>';
 $html .= '<section class="admin-sec"><h2>Add an owner</h2>
 <form class="form-card" method="post" action="admin">' . csrf_field() . '
   <input type="hidden" name="action" value="add">
-  <label for="name">Full name</label><input id="name" name="name" required maxlength="100">
-  <label for="address">Home address</label><input id="address" name="address" maxlength="120" placeholder="e.g., 1003 Ethan Allen Ave., Unit B">
+  <label for="name">First name</label><input id="name" name="name" required maxlength="40">
+  <label for="address">Home address</label><select id="address" name="unit">' . unit_options('', 'No home yet') . '</select>
   <label for="email">Email</label><input id="email" name="email" type="email" required>
   <label class="check"><input type="checkbox" name="admin" value="1"> Make this person an administrator</label>
   <button class="btn" type="submit">Add and email an invitation</button>

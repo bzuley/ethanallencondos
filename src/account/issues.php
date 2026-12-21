@@ -106,7 +106,7 @@ if ($action === 'create') {
   db_update(function (&$db) use ($m) { throttle_add($db, 'issue:' . $m['id'], 86400); });
   iss_update(function (&$d) use ($m, $title, $body, $goal) {
     $nid = new_id();
-    $d['issues'][] = ['id' => $nid, 'title' => $title, 'body' => $body, 'goal' => $goal, 'name' => $m['name'], 'created' => date('Y-m-d'), 'by' => who($m, 'i:' . $nid), 'votes' => [], 'comments' => []];
+    $d['issues'][] = ['id' => $nid, 'title' => $title, 'body' => $body, 'goal' => $goal, 'name' => display_name($m), 'created' => date('Y-m-d'), 'by' => who($m, 'i:' . $nid), 'votes' => [], 'comments' => []];
   });
 } elseif ($action === 'escalate') {
   $ok = iss_update(function (&$d) use ($m, $id) {
@@ -158,7 +158,7 @@ if ($action === 'create') {
     $i = find_issue($d, $id);
     if ($i === null) return false;
     $cid = new_id();
-    $d['issues'][$i]['comments'][] = ['id' => $cid, 'text' => $text, 'name' => $m['name'], 'created' => date('Y-m-d'), 'by' => who($m, 'c:' . $cid)];
+    $d['issues'][$i]['comments'][] = ['id' => $cid, 'text' => $text, 'name' => display_name($m), 'created' => date('Y-m-d'), 'by' => who($m, 'c:' . $cid)];
     return true;
   });
   if (!$ok) out(['error' => 'That issue no longer exists.'], 404);

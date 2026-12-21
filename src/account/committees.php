@@ -12,7 +12,7 @@ $id = (string) ($_GET['id'] ?? $_POST['id'] ?? '');
 function when_short($t) { return date('M j, Y g:i A', $t); }
 function member_names($ids) {
   $out = [];
-  foreach (db_read()['members'] as $m) if (in_array($m['id'], $ids, true)) $out[] = $m['name'];
+  foreach (db_read()['members'] as $m) if (in_array($m['id'], $ids, true)) $out[] = display_name($m);
   sort($out);
   return $out;
 }
@@ -102,11 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if ($i === null) return;
       $seq = ($d['committees'][$i]['seq'] ?? 0) + 1;
       $d['committees'][$i]['seq'] = $seq;
-      $d['committees'][$i]['messages'][] = ['id' => new_id(), 'n' => $seq, 'm' => $me['id'], 'name' => $me['name'], 't' => time(), 'text' => $text];
+      $d['committees'][$i]['messages'][] = ['id' => new_id(), 'n' => $seq, 'm' => $me['id'], 'name' => display_name($me), 't' => time(), 'text' => $text];
       $d['committees'][$i]['seen'][$me['id']] = $d['committees'][$i]['seq'] ?? 0;
     });
     foreach (db_read()['members'] as $m) if ($m['id'] !== $me['id'] && $m['status'] === 'active' && in_array($m['id'], $c['members'] ?? [], true))
-      notify_member($m, 'committees', $c['name'] . ': ' . $me['name'], mb_substr($text, 0, 100), account_url('committees?id=' . $id . '#chat'));
+      notify_member($m, 'committees', $c['name'] . ': ' . display_name($me), mb_substr($text, 0, 100), account_url('committees?id=' . $id . '#chat'));
     redirect($back . '#chat');
   }
   if ($action === 'delmsg') {
@@ -159,7 +159,7 @@ $actives = array_values(array_filter(db_read()['members'], function ($m) { retur
 usort($actives, function ($a, $b) { return strcasecmp($a['name'], $b['name']); });
 $picker = function ($chosen) use ($actives) {
   $o = '<fieldset class="pick-members"><legend>Members</legend>';
-  foreach ($actives as $m) $o .= '<label class="check"><input type="checkbox" name="members[]" value="' . h($m['id']) . '"' . (in_array($m['id'], $chosen, true) ? ' checked' : '') . '> ' . h($m['name']) . (!empty($m['board']) ? ' <span class="soft">(EACA Board)</span>' : '') . '</label>';
+  foreach ($actives as $m) $o .= '<label class="check"><input type="checkbox" name="members[]" value="' . h($m['id']) . '"' . (in_array($m['id'], $chosen, true) ? ' checked' : '') . '> ' . h(display_name($m)) . (!empty($m['board']) ? ' <span class="soft">(EACA Board)</span>' : '') . '</label>';
   return $o . '</fieldset>';
 };
 
@@ -178,9 +178,11 @@ if ($i !== null) {
   com_update(function (&$d) use ($id, $me) { $i = find_committee($d, $id); if ($i !== null) $d['committees'][$i]['seen'][$me['id']] = $d['committees'][$i]['seq'] ?? 0; });
 
   $msgs = '';
+  $dn = [];
+  foreach (db_read()['members'] as $mm) $dn[$mm['id']] = display_name($mm);
   foreach ($c['messages'] ?? [] as $x) {
     $mine = $x['m'] === $me['id'];
-    $msgs .= '<div class="chat-msg' . ($mine ? ' mine' : '') . '"><div class="chat-who">' . ($mine ? 'You' : h($x['name'])) . ' · <time>' . h(when_short($x['t'])) . '</time>'
+    $msgs .= '<div class="chat-msg' . ($mine ? ' mine' : '') . '"><div class="chat-who">' . ($mine ? 'You' : h($dn[$x['m']] ?? $x['name'])) . ' · <time>' . h(when_short($x['t'])) . '</time>'
       . (($mine || $board) ? ' · <form method="post" action="committees" class="inline-form" onsubmit="return confirm(\'Delete this message?\')">' . csrf_field() . '<input type="hidden" name="id" value="' . h($id) . '"><input type="hidden" name="action" value="delmsg"><input type="hidden" name="mid" value="' . h($x['id']) . '"><button class="link-btn" type="submit">Delete</button></form>' : '')
       . '</div><div class="chat-text">' . nl2br(h($x['text'])) . '</div></div>';
   }

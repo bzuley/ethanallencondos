@@ -1,7 +1,7 @@
 <?php
 // The combined page: sign in on one half, request an account on the other.
 function access_page($o = []) {
-  $o += ['next' => '', 'email' => '', 'login_error' => '', 'req_error' => '', 'v' => ['name' => '', 'address' => '', 'email' => '', 'note' => ''], 'top' => ''];
+  $o += ['next' => '', 'email' => '', 'login_error' => '', 'req_error' => '', 'v' => ['name' => '', 'unit' => '', 'email' => ''], 'top' => ''];
   $v = $o['v'];
   page('Member portal sign in', $o['top'] . '
 <div class="access">
@@ -21,18 +21,16 @@ function access_page($o = []) {
   <h2>Request an account</h2>
   <p class="form-sub">For owners of the 19 Ethan Allen Condominium homes. Each request is checked individually, and you’ll get an email once it’s approved.</p>
   ' . ($o['req_error'] ? msg(h($o['req_error']), 'error') : '') . '
-  <label for="r-name">Full name</label>
-  <input id="r-name" name="name" autocomplete="name" required maxlength="100" value="' . h($v['name']) . '">
+  <label for="r-name">First name</label>
+  <input id="r-name" name="name" autocomplete="given-name" required maxlength="40" value="' . h($v['name']) . '">
   <label for="r-address">Home address</label>
-  <input id="r-address" name="address" autocomplete="street-address" required maxlength="120" placeholder="e.g., 1003 Ethan Allen Ave., Unit B" value="' . h($v['address']) . '">
+  <select id="r-address" name="unit" required>' . unit_options($v['unit'] ?? '') . '</select>
   <label for="r-email">Email</label>
   <input id="r-email" name="email" type="email" autocomplete="email" required value="' . h($v['email']) . '">
-  <label for="r-note">Anything else? <span class="opt">(optional)</span></label>
-  <textarea id="r-note" name="note" rows="2" maxlength="500" placeholder="For example, if you co-own your home with someone else">' . h($v['note']) . '</textarea>
   <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
   <p class="hint">See what the site keeps about you on the <a href="privacy">privacy page</a>.</p>
   <button class="btn btn-alt" type="submit">Send request</button>
-  <p class="form-note">Your name, address, and email are used only to manage your account. They aren’t shown to other members.</p>
+  <p class="form-note">Your first name, home and email are used to manage your account. Other members see your first name and home number, like “Mary 1113B,” on your posts and comments and on any committee you serve on. They don’t see your email.</p>
 </form>
 </div>', 200, 'Sign in to see our community’s documents, finances, meetings, and the homeowner guide.', 'Member portal <em>sign in</em>');
 }

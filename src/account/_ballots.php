@@ -14,11 +14,9 @@ date_default_timezone_set('America/New_York');
 
 // The 19 units (EACA Declaration § 4.2). Each has an equal 5.263% allocated interest (§ 4.3),
 // so each unit has one equal vote.
-const UNITS = ['1002A', '1002B', '1003A', '1003B', '1003C', '1003D', '1004A', '1004B', '1110', '1111A', '1111B', '1112A', '1112B', '1113A', '1113B', '1114A', '1114B', '1115A', '1115B'];
 const QUORUM_DEFAULT = 4;   // 20% of 19 votes, rounded up (Bylaws § 2.10)
 const MIN_DAYS = 3;         // deadline at least 3 days after delivery (§ 3-110(d)(4)(C))
 
-function unit_label($u) { return $u . ' Ethan Allen Avenue'; }
 
 function is_board($m) { return !empty($m['board']); }
 function can_manage_ballots($m) { return is_board($m) || !empty($m['admin']); }
@@ -99,12 +97,20 @@ function unit_votes($b, $unit) {
 // ---- One ballot per owner ----
 // An owner may be on the portal, on the EACA Board's email voter list, and sent a paper ballot.
 // Whichever way they vote first is the one that counts. Matched by email, or by name.
+// Portal accounts hold a first name only. When either name is a single word, first names are compared.
+function same_owner($a, $b) {
+  $a = owner_key($a); $b = owner_key($b);
+  if ($a === '' || $b === '') return false;
+  if ($a === $b) return true;
+  if (strpos($a, ' ') === false || strpos($b, ' ') === false) return explode(' ', $a)[0] === explode(' ', $b)[0];
+  return false;
+}
 function owner_key($name) { return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $name))); }
 
 function owner_voted($b, $unit, $name, $email = '') {
   foreach (unit_votes($b, $unit) as $v) {
     if ($email !== '' && ($v['em'] ?? '') === $email) return $v;
-    if (owner_key($v['name']) === owner_key($name)) return $v;
+    if (same_owner($v['name'], $name)) return $v;
   }
   return null;
 }

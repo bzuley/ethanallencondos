@@ -16,6 +16,16 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('X-Robots-Tag: noindex, nofollow');
 
+// The 19 Ethan Allen Condominium homes.
+const UNITS = ['1002A', '1002B', '1003A', '1003B', '1003C', '1003D', '1004A', '1004B', '1110', '1111A', '1111B', '1112A', '1112B', '1113A', '1113B', '1114A', '1114B', '1115A', '1115B'];
+function display_name($m) {
+  $f = explode(' ', trim((string) ($m['name'] ?? '')))[0];
+  $u = (string) ($m['unit'] ?? '');
+  return $u === '' ? $f : "$f $u";
+}
+function unit_label($u) { return $u . ' Ethan Allen Avenue'; }
+function unit_options($sel = '', $blank = 'Choose your home') { $o = '<option value="">' . h($blank) . '</option>'; foreach (UNITS as $u) $o .= '<option value="' . $u . '"' . ($sel === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>'; return $o; }
+
 function dev() { return (bool) getenv('EAC_DEV'); }
 function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 
@@ -236,7 +246,7 @@ function account_panel($member) {
   $lim = is_limited($member);
   $showCom = $board;
   if (!$showCom && !$lim) foreach (com_read()['committees'] as $c) if (com_member($c, $member)) { $showCom = true; break; }
-  return '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h($member['name']) . '</strong></p>'
+  return '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h(display_name($member)) . '</strong></p>'
   . (!empty($member['admin']) ? '<a class="acct-item" href="' . h(account_url('admin')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Manage members</a><a class="acct-item" href="' . h(account_url('send-notice')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Send a notice</a>' : '')
   . ('<a class="acct-item" href="' . h(account_url('ballots')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 17V9h12v8M9 9V4h6v5M10 13l1.5 1.5L14 12"/></svg>Ballots</a>')
   . ($showCom ? '<a class="acct-item" href="' . h(account_url('committees')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14.5a5 5 0 0 1 6.5 4.8"/></svg>Committees</a>' : '')
