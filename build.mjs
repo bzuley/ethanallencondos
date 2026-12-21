@@ -29,7 +29,7 @@ const PORTAL_NAV = [
   ["participation.html", "Participation"],
   ["governance.html", "Governance"],
   ["calendar.html", "Calendar"],
-  ["issues.html", "Petitions for Meeting Agendas"],
+  ["issues.html", "Owner Forum"],
   "Learn",
   ["finances.html", "Finances"],
   ["history.html", "History"],
