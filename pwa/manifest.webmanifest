@@ -6,7 +6,7 @@
   "start_url": "/portal/?source=app",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#34306e",
+  "background_color": "#4a2b6b",
   "theme_color": "#0d1411",
   "icons": [
     { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
