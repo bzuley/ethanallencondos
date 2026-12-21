@@ -80,11 +80,11 @@ function view($d, $m) {
       $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'] ?? null, 'mine' => $c['by'] === who($m, 'c:' . $c['id'])];
     }
     $mine = $x['by'] === who($m, 'i:' . $x['id']);
-    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'] ?? null, 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null,
+    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'] ?? null, 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null, 'reviewed' => $x['reviewed'] ?? null,
       'up' => $up, 'down' => $down, 'vote' => $x['votes'][who($m, 'v:' . $x['id'])] ?? 0,
       'mine' => $mine, 'ignored' => !empty($x['ignored'][who($m, 'x:' . $x['id'])]), 'canDelete' => $mine || $admin, 'comments' => $comments];
   }
-  return ['issues' => $list, 'csrf' => csrf(), 'admin' => $admin];
+  return ['issues' => $list, 'csrf' => csrf(), 'admin' => $admin, 'board' => !empty($m['board'])];
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(view(iss_read(), $m));
@@ -115,6 +115,17 @@ if ($action === 'create') {
     return true;
   });
   if (!$ok) out(['error' => 'Only the person who posted an issue can escalate it.'], 403);
+} elseif ($action === 'review') {
+  // EACA Board members mark an agenda request reviewed, or undo it.
+  if (empty($m['board'])) out(['error' => 'Only EACA Board members can mark agenda requests reviewed.'], 403);
+  $on = !empty($_POST['v']);
+  $ok = iss_update(function (&$d) use ($id, $on) {
+    $i = find_issue($d, $id);
+    if ($i === null || ($d['issues'][$i]['goal'] ?? '') !== 'agenda') return false;
+    if ($on) $d['issues'][$i]['reviewed'] = date('Y-m-d'); else unset($d['issues'][$i]['reviewed']);
+    return true;
+  });
+  if (!$ok) out(['error' => 'That agenda request no longer exists.'], 404);
 } elseif ($action === 'ignore') {
   // Hides an issue for this member only, on every device. Stored under a coded identifier.
   $on = !empty($_POST['v']);

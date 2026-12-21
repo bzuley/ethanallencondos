@@ -19,9 +19,16 @@ if (isset($_GET['open'])) {
     $voted = empty($b['test']) && !empty($me['unit']) && my_vote($b, $me['id'], $me['unit']);
     $list[] = ['title' => (!empty($b['test']) ? '[Test] ' : '') . $b['title'], 'deadline' => fmt_time($b['deadline']), 'url' => account_url('ballots?id=' . $b['id']), 'voted' => (bool) $voted];
   }
+  // EACA Board members: agenda requests in the Owner Forum not yet marked reviewed.
+  $agendaPending = null;
+  if (is_board($me)) {
+    $f = data_dir() . '/issues.json';
+    $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
+    $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']); }));
+  }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 

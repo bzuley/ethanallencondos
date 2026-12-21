@@ -91,9 +91,10 @@
   }
 
   // Dashboard: open ballots at the top, from the member account system. Hidden when there are none.
-  if ($("openBallots")) getJSON("../account/ballots?open=1").then(({ ballots, optedIn, ballotChosen, pushOn }) => {
+  if ($("openBallots")) getJSON("../account/ballots?open=1").then(({ ballots, optedIn, ballotChosen, pushOn, agendaPending }) => {
     // To do: account steps that drop off the list once done.
     const todo = [
+      agendaPending > 0 && ["issues?show=agenda", "Review agenda requests", `${agendaPending} agenda request${agendaPending === 1 ? "" : "s"} in the Owner Forum waiting for EACA Board review`],
       !pushOn && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
       !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
     ].filter(Boolean);
@@ -382,7 +383,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg>';
     const GOALS = { discuss: "Discussion", advice: "Advice wanted", agenda: "Agenda item", special: "Special meeting" };
     const specialNote = '<p class="goal-note">Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. <a href="participation#concerns">How to call a special meeting</a></p>';
-    let state = { issues: [], csrf: "" }, showIgnored = false, sort = "top", open = new Set(), more = new Set();
+    let state = { issues: [], csrf: "" }, onlyAgenda = new URLSearchParams(location.search).get("show") === "agenda", showIgnored = false, sort = "top", open = new Set(), more = new Set();
     const msg = document.getElementById("issueMsg");
     const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
     const call = (data) => {
@@ -393,12 +394,13 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     const render = () => {
       const hidden = state.issues.filter((x) => x.ignored).length;
       const toggle = hidden ? `<p class="ignored-toggle"><button type="button" class="link-btn" data-showign>${showIgnored ? "Hide ignored issues" : `Show ${hidden} ignored issue${hidden === 1 ? "" : "s"}`}</button></p>` : "";
-      const items = state.issues.filter((x) => showIgnored || !x.ignored).sort(sort === "new" ? (a, b) => b.created.localeCompare(a.created) || 0 : (a, b) => (b.up - b.down) - (a.up - a.down) || b.up - a.up);
-      if (!items.length) { list.innerHTML = (state.issues.length ? '<p class="issue-empty">No issues to show.</p>' : '<p class="issue-empty">No issues yet. Be the first to raise one.</p>') + toggle; return; }
-      list.innerHTML = items.map((x) => `<article class="issue${x.ignored ? " is-ignored" : ""}" data-id="${esc(x.id)}">
+      const banner = onlyAgenda ? `<p class="agenda-banner">Showing agenda requests${state.board ? ", not yet reviewed first" : ""}. <button type="button" class="link-btn" data-all>Show all issues</button></p>` : "";
+      const items = state.issues.filter((x) => (showIgnored || !x.ignored) && (!onlyAgenda || x.goal === "agenda")).sort((a, b) => (onlyAgenda ? !!a.reviewed - !!b.reviewed : 0) || (sort === "new" ? b.created.localeCompare(a.created) : (b.up - b.down) - (a.up - a.down) || b.up - a.up));
+      if (!items.length) { list.innerHTML = banner + (onlyAgenda ? '<p class="issue-empty">No agenda requests right now.</p>' : state.issues.length ? '<p class="issue-empty">No issues to show.</p>' : '<p class="issue-empty">No issues yet. Be the first to raise one.</p>') + toggle; return; }
+      list.innerHTML = banner + items.map((x) => `<article class="issue${x.ignored ? " is-ignored" : ""}" data-id="${esc(x.id)}">
         <div class="issue-main"><span class="goal-tag goal-${esc(x.goal)}">${esc(GOALS[x.goal] || GOALS.discuss)}</span><h3>${esc(x.title)}</h3><div class="issue-body">${para(x.body)}</div><button type="button" class="link-btn read-more" data-more hidden>${more.has(x.id) ? "Show less" : "Read more"}</button>
         ${x.goal === "special" ? specialNote : ""}
-        <p class="issue-meta">Posted ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""}${x.escalated ? ` · escalated ${date(x.escalated)}` : ""}${x.mine && x.goal !== "special" ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
+        <p class="issue-meta">Posted ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""}${x.escalated ? ` · escalated ${date(x.escalated)}` : ""}${x.reviewed ? ` · reviewed by the EACA Board ${date(x.reviewed)}` : ""}${state.board && x.goal === "agenda" ? ` · <button type="button" class="link-btn" data-rev>${x.reviewed ? "Undo reviewed" : "Mark reviewed"}</button>` : ""}${x.mine && x.goal !== "special" ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
 ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
           <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
           <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
@@ -432,10 +434,12 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
     });
     list.addEventListener("click", (e) => {
       if (e.target.closest("[data-showign]")) { showIgnored = !showIgnored; render(); return; }
+      if (e.target.closest("[data-all]")) { onlyAgenda = false; history.replaceState(null, "", location.pathname); render(); return; }
       const art = e.target.closest(".issue"); if (!art) return; const id = art.dataset.id; const x = state.issues.find((i) => i.id === id);
       if (e.target.closest("[data-more]")) { more.has(id) ? more.delete(id) : more.add(id); render(); return; }
       const t = e.target.closest(".thumb");
       if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
+      if (e.target.closest("[data-rev]")) { load(call({ action: "review", id, v: x.reviewed ? 0 : 1 })); return; }
       if (e.target.closest("[data-ign]")) { load(call({ action: "ignore", id, v: x.ignored ? 0 : 1 })); return; }
       if (e.target.closest("[data-esc]") && confirm("Escalate this issue to a request for a special meeting? It will be marked Special meeting for everyone.")) { load(call({ action: "escalate", id })); return; }
       if (e.target.closest("[data-del]") && confirm("Delete this issue and its comments?")) { load(call({ action: "delete", id })); return; }
