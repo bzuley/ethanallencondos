@@ -414,10 +414,20 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     document.querySelectorAll(".issue-sort button").forEach((b) => b.addEventListener("click", () => {
       sort = b.dataset.sort; document.querySelectorAll(".issue-sort button").forEach((o) => o.setAttribute("aria-pressed", String(o === b))); render();
     }));
+    // A bit of guidance for each choice in "What are you looking for?"
+    const HINTS = {
+      discuss: "A conversation among owners. Posts here aren’t sent to the EACA Board.",
+      advice: "Ask other owners for ideas or experience. Comments are anonymous.",
+      agenda: "Support here shows interest. To place it on an agenda, write to the EACA Board and ask. Date it and keep a copy. You can also speak on any topic at any meeting.",
+      special: "Support here is anonymous and isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting.",
+    };
+    const goalSel = document.getElementById("issueGoal"), goalHint = document.getElementById("goalHint");
+    const showHint = () => { goalHint.textContent = HINTS[goalSel.value] || ""; goalHint.className = "goal-hint goal-hint-" + goalSel.value; };
+    goalSel.addEventListener("change", showHint); showHint();
     document.getElementById("issueForm").addEventListener("submit", (e) => {
       e.preventDefault(); const f = e.target;
       say("Posting…");
-      call({ action: "create", title: f.title.value, body: f.body.value, goal: f.goal.value }).then((j) => { state = j; sort = "new"; document.querySelectorAll(".issue-sort button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.sort === "new"))); render(); f.reset(); say("Posted."); })
+      call({ action: "create", title: f.title.value, body: f.body.value, goal: f.goal.value }).then((j) => { state = j; sort = "new"; document.querySelectorAll(".issue-sort button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.sort === "new"))); render(); f.reset(); showHint(); say("Posted."); })
         .catch((err) => say(err.message, true));
     });
     list.addEventListener("click", (e) => {
