@@ -11,6 +11,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <li><strong>Email voters:</strong> the name, unit and email of owners the EACA Board adds to vote by email, and the date each accepted the agreement.</li>
 <li><strong>Owner Forum:</strong> posts and comments show the poster’s first name and unit number, like “Ethan 1114B,” to signed-in members. Posts and comments from before December 21, 2026 stay anonymous. Thumbs up and down show totals only, and the votes are stored under coded identifiers, not names. If you ignore an issue, that is stored the same way.</li>
 <li><strong>Committees:</strong> each committee’s name, purpose and members, its messages with the writer’s name and time, and its documents with who added them.</li>
+<li><strong>Documents added to the library:</strong> the file, who added it and when.</li>
 <li><strong>Surveys:</strong> your answers, kept without your name. A separate coded list records that you answered, so you can answer only once.</li>
 <li><strong>Corrections:</strong> what you write, the page, your name and email, and any screenshot you attach.</li>
 <li><strong>Sign-in protection:</strong> coded records of recent sign-in attempts, used to block repeated guessing. They are cleared after a day.</li>
@@ -36,6 +37,9 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <li>Account information is kept until your account is removed. Removing it deletes your account information and turns off notifications on your devices. Ballot records and corrections you sent stay.</li>
 <li>Ballot records are kept for at least one year after the vote. · 27A V.S.A. § 3-118</li>
 <li>The ballot change log is kept, so past votes can be checked.</li>
+<li>Committee messages and documents are kept until the person who added them or an EACA Board member removes them, or the committee is removed.</li>
+<li>Surveys and their answers are kept until an EACA Board member deletes the survey.</li>
+<li>Documents added to the library are kept until an administrator removes them.</li>
 <li>Corrections are kept until the site administrator deletes them. You can ask for yours to be deleted.</li>
 </ul>
 <p>To see your information, correct it, or have your account removed, email <a href="mailto:' . h(ADMIN_EMAIL) . '">' . h(ADMIN_EMAIL) . '</a>.</p>

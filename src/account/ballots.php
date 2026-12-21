@@ -5,6 +5,7 @@ require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
 require_once __DIR__ . '/_push.php';
 require_once __DIR__ . '/_groups.php';
+require_once __DIR__ . '/_library.php';
 
 $me = require_member();
 $manager = can_manage_ballots($me);
@@ -41,7 +42,7 @@ if (isset($_GET['open'])) {
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 
@@ -60,7 +61,7 @@ if (isset($_GET['library'])) {
       'file' => account_url('ballots?id=' . $b['id']), 'source' => 'EACA ballot without a meeting',
       'summary' => $t['returned'] . ' of 19 units returned a ballot. Quorum ' . ($t['quorum'] ? 'met' : 'not met') . '. ' . implode('. ', $parts)];
   }
-  echo json_encode(['documents' => $docs], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['documents' => array_merge($docs, lib_feed($me))], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 

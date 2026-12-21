@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'ack') {
       // One id, or several from Dismiss all.
       $ids = array_slice(array_map('strval', (array) ($_POST['id'] ?? [])), 0, 200);
-      foreach ($ids as $nid) if (!preg_match('/^(doc:[\w\/.()\#=:%\-]{1,200}|[a-zA-Z0-9_-]{1,40})$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
+      foreach ($ids as $nid) if (!preg_match('/^(doc:[\w\/.()\#=:%?\-]{1,200}|[a-zA-Z0-9_-]{1,40})$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
       db_update(function (&$db) use ($me, $ids) {
         $i = find_member($db, 'id', $me['id']);
         if ($i === null) return;

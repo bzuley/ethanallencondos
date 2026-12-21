@@ -134,7 +134,8 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [], notices = [], acked = [], csrf = "" }, { documents = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
+    const documents = listed.concat(added);
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
     let seen = [];
     try { seen = JSON.parse(localStorage.getItem("seenDocs") || "[]"); } catch (e) {}
