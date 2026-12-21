@@ -807,7 +807,7 @@ body{font-weight:500}
 .photo-panel h2{color:#fff;margin-top:0}
 .photo-panel h2::before{background:#6fd3b1}
 .photo-panel p{color:rgba(255,255,255,.92);max-width:32rem}
-.photo-panel .btn{background:#fff;color:#0f1a14;box-shadow:none}
+.photo-panel .btn{background:#f2c14e;color:#1a1a0a;box-shadow:none}
 .photo-panel-email{font-size:.875rem;opacity:.8;overflow-wrap:anywhere}
 .garden-panel{--photo:url(img/community-garden-sunflowers-1600.webp)}
 @media (max-width:700px){.garden-panel{--photo:url(img/community-garden-sunflowers-800.webp)}.photo-panel::before{background:linear-gradient(180deg,rgba(8,20,12,.35),rgba(8,20,12,.8))}}
