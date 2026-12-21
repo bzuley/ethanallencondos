@@ -61,7 +61,7 @@ img,svg{max-width:100%}
 body.portal .pill{display:none}
 .brand,.pill{white-space:nowrap}
 .brand{overflow:hidden;text-overflow:ellipsis}
-@media (max-width:480px){.pill .wide{display:none}.pill .cap{text-transform:capitalize}.brand{font-size:1rem}.pill{min-height:36px;padding:0 13px;font-size:0.875rem}.appbar{gap:6px}}
+@media (max-width:480px){.brand{font-size:1rem}.pill{min-height:36px;padding:0 13px;font-size:0.875rem}.appbar{gap:6px}}
 
 /* Slide-out drawer, from the left */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(5,12,9,.45);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -226,7 +226,6 @@ footer .copyright{max-width:none;margin:36px 0 0;padding-top:18px;border-top:1px
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.appbar,.notice,.drawer,.scrim,.hero-photo{display:none}*{animation:none!important}}
-.pill .wide{margin-right:.28em}
 /* Member accounts: sign-in, requests, passwords, admin */
 body.account .pill{display:none}
 .account-body{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px 48px;align-items:start}
