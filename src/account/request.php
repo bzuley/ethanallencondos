@@ -21,8 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       throttle_add($db, 'request-ip:' . client_ip(), 3600);
       // Drop requests whose email was never confirmed.
       $db['members'] = array_values(array_filter($db['members'], function ($m) { return $m['status'] !== 'unverified' || strtotime($m['created']) > time() - 365 * 86400; }));
-      $i = find_member($db, 'email', $v['email']);
-      if ($i !== null && $db['members'][$i]['status'] !== 'unverified') return null; // already known: say nothing different
+      // Homes and emails can be shared, so every request is kept. A repeat of an unconfirmed request resends its link.
+      $i = null;
+      foreach ($db['members'] as $k => $m) if ($m['status'] === 'unverified' && $m['email'] === $v['email'] && $m['req_unit'] === $v['unit'] && strcasecmp($m['name'], $v['name']) === 0) $i = $k;
       if ($i === null) {
         if (count(array_filter($db['members'], function ($m) { return in_array($m['status'], ['pending', 'unverified'], true); })) >= 50) return null;
         $db['members'][] = ['id' => new_id(), 'name' => $v['name'], 'address' => unit_label($v['unit']), 'req_unit' => $v['unit'], 'email' => $v['email'], 'note' => '', 'status' => 'unverified', 'admin' => false, 'created' => date('c')];

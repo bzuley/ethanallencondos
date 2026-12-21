@@ -17,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $address = $unit === '' ? '' : unit_label($unit);
       $email = norm_email($_POST['email'] ?? '');
       if ($name === '' || !valid_email($email)) return 'Enter a name and a valid email address.';
-      if (find_member($db, 'email', $email) !== null) return 'An account with that email already exists.';
       $m = ['id' => new_id(), 'name' => $name, 'address' => $address, 'unit' => $unit, 'email' => $email, 'note' => '', 'status' => 'invited', 'admin' => !empty($_POST['admin']), 'created' => date('c')];
       $db['members'][] = $m;
       send_password_link($db, $m, 'invite');
@@ -107,7 +106,14 @@ $html = flash();
 $html .= '<section class="admin-sec"><h2>Account requests</h2>';
 if (!$pending) $html .= '<p class="soft">No requests waiting.</p>';
 foreach ($pending as $m) {
+  $same = [];
+  foreach ($db['members'] as $x) {
+    if ($x['id'] === $m['id'] || $x['status'] === 'unverified') continue;
+    if ($x['email'] === $m['email']) $same['email'] = 'Same email as ' . display_name($x);
+    if (($x['unit'] ?? $x['req_unit'] ?? '') === ($m['req_unit'] ?? '') && strcasecmp(explode(' ', trim($x['name']))[0], explode(' ', trim($m['name']))[0]) === 0) $same['name'] = 'Same name and home as another account';
+  }
   $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . '</strong><span>' . h($m['address']) . '</span><span>' . h($m['email']) . '</span>'
+    . implode('', array_map(function ($t) { return '<span class="tag wait">' . h($t) . '</span>'; }, $same))
     . ($m['note'] ? '<span class="note">“' . h($m['note']) . '”</span>' : '') . '<span class="when">Requested ' . h(date('M j, Y', strtotime($m['created']))) . '</span></div>'
     . '<div class="acct-actions">' . $button('approve', $m['id'], 'Approve', 'primary') . $button('decline', $m['id'], 'Decline', '', 'Decline this request? No email is sent.') . '</div></div>';
 }
