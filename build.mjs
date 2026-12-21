@@ -24,6 +24,7 @@ const NAV_ICONS = {
   money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
   meet: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15l2.5 2.5L16 13"/>',
   rules: '<path d="M12 3v18M5 21h14M7 7h10M7 7l-3 7a3 3 0 0 0 6 0L7 7zM17 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
+  board: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
 };
 // The dashboard, then five topics. The menu and the dashboard's "Find your way" tiles are both made from this list.
@@ -50,7 +51,10 @@ const navHtml = (prefix, here, list = PORTAL_NAV) => list.map((x) => {
 }).join("");
 // Dashboard tiles: the same five topics, with their pages listed.
 const topicTiles = (list = PORTAL_NAV) => '<div class="topics">\n' + list.filter((x) => !Array.isArray(x)).map((x) =>
-  `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3>${x.icon === "rules" ? '<div class="topic-board"><span class="glance-label">EACA Board</span><div id="gBoard" class="glance-list">…</div></div>' : ""}<ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`).join("\n") + "\n</div>";
+  `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3><ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`
+  // After Rules and who decides, a tile for the EACA Board: who holds each position, and where the positions are explained. Not for restricted owners.
+  + (x.icon === "rules" && list === PORTAL_NAV ? `\n<div class="topic"><h3>${navIcon("board")}EACA Board</h3><div id="gBoard" class="glance-list topic-board">…</div><ul class="key-docs">${BOARD_LINKS.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>` : "")).join("\n") + "\n</div>";
+const BOARD_LINKS = [["bylaws.html#art3", "What the EACA Board does"], ["bylaws.html#art4", "Officer positions and duties"], ["governance.html#board", "Members, officers and terms"], ["contact.html#board", "Contact the EACA Board"]];
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);

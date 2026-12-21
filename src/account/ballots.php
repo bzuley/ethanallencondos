@@ -32,16 +32,16 @@ if (isset($_GET['open'])) {
   if (!is_limited($me)) foreach (srv_load()['surveys'] as $s) if ($s['status'] === 'open' && !srv_answered($s, $me)) $surveys[] = ['url' => account_url('surveys?id=' . $s['id']), 'title' => $s['title'], 'deadline' => date('M j', $s['deadline'])];
   $committees = [];
   if (!is_limited($me)) foreach (com_read()['committees'] as $c) if (com_member($c, $me) && ($n = com_unread($c, $me))) $committees[] = ['url' => account_url('committees?id=' . $c['id'] . '#chat'), 'name' => $c['name'], 'n' => $n];
-  // Notices stay until this member acknowledges them, whether or not they get phone notifications.
+  // Notices stay until this member acknowledges them, whether or not they get phone notifications. After a year they drop off.
   $notices = [];
   foreach ((push_read()['log'] ?? []) as $e) {
-    if (empty($e['notice']) || in_array($e['id'], $me['acked'] ?? [], true)) continue;
+    if (empty($e['notice']) || strtotime($e['t']) < time() - 365 * 86400 || in_array($e['id'], $me['acked'] ?? [], true)) continue;
     if (is_limited($me) && !in_array($e['cat'], LIMITED_CATS, true)) continue;
     $notices[] = ['id' => $e['id'], 'title' => $e['title'], 'body' => $e['body'], 'url' => $e['url'], 'when' => date('M j', strtotime($e['t']))];
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 

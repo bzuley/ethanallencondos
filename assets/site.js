@@ -134,22 +134,21 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [], notices = [], csrf = "" }, { documents = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [], notices = [], acked = [], csrf = "" }, { documents = [] }]) => {
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
-    const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     let seen = [];
     try { seen = JSON.parse(localStorage.getItem("seenDocs") || "[]"); } catch (e) {}
-    // New = posted in the last 30 days and dated in the last 60, so older records added to the library don't show. Newest 3.
-    const old = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-    const newDocs = document.documentElement.dataset.access === "limited" ? [] : documents.filter((d) => d.file && d.added >= since && (d.date || "") >= old && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file))
-      .sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
+    // New = posted and dated in the last year, so older records added to the library don't show. Each stays until acknowledged.
+    const year = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+    const newDocs = document.documentElement.dataset.access === "limited" ? [] : documents.filter((d) => d.file && d.added >= year && (d.date || "") >= year && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file) && !acked.includes("doc:" + d.file))
+      .sort((x, y) => y.date.localeCompare(x.date));
     // Grouped, each with how many are left. Messages count every unread message.
     const groups = [
       ["Notices", notices.map((x) => [esc(x.url), esc(x.title), esc(x.when) + " · " + esc(x.body), null, 1, x.id])],
       ["Ballots", ballots.filter((x) => !x.voted).map((x) => [esc(x.url), esc(x.title), `Vote by ${esc(x.deadline)} Eastern` + (optedIn ? "" : " · Paper ballot unless you choose email or app")])],
       ["Surveys", surveys.map((x) => [x.url, esc(x.title), `Closes ${esc(x.deadline)}. Answers are counted without names.`])],
       ["Messages", committees.map((c) => [c.url, esc(c.name), `${c.n} new message${c.n === 1 ? "" : "s"}`, null, c.n])],
-      ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category), d.file])],
+      ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category) + (d.date ? " · " + esc(new Date(d.date + (d.date.length === 7 ? "-01" : "") + "T12:00").toLocaleDateString("en-US", d.date.length === 7 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" })) : ""), null, 1, "doc:" + d.file])],
       ["EACA Board review", agendaPending > 0 ? [["issues?show=agenda", "Agenda requests", `In the Owner Forum waiting for EACA Board review`, null, agendaPending]] : []],
       ["Account setup", [
         !pushOn && isPhone && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this phone"],
@@ -162,8 +161,11 @@
     el.innerHTML = `<span class="glance-label">To do</span><div class="todo-types">` + groups.map(([label, , n], i) =>
       `<button type="button" class="todo-type" aria-expanded="false" aria-controls="todo-${i}"><b>${n}</b><span>${label}</span></button>`).join("") + `</div>`
       + groups.map(([, items], i) => `<div class="todo-cards" id="todo-${i}" hidden>` + items.map(([u, t, d, doc, , nid]) => nid
-        // A notice: acknowledge it with Got it. Open goes to its page and counts as acknowledged too.
-        ? `<div class="ob-item push-ask" data-notice="${esc(nid)}"><strong>${t}</strong><span>${d}</span><p class="btn-row"><button type="button" class="btn" data-ack>Got it</button>${/\/portal\/(index\.html)?$/.test(u) ? "" : `<a class="btn btn-ghost" href="${u}" data-ack>Open</a>`}</p></div>`
+        // A notice or new document: the arrow opens it, the X dismisses it. Either one acknowledges it.
+        ? `<div class="ob-item ob-ack" data-notice="${esc(nid)}">` + (/\/portal\/(index\.html)?$/.test(u)
+            ? `<div class="ob-main"><strong>${t}</strong><span>${d}</span></div>`
+            : `<a class="ob-main" href="${u}" data-ack><strong>${t}</strong><span>${d}</span></a><a class="ob-go" href="${u}" data-ack aria-label="Open">→</a>`)
+          + `<button type="button" class="ob-x" data-ack aria-label="Dismiss">×</button></div>`
         : `<a class="ob-item" href="${u}"${doc ? ` data-doc="${esc(doc)}"` : ""}><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("") + `</div>`).join("");
     el.querySelectorAll(".todo-type").forEach((btn) => btn.addEventListener("click", () => {
       const open = btn.getAttribute("aria-expanded") !== "true";
@@ -181,15 +183,11 @@
         // Take the card away and lower the count. The Notices type goes once none are left.
         const list = card.parentElement, tile = el.querySelector(`[aria-controls="${list.id}"]`);
         card.remove();
-        const left = list.querySelectorAll("[data-notice]").length;
+        const left = list.querySelectorAll("[data-notice]").length;  // the count of what is left in this type
         if (left) tile.querySelector("b").textContent = left;
         else { tile.remove(); list.remove(); if (!el.querySelector(".todo-type")) el.hidden = true; }
         return;
       }
-      const a = e.target.closest("[data-doc]");
-      if (!a) return;
-      seen.push(a.dataset.doc);
-      try { localStorage.setItem("seenDocs", JSON.stringify(seen.slice(-200))); } catch (e) {}
     });
     el.hidden = false;
   });
@@ -317,7 +315,7 @@
     const emails = ((organizations || []).find((o) => o.id === "board")?.members || []).map((m) => m.email).filter(Boolean);
     if ($("aBoard") && emails.length) $("aBoard").href = "mailto:" + emails.join(",");
     if (!$("gBoard")) return;
-    $("gBoard").innerHTML = board.length ? board.map((m) => `<span>${esc(m.name)}${/member/i.test(m.office) ? "" : ` <small>${esc(m.office)}</small>`}</span>`).join("") : "Not confirmed";
+    $("gBoard").innerHTML = board.length ? board.map((m) => `<span>${esc(m.name)} <small>${esc(m.office)}</small></span>`).join("") : "Not confirmed";
   }).catch(() => fail($("gBoard")));
   if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
     if ($("boardList")) $("boardList").innerHTML = board.length ? `<div class="scroll"><table><thead><tr><th>Office</th><th>Name</th></tr></thead><tbody>${board.map((m) => `<tr><td>${esc(m.office)}${m.source ? `<br><span class="cite">${esc(m.source)}</span>` : ""}</td><td>${m.name ? esc(m.name) : "<em>Not confirmed</em>"}<br><span class="cite">${esc(m.term || "Term not recorded")}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">Current EACA Board members and officers have not been confirmed.</p>`;

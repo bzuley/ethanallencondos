@@ -26,16 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (in_array($action, ['subscribe', 'unsubscribe', 'test', 'ack'], true)) {
     start_session();
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'])) json_out(['error' => 'Reload the page and try again.'], 400);
-    // A notice acknowledged in To do. Kept on the account, so it clears on every device.
+    // A notice or new document acknowledged in To do. Kept on the account, so it clears on every device.
     if ($action === 'ack') {
       $nid = (string) ($_POST['id'] ?? '');
-      if (!preg_match('/^[a-zA-Z0-9_-]{1,40}$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
+      if (!preg_match('/^(doc:[\w\/.()\#=:%\-]{1,200}|[a-zA-Z0-9_-]{1,40})$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
       db_update(function (&$db) use ($me, $nid) {
         $i = find_member($db, 'id', $me['id']);
         if ($i === null) return;
         $a = $db['members'][$i]['acked'] ?? [];
         if (!in_array($nid, $a, true)) $a[] = $nid;
-        $db['members'][$i]['acked'] = array_slice($a, -200);
+        $db['members'][$i]['acked'] = array_slice($a, -1000);
       });
       json_out(['ok' => true]);
     }
