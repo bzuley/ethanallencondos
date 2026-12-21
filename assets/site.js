@@ -324,7 +324,7 @@
   }).catch(() => fail($("gDues")));
   // Bylaws Article 4: who holds each position now.
   if (document.querySelector("[data-office]")) getJSON("data/contacts.json").then(({ board = [] }) => document.querySelectorAll("[data-office]").forEach((el) => {
-    const names = board.filter((m) => m.office === el.dataset.office).map((m) => m.name);
+    const names = board.filter((m) => m.office.startsWith(el.dataset.office)).map((m) => el.dataset.office === m.office ? m.name : `${m.office}, ${m.name}`);
     el.textContent = names.length ? "Now: " + names.join(" · ") : "";
   })).catch(() => {});
   if ($("gBoard") || $("aBoard")) getJSON("data/contacts.json").then(({ board, organizations }) => {
@@ -332,7 +332,7 @@
     if ($("aBoard") && emails.length) $("aBoard").href = "mailto:" + emails.join(",");
     if (!$("gBoard")) return;
     // Each position in bold with the name below, linked to what that position does in the Bylaws.
-    const duty = (o) => ({ President: "bylaws.html#president", Secretary: "bylaws.html#secretary", Treasurer: "bylaws.html#treasurer", "EACA Board member": "bylaws.html#board-member" })[o] || "bylaws.html#art3";
+    const duty = (o) => ({ President: "bylaws.html#president", Secretary: "bylaws.html#secretary", Treasurer: "bylaws.html#treasurer", })[o] || (/^Director/.test(o) ? "bylaws.html#directors" : "bylaws.html#art3");
     $("gBoard").innerHTML = board.length ? board.map((m) => `<li><a href="${duty(m.office)}"><strong>${esc(m.office)}</strong><span>${esc(m.name)}</span></a></li>`).join("") : "<li>Not confirmed</li>";
   }).catch(() => fail($("gBoard")));
   if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
