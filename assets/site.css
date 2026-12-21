@@ -130,11 +130,6 @@ body.public main{padding-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
 .card{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
 .card h3{margin-top:0}
-a.card{display:block;text-decoration:none;transition:transform .15s,box-shadow .15s}
-a.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;border-radius:var(--radius) var(--radius) 0 0;background:var(--grad);opacity:0;transition:opacity .15s}
-a.card:hover{transform:translateY(-2px)}
-a.card:hover::before{opacity:1}
-a.card span{color:var(--soft);font-size:0.9375rem}
 .toc{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:16px 0}
 .toc a{display:flex;align-items:center;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:0.9062rem;font-weight:600;background:var(--panel)}
 .toc a:hover{background:var(--grad);color:#fff;border-color:transparent}
@@ -340,20 +335,6 @@ body.public section.plain > h2::before{counter-increment:sec;content:counter(sec
 /* Portal page header: a tinted, textured panel in the section's colour */
 
 /* Colour-coded cards: each destination keeps its section's colour */
-a.card[href^="guide"]{--c:#1f6f5c}
-a.card[href^="bylaws"],a.card[href^="governance"]{--c:#2c4f86}
-a.card[href^="finances"]{--c:#a86a12}
-a.card[href^="maintenance"]{--c:#b4472f}
-a.card[href^="participation"]{--c:#6d4aa8}
-a.card[href^="documents"]{--c:#0f766e}
-a.card[href^="calendar"]{--c:#b83a66}
-a.card[href^="faq"],a.card[href^="contact"]{--c:#3f5f73}
-a.card{display:flex;flex-direction:column;gap:6px;padding:22px 22px 56px;border-radius:24px;background:color-mix(in srgb,var(--c) 8%,var(--bg));border-color:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:none;transition:transform .2s,background .2s}
-a.card::before{display:none}
-a.card::after{content:"→";position:absolute;left:22px;bottom:18px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:0.9375rem;transition:transform .2s}
-a.card h3{font-family:var(--serif);font-weight:400;font-size:1.75rem;line-height:1.05;letter-spacing:-.01em;margin:0}
-a.card:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--c) 14%,var(--bg))}
-a.card:hover::after{transform:translateX(6px)}
 .toc a:hover{background:var(--c);color:#fff}
 
 /* Texture on the dark community diagram */
@@ -363,7 +344,7 @@ a.card:hover::after{transform:translateX(6px)}
 /* Scroll motion: content rises into place; respects reduced-motion settings */
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
-    main section > *:not(h2),.grid > .card,.org{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+    main section > *:not(h2),.org{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
     .hero-photo img{animation:settle linear both;animation-timeline:view();animation-range:cover 0% cover 55%}
     body.public section.plain > h2{animation:none}}
   .hero .eyebrow,.hero h1,.hero-row{animation:enter .9s cubic-bezier(.2,.7,.2,1) both}
@@ -808,15 +789,6 @@ body{font-weight:500}
 .glance-tile:has(> .glance-head){align-self:start}
 .glance-head > summary{font-size:.8rem}
 .glance-head > .glance-more{display:inline-block;margin-top:12px}
-.action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.action{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .2s}
-.action:hover{border-color:var(--accent)}
-.action-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
-.action-ico svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.action-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.action-text span{font-size:.9rem;color:var(--soft)}
-.action-arrow{color:var(--soft);transition:transform .2s}
-.action:hover .action-arrow{transform:translateX(4px)}
 .legal-index{display:block}
 .legal-index .toc-h{font-size:1.6rem;margin:6px 0 2px}
 .legal-index .toc-sub{margin:0 0 12px;color:var(--soft);font-size:.9rem}
@@ -1074,3 +1046,19 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 :root[data-theme=dark] .assess-special.money-card{background:linear-gradient(120deg,#16694f 0%,#136059 55%,#1f4f6a 100%)}:root[data-theme=dark] .eaca-card,:root[data-theme=dark] .ut-card{background:color-mix(in srgb,var(--t) 14%,var(--bg))}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .assess-special.money-card{background:linear-gradient(120deg,#16694f 0%,#136059 55%,#1f4f6a 100%)}:root:not([data-theme=light]) .eaca-card,:root:not([data-theme=light]) .ut-card{background:color-mix(in srgb,var(--t) 14%,var(--bg))}}
 .pma-reviews details > summary{cursor:pointer;font-weight:650;margin-top:8px}
+
+/* Dashboard: five topic tiles, each listing its pages */
+.topics{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.topic{padding:18px 20px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.topic h3{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:1.125rem}
+.topic h3 svg{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.topic .key-docs a{padding:10px 4px}
+/* Menu: the same five topics, each opening to show its pages */
+#siteNav summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:12px;font-weight:650;color:rgba(230,238,233,.95);cursor:pointer;list-style:none}
+#siteNav summary::-webkit-details-marker{display:none}
+#siteNav summary:hover{background:rgba(255,255,255,.08)}
+#siteNav summary svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#siteNav summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6}
+#siteNav details[open] summary::after{transform:rotate(225deg)}
+#siteNav details a{padding-left:48px}
+#siteNav > a:not(.nav-signout){min-height:48px;font-weight:650;font-size:1rem}

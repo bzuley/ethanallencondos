@@ -201,7 +201,6 @@
     if ($("nextAnnual")) { const n = future.find((e) => e.type === "Annual meeting"); $("nextAnnual").innerHTML = n ? `<ul class="events" style="list-style:none;padding:0">${li(n)}</ul>` : `<p class="missing">The next annual meeting date has not been announced.</p>`; }
     if ($("nextMeeting")) $("nextMeeting").innerHTML = future.length ? `<p class="nm-label">Next meeting</p><ul class="events" style="list-style:none;padding:0;margin:0">${li(future[0])}</ul>` : `<p class="missing">The next meeting date has not been announced.</p>`;
     if ($("upcoming")) $("upcoming").innerHTML = future.length ? `<ul class="events" style="list-style:none;padding:0">${future.slice(0, 4).map(li).join("")}</ul>` : `<p class="missing">No upcoming meeting dates have been published or confirmed.</p>`;
-    if ($("aNext") && future.length) $("aNext").textContent = `Next: ${fmt(future[0].date)}${future[0].time ? `, ${future[0].time}` : ""}`;
     if (!$("calendarList")) return;
     const typeSel = $("calType");
     const types = [...new Set(events.map((e) => e.type))];

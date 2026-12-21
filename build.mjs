@@ -19,25 +19,33 @@ const BANDS = {
   "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "golden-beech", "first-week.html": "robin",
 };
+const NAV_ICONS = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+  meet: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15l2.5 2.5L16 13"/>',
+  rules: '<path d="M12 3v18M5 21h14M7 7h10M7 7l-3 7a3 3 0 0 0 6 0L7 7zM17 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+};
+// The dashboard, then five topics. The menu and the dashboard's "Find your way" tiles are both made from this list.
 const PORTAL_NAV = [
   ["index.html", "Dashboard"],
-  "Your home",
-  ["first-week.html", "New homeowner orientation"],
-  ["guide.html", "Homeowner guide"],
-  ["maintenance.html", "Maintenance"],
-  "Take part",
-  ["participation.html", "Participation"],
-  ["governance.html", "Governance"],
-  ["calendar.html", "Calendar"],
-  ["issues.html", "Owner Forum"],
-  "Learn",
-  ["finances.html", "Finances"],
-  ["history.html", "History"],
-  "Resources",
-  ["documents.html", "Document library"],
-  ["directory.html", "Service directory"],
-  ["contact.html", "Contacts"],
+  { icon: "home", label: "Your home", links: [["maintenance.html", "Maintenance and repairs"], ["directory.html", "Service directory"], ["guide.html", "Homeowner guide"], ["history.html", "History"]] },
+  { icon: "money", label: "Money", links: [["finances.html#budgets", "Budgets"], ["finances.html#fees", "Dues and fee history"], ["finances.html#reserves", "Reserves"]] },
+  { icon: "meet", label: "Meetings and voting", links: [["calendar.html", "Calendar"], ["participation.html", "Take part"], ["issues.html", "Owner Forum"]] },
+  { icon: "rules", label: "Rules and who decides", links: [["governance.html", "Governance"], ["bylaws.html", "Bylaws, explained"], ["declaration-bylaws.html", "Declaration and Bylaws"]] },
+  { icon: "help", label: "Help and records", links: [["contact.html", "Contacts"], ["documents.html", "Document library"], ["first-week.html", "New homeowner orientation"]] },
 ];
+const navIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[k]}</svg>`;
+// Menu: each topic opens to show its pages. The topic holding the current page starts open, and its first link to that page is marked current.
+const navHtml = (prefix, here) => PORTAL_NAV.map((x) => {
+  const a = ([href, label], mark) => `<a href="${prefix + href}"${mark ? ' aria-current="page"' : ""}>${label}</a>`;
+  if (Array.isArray(x)) return a(x, x[0] === here);
+  const i = x.links.findIndex(([h]) => h.split("#")[0] === here);
+  return `<details${i >= 0 ? " open" : ""}><summary>${navIcon(x.icon)}${x.label}</summary>${x.links.map((l, k) => a(l, k === i)).join("")}</details>`;
+}).join("");
+// Dashboard tiles: the same five topics, with their pages listed.
+const topicTiles = () => '<div class="topics">\n' + PORTAL_NAV.filter((x) => !Array.isArray(x)).map((x) =>
+  `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3><ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`).join("\n") + "\n</div>";
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
@@ -102,6 +110,7 @@ const render = (dir, file, portal) => {
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
+  body = body.replace("<!--TOPICS-->", () => topicTiles());
   // In-page search in the header, for long reference pages.
   const SEARCH = { "guide.html": ["Search the homeowner guide", "chapter"], "declaration-bylaws.html": ["Search the Declaration and Bylaws", "article"], "faq.html": ["Search questions and answers", "section"], "governance.html": ["Search governance", "section"], "maintenance.html": ["Search maintenance", "section"], "directory.html": ["Search the directory", "section"], "bylaws.html": ["Search the Bylaws", "article"] };
   if (portal && SEARCH[file]) {
@@ -127,8 +136,7 @@ const render = (dir, file, portal) => {
   // Drawer menu: Home and Member portal, then the portal's pages under a label.
   const pre = portal ? "" : "portal/";
   const here = portal ? file : (file === "index.html" ? "../index.html" : "");
-  const link = ([href, label]) => `<a href="${href === "../index.html" ? (portal ? href : "index.html") : pre + href}"${href === here ? ' aria-current="page"' : ""}>${label}</a>`;
-  const nav = PORTAL_NAV.map((x) => typeof x === "string" ? `<p class="nav-label">${x}</p>` : link(x)).join("") +
+  const nav = navHtml(pre, here) +
     '<a class="nav-signout" href="../account/logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a>';
   let html = layout
     .replaceAll("{{title}}", !portal && file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
@@ -179,7 +187,7 @@ writeFileSync(`${OUT}/account/_shell-member.html`, cleanUrls(layout
   .replaceAll("{{title}}", "<!--title-->").replaceAll("{{description}}", "Ethan Allen Condos member account")
   .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
   .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account portal")
-  .replace("{{nav}}", PORTAL_NAV.map((x) => typeof x === "string" ? `<p class="nav-label">${x}</p>` : `<a href="${x[0] === "../index.html" ? "../index.html" : "../portal/" + x[0]}">${x[1]}</a>`).join(""))
+  .replace("{{nav}}", navHtml("../portal/", ""))
   .replace(/<!--\/?menu-->/g, "").replace("{{content}}", "<!--content-->")));
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });
