@@ -35,16 +35,21 @@ const PORTAL_NAV = [
   { icon: "rules", label: "Rules and who decides", links: [["governance.html", "Governance"], ["bylaws.html", "Bylaws, explained"], ["declaration-bylaws.html", "Declaration and Bylaws"]] },
   { icon: "help", label: "Help and records", links: [["contact.html", "Contacts"], ["documents.html", "Document library"], ["first-week.html", "New homeowner orientation"]] },
 ];
+// Restricted owners: the same menu with only these pages.
+const LIMITED = ["index.html", "guide.html", "first-week.html", "directory.html", "calendar.html", "declaration-bylaws.html", "documents.html"];
+const LIMITED_NAV = PORTAL_NAV.map((x) => Array.isArray(x) ? (LIMITED.includes(x[0]) ? x : null) : { ...x, links: x.links.filter(([h]) => LIMITED.includes(h.split("#")[0])) })
+  .filter((x) => x && (Array.isArray(x) || x.links.length));
+const both = (f) => `<!--full-->${f(PORTAL_NAV)}<!--/full--><!--lim-->${f(LIMITED_NAV)}<!--/lim-->`;
 const navIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[k]}</svg>`;
 // Menu: each topic opens to show its pages. The topic holding the current page starts open, and its first link to that page is marked current.
-const navHtml = (prefix, here) => PORTAL_NAV.map((x) => {
+const navHtml = (prefix, here, list = PORTAL_NAV) => list.map((x) => {
   const a = ([href, label], mark) => `<a href="${prefix + href}"${mark ? ' aria-current="page"' : ""}>${label}</a>`;
   if (Array.isArray(x)) return a(x, x[0] === here);
   const i = x.links.findIndex(([h]) => h.split("#")[0] === here);
   return `<details${i >= 0 ? " open" : ""}><summary>${navIcon(x.icon)}${x.label}</summary>${x.links.map((l, k) => a(l, k === i)).join("")}</details>`;
 }).join("");
 // Dashboard tiles: the same five topics, with their pages listed.
-const topicTiles = () => '<div class="topics">\n' + PORTAL_NAV.filter((x) => !Array.isArray(x)).map((x) =>
+const topicTiles = (list = PORTAL_NAV) => '<div class="topics">\n' + list.filter((x) => !Array.isArray(x)).map((x) =>
   `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3>${x.icon === "rules" ? '<div class="topic-board"><span class="glance-label">EACA Board</span><div id="gBoard" class="glance-list">…</div></div>' : ""}<ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`).join("\n") + "\n</div>";
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
@@ -110,7 +115,7 @@ const render = (dir, file, portal) => {
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
-  body = body.replace("<!--TOPICS-->", () => topicTiles());
+  body = body.replace("<!--TOPICS-->", () => both(topicTiles));
   // In-page search in the header, for long reference pages.
   const SEARCH = { "guide.html": ["Search the homeowner guide", "chapter"], "declaration-bylaws.html": ["Search the Declaration and Bylaws", "article"], "faq.html": ["Search questions and answers", "section"], "governance.html": ["Search governance", "section"], "maintenance.html": ["Search maintenance", "section"], "directory.html": ["Search the directory", "section"], "bylaws.html": ["Search the Bylaws", "article"] };
   if (portal && SEARCH[file]) {
@@ -136,7 +141,7 @@ const render = (dir, file, portal) => {
   // Drawer menu: Home and Member portal, then the portal's pages under a label.
   const pre = portal ? "" : "portal/";
   const here = portal ? file : (file === "index.html" ? "../index.html" : "");
-  const nav = navHtml(pre, here) +
+  const nav = (portal ? both((l) => navHtml(pre, here, l)) : navHtml(pre, here)) +
     '<a class="nav-signout" href="../account/logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</a>';
   let html = layout
     .replaceAll("{{title}}", !portal && file === "index.html" ? "Ethan Allen Condos — An Independent Homeowner Resource" : `${title} — Ethan Allen Condos`)
@@ -187,7 +192,7 @@ writeFileSync(`${OUT}/account/_shell-member.html`, cleanUrls(layout
   .replaceAll("{{title}}", "<!--title-->").replaceAll("{{description}}", "Ethan Allen Condos member account")
   .replaceAll("{{root}}", "../").replaceAll("{{portal}}", "../portal/")
   .replace("{{robots}}", '\n<meta name="robots" content="noindex, nofollow">').replace("{{bodyclass}}", "account portal")
-  .replace("{{nav}}", navHtml("../portal/", ""))
+  .replace("{{nav}}", both((l) => navHtml("../portal/", "", l)))
   .replace(/<!--\/?menu-->/g, "").replace("{{content}}", "<!--content-->")));
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 for (const dir of ["data", "docs"]) if (existsSync(dir)) cpSync(dir, `${OUT}/portal/${dir}`, { recursive: true });

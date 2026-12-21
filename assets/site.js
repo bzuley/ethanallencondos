@@ -101,7 +101,7 @@
     try { seen = JSON.parse(localStorage.getItem("seenDocs") || "[]"); } catch (e) {}
     // New = posted in the last 30 days and dated in the last 60, so older records added to the library don't show. Newest 3.
     const old = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-    const newDocs = documents.filter((d) => d.file && d.added >= since && (d.date || "") >= old && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file))
+    const newDocs = document.documentElement.dataset.access === "limited" ? [] : documents.filter((d) => d.file && d.added >= since && (d.date || "") >= old && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file))
       .sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
     // Grouped, each with how many are left. Messages count every unread message.
     const groups = [
@@ -145,7 +145,13 @@
       const el = $(id), d = documents.filter((x) => x.category === cat && x.file && x.date).sort((a, b) => b.date.localeCompare(a.date))[0];
       if (el && d) { el.href = d.file; el.querySelector("span").textContent = d.title.replace(/^(EACA meeting minutes|EACA meeting packet|Annual meeting minutes|Annual meeting packet), /, (m, k) => k.startsWith("Annual") ? "Annual meeting, " : "EACA meeting, "); }
     });
-    const link = (d) => d.file ? `<a href="${esc(d.file)}">${esc(d.title)}</a>` : `${esc(d.title)} <em>(file not yet available)</em>`;
+    // Restricted owners request each document file. Approved ones open as usual.
+    const root = document.documentElement, limited = root.dataset.access === "limited";
+    let granted = [];
+    try { granted = JSON.parse(root.dataset.docs || "[]"); } catch (e) {}
+    const link = (d) => !d.file ? `${esc(d.title)} <em>(file not yet available)</em>`
+      : limited && !/^https?:/.test(d.file) && !granted.includes(d.file.split("#")[0]) ? `<a href="../account/doc-request?f=${encodeURIComponent(d.file)}">${esc(d.title)}</a> <em>(by request)</em>`
+      : `<a href="${esc(d.file)}">${esc(d.title)}</a>`;
     if ($("recentDocs")) {
       const recent = documents.filter((d) => d.added).sort((a, b) => b.added.localeCompare(a.added)).slice(0, 5);
       $("recentDocs").innerHTML = recent.length ? `<ul>${recent.map((d) => `<li>${link(d)} <small class="cite">— ${esc(d.category)}, added ${esc(fmt(d.added))}</small></li>`).join("")}</ul>` : `<p class="missing">No documents have been posted yet.</p>`;

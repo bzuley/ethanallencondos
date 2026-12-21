@@ -18,6 +18,7 @@ function out($a, $code = 200) {
 
 $m = current_member();
 if (!$m) out(['error' => 'Please sign in again.'], 401);
+if (is_limited($m)) out(['error' => 'Not available on this account.'], 403);
 
 // ---- Storage (its own file and lock, next to members.json) ----
 

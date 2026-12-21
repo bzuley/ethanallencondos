@@ -6,6 +6,8 @@
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
 // key => [label, description, always on]
+// Restricted owners get only these.
+const LIMITED_CATS = ['urgent', 'meetings', 'maintenance'];
 const NOTIFY_CATS = [
   'urgent'      => ['Urgent notices', 'Emergencies and time-sensitive notices. Always on.', true],
   'meetings'    => ['Meeting reminders', 'EACA Board and annual meetings.', false],
@@ -45,7 +47,7 @@ function push_update(callable $fn) {
 function member_cats($m) {
   $c = $m['notify'] ?? array_keys(NOTIFY_CATS);
   foreach (NOTIFY_CATS as $k => $v) if ($v[2] && !in_array($k, $c, true)) $c[] = $k;
-  return $c;
+  return empty($m['limited']) ? $c : array_values(array_intersect($c, LIMITED_CATS));
 }
 
 // ---- Keys ------------------------------------------------------------------------

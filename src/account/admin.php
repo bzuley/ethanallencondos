@@ -22,6 +22,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       send_password_link($db, $m, 'invite');
       return "Added $name and emailed an invitation.";
     }
+    // Document requests from restricted owners.
+    if ($action === 'grant' || $action === 'deny') {
+      $k = null;
+      foreach ($db['doc_requests'] ?? [] as $n => $r) if ($r['id'] === (string) ($_POST['rid'] ?? '')) $k = $n;
+      if ($k === null) return 'That request was already handled.';
+      $r = $db['doc_requests'][$k];
+      array_splice($db['doc_requests'], $k, 1);
+      $j = find_member($db, 'id', $r['m']);
+      if ($j === null) return 'That account no longer exists.';
+      $m = $db['members'][$j];
+      if ($action === 'grant') {
+        $db['members'][$j]['docs'] = array_values(array_unique(array_merge((array) ($m['docs'] ?? []), [$r['file']])));
+        send_mail($m['email'], 'Your document request', "Hello {$m['name']},\n\nYour request was approved. You can open this document in the document library:\n\n{$r['title']}\n" . abs_url(portal_url('documents.html')));
+        return "Approved. {$m['name']} can now open “{$r['title']}”.";
+      }
+      send_mail($m['email'], 'Your document request', "Hello {$m['name']},\n\nYour request for this document wasn’t approved:\n\n{$r['title']}");
+      return "Declined. {$m['name']} was emailed.";
+    }
     $i = find_member($db, 'id', $id);
     if ($i === null) return 'That account no longer exists.';
     $m = $db['members'][$i];
@@ -48,6 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       case 'board':
         $db['members'][$i]['board'] = empty($m['board']);
         return empty($m['board']) ? "{$m['name']} is now marked as an EACA Board member." : "{$m['name']} is no longer marked as an EACA Board member.";
+      case 'limited':
+        if (!empty($m['admin']) || !empty($m['board'])) return 'Administrators and EACA Board members can’t be restricted owners.';
+        $db['members'][$i]['limited'] = empty($m['limited']);
+        return empty($m['limited']) ? "{$m['name']} is now a restricted owner." : "{$m['name']} is no longer a restricted owner.";
       case 'unit':
         $u = (string) ($_POST['unit'] ?? '');
         if ($u !== '' && !in_array($u, UNITS, true)) return 'Choose a unit from the list.';
@@ -89,15 +111,28 @@ foreach ($pending as $m) {
 }
 $html .= '</section>';
 
+$reqs = $db['doc_requests'] ?? [];
+if ($reqs) {
+  $html .= '<section class="admin-sec" id="doc-requests"><h2>Document requests <span class="count">' . count($reqs) . '</span></h2>';
+  foreach ($reqs as $r) {
+    $j = find_member($db, 'id', $r['m']);
+    $rb = function ($action, $label, $class = '') use ($r) { return '<form method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="rid" value="' . h($r['id']) . '"><button type="submit" class="mini ' . $class . '">' . $label . '</button></form>'; };
+    $html .= '<div class="acct-row"><div><strong>' . h($r['title']) . '</strong><span>' . h($j === null ? 'Removed account' : $db['members'][$j]['name']) . '</span><span class="when">Requested ' . h(date('M j, Y', $r['t'])) . '</span></div>'
+      . '<div class="acct-actions">' . $rb('grant', 'Approve', 'primary') . $rb('deny', 'Decline') . '</div></div>';
+  }
+  $html .= '</section>';
+}
+
 $html .= '<section class="admin-sec"><h2>Members <span class="count">' . count($members) . '</span></h2>';
 foreach ($members as $m) {
-  $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '') . (!empty($m['ebal']) ? '<span class="tag">Ballots by ' . (($m['ballot_via'] ?? '') === 'email' ? 'email' : 'app notification') . '</span>' : '');
+  $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '') . (!empty($m['limited']) ? '<span class="tag">Restricted owner</span>' : '') . (!empty($m['ebal']) ? '<span class="tag">Ballots by ' . (($m['ballot_via'] ?? '') === 'email' ? 'email' : 'app notification') . '</span>' : '');
   $uopts = '<option value="">No unit</option>';
   foreach (UNITS as $u) $uopts .= '<option value="' . $u . '"' . (($m['unit'] ?? '') === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>';
   $unitForm = '<form method="post" action="admin" class="unit-form">' . csrf_field() . '<input type="hidden" name="action" value="unit"><input type="hidden" name="id" value="' . h($m['id']) . '"><label class="sr-only" for="u' . h($m['id']) . '">Unit</label><select id="u' . h($m['id']) . '" name="unit">' . $uopts . '</select><button type="submit" class="mini">Save unit</button></form>';
   $acts = ($m['status'] === 'invited' ? $button('resend', $m['id'], 'Resend invitation') : '')
     . $unitForm
     . $button('board', $m['id'], empty($m['board']) ? 'Mark as EACA Board' : 'Unmark EACA Board')
+    . $button('limited', $m['id'], empty($m['limited']) ? 'Make restricted owner' : 'Remove restriction')
     . $button('admin', $m['id'], empty($m['admin']) ? 'Make administrator' : 'Remove administrator')
     . ($m['id'] === $me['id'] ? '' : $button('remove', $m['id'], 'Remove', 'danger', 'Remove ' . $m['name'] . '? They will no longer be able to sign in.'));
   $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong>' . ($m['address'] ? '<span>' . h($m['address']) . '</span>' : '')

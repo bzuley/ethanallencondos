@@ -561,10 +561,10 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .flow-arrow span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .flow-row{--t:var(--c);display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;margin:0 0 10px}
 .flow-q,.flow-who{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;font-size:.9375rem;line-height:1.45}
-.flow-q{background:var(--panel);border:1px solid var(--line)}
+.flow-q{background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
 .flow-q span,.flow-who span{color:var(--soft);font-size:.875rem}
-.flow-who{background:color-mix(in srgb,var(--t) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
-.flow-who strong{color:color-mix(in srgb,var(--t) 80%,var(--ink))}
+.flow-who{background:color-mix(in srgb,var(--t) 16%,var(--bg))}
+.flow-who strong{color:var(--ink)}
 .flow-who a{color:var(--ink);font-weight:600}
 .flow-who .cite{font-size:.75rem}
 .flow-yes{position:relative;height:2px;background:color-mix(in srgb,var(--t) 50%,transparent);font-size:0}
@@ -1025,8 +1025,8 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .survey-text{padding-left:1.1em}.survey-text li{margin:0 0 8px}
 
 /* EACA and Upper Tier text in dark theme: the icon's purple, brightened just enough to read, not mixed toward white */
-:root[data-theme=dark] :is(.eaca-card,.ut-card) h3,:root[data-theme=dark] :is(.flow-board,.flow-ut) .flow-who strong{color:var(--ink)}:root[data-theme=dark] :is(.eaca-card,.ut-card){background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}:root[data-theme=dark] :is(.flow-board,.flow-ut) .flow-who{background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.eaca-card,.ut-card) h3,:root:not([data-theme=light]) :is(.flow-board,.flow-ut) .flow-who strong{color:var(--ink)}:root:not([data-theme=light]) :is(.eaca-card,.ut-card){background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}:root:not([data-theme=light]) :is(.flow-board,.flow-ut) .flow-who{background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}}
+:root[data-theme=dark] :is(.eaca-card,.ut-card) h3{color:var(--ink)}:root[data-theme=dark] .flow-who{background:color-mix(in srgb,var(--t) 26%,var(--bg))}:root[data-theme=dark] :is(.eaca-card,.ut-card){background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}:root[data-theme=dark] :is(.flow-board,.flow-ut) .flow-who{background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.eaca-card,.ut-card) h3{color:var(--ink)}:root:not([data-theme=light]) .flow-who{background:color-mix(in srgb,var(--t) 26%,var(--bg))}:root:not([data-theme=light]) :is(.eaca-card,.ut-card){background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}:root:not([data-theme=light]) :is(.flow-board,.flow-ut) .flow-who{background:color-mix(in srgb,var(--eaca) 38%,var(--bg))}}
 
 /* Card series. Dark theme matches the calendar bar: deep gradients drifting to navy or plum, with the bar's light colors as accents.
    Attention = amber and gold · voter rights = the calendar bar itself · money = mint into navy */

@@ -58,6 +58,7 @@ $cats = member_cats($me);
 
 $list = '';
 foreach (NOTIFY_CATS as $k => [$label, $desc, $always]) {
+  if (is_limited($me) && !in_array($k, LIMITED_CATS, true)) continue;
   $list .= '<label class="check notify-cat"><input type="checkbox" name="cat[]" value="' . $k . '"' . (in_array($k, $cats, true) ? ' checked' : '') . ($always ? ' checked disabled' : '') . '><span><strong>' . h($label) . '</strong><small>' . h($desc) . '</small></span></label>';
 }
 

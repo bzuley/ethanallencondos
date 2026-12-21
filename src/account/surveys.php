@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $url = account_url('surveys?id=' . $s['id']);
       try { push_send('surveys', 'Survey: ' . mb_substr($s['title'], 0, 50), 'Answer by ' . date('M j', $s['deadline']) . '. Tap to answer.', $url); } catch (Throwable $e) {}
       $n = 0;
-      if (!empty($_POST['email'])) foreach (db_read()['members'] as $m) if ($m['status'] === 'active') {
+      if (!empty($_POST['email'])) foreach (db_read()['members'] as $m) if ($m['status'] === 'active' && empty($m['limited'])) {
         send_mail($m['email'], 'EACA survey: ' . $s['title'], "Hello {$m['name']},\n\nThe EACA Board sent a survey.\n\n{$s['title']}\n" . ($s['intro'] !== '' ? "\n{$s['intro']}\n" : '') . "\nPlease answer by " . date('F j, Y', $s['deadline']) . ". Answers are counted without names.\n\nAnswer here (sign in first): " . abs_url($url));
         $n++;
       }

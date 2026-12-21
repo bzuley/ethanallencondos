@@ -167,7 +167,27 @@ function sign_in($m) {
 function require_member() {
   $m = current_member();
   if (!$m) { redirect(account_url('login')); }
+  // Restricted owners reach only ballots, their settings and document requests. Anything else goes back to the dashboard.
+  if (is_limited($m) && !in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), LIMITED_SCRIPTS, true)) redirect(portal_url('index.html'));
   return $m;
+}
+
+// ---- Restricted owners -----------------------------------------------------------
+// A restricted owner votes and sees basic guides, the service directory, the calendar, the Declaration and Bylaws,
+// and the document list. Each document file is sent only after an administrator approves a request for it.
+const LIMITED_PAGES = ['index.html', 'guide.html', 'first-week.html', 'directory.html', 'calendar.html', 'declaration-bylaws.html', 'documents.html'];
+const LIMITED_FILES = ['data/calendar.json', 'data/documents.json', 'data/contacts.json'];
+const LIMITED_SCRIPTS = ['ballots.php', 'vote.php', 'notifications.php', 'password.php', 'logout.php', 'privacy.php', 'doc-request.php'];
+function is_limited($m) { return !empty($m['limited']); }
+function doc_base($f) { return preg_replace('/#.*$/', '', (string) $f); }
+function limited_has_doc($m, $f) { return in_array(doc_base($f), (array) ($m['docs'] ?? []), true); }
+// Pages carry two versions of some parts: <!--full-->…<!--/full--> and <!--lim-->…<!--/lim-->. Keep the one for this member.
+function access_html($html, $m) {
+  $lim = is_limited($m);
+  $html = preg_replace($lim ? '#<!--full-->.*?<!--/full-->#s' : '#<!--lim-->.*?<!--/lim-->#s', '', $html);
+  $html = preg_replace('#<!--/?(full|lim)-->#', '', $html);
+  if ($lim) $html = preg_replace('#<html\b#', '<html data-access="limited" data-docs="' . h(json_encode(array_values((array) ($m['docs'] ?? [])), JSON_UNESCAPED_SLASHES)) . '"', $html, 1);
+  return $html;
 }
 
 function require_admin() {
@@ -203,6 +223,7 @@ function page($title, $content, $status = 200, $lede = '', $heading = null) {
   $member = current_member();
   $shell = file_get_contents(__DIR__ . ($member && is_file(__DIR__ . '/_shell-member.html') ? '/_shell-member.html' : '/_shell.html'));
   if ($member) $shell = preg_replace('#<a class="nav-signout".*?</a>#s', '', str_replace('<!--account-->', account_panel($member), $shell));
+  $shell = $member ? access_html($shell, $member) : $shell;
   echo str_replace(['<!--title-->', '<!--content-->'], [h($title) . ' — Ethan Allen Condos', $band . '<div class="account-body">' . $content . '</div>'], $shell);
 }
 
@@ -212,8 +233,9 @@ function account_panel($member) {
   // Owners reach open surveys and new committee messages from their dashboard to-do.
   require_once __DIR__ . '/_groups.php';
   $board = is_board_member($member);
+  $lim = is_limited($member);
   $showCom = $board;
-  if (!$showCom) foreach (com_read()['committees'] as $c) if (com_member($c, $member)) { $showCom = true; break; }
+  if (!$showCom && !$lim) foreach (com_read()['committees'] as $c) if (com_member($c, $member)) { $showCom = true; break; }
   return '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h($member['name']) . '</strong></p>'
   . (!empty($member['admin']) ? '<a class="acct-item" href="' . h(account_url('admin')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Manage members</a><a class="acct-item" href="' . h(account_url('send-notice')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Send a notice</a>' : '')
   . ('<a class="acct-item" href="' . h(account_url('ballots')) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 17V9h12v8M9 9V4h6v5M10 13l1.5 1.5L14 12"/></svg>Ballots</a>')

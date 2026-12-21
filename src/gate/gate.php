@@ -25,6 +25,17 @@ if (!$member) {
   exit('Sign in required.');
 }
 
+// Restricted owners: listed pages and data only. Document files once an administrator approves a request.
+if (is_limited($member) && $rel !== null) {
+  $ok = $ext === 'html' ? in_array($rel, LIMITED_PAGES, true) : (in_array($rel, LIMITED_FILES, true) || (strpos($rel, 'docs/') === 0 && limited_has_doc($member, $rel)));
+  if (!$ok) {
+    if ($ext === 'html') redirect(portal_url('index.html'));
+    http_response_code(403);
+    header('Cache-Control: no-store');
+    exit('Not available on this account.');
+  }
+}
+
 $types = ['html' => 'text/html; charset=utf-8', 'json' => 'application/json', 'pdf' => 'application/pdf', 'webp' => 'image/webp',
   'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'txt' => 'text/plain; charset=utf-8', 'csv' => 'text/csv; charset=utf-8',
   'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
@@ -56,6 +67,7 @@ header('Cache-Control: private, no-store');
 $panel = account_panel($member);
 $html = str_replace('<!--account-->', $panel, file_get_contents($file));
 $html = preg_replace('#<a class="nav-signout".*?</a>#s', '', $html);
+$html = access_html($html, $member);
 $note = flash();
 $html = str_replace('<!--flash-->', $note ? '<div class="toast">' . $note . '</div>' : '', $html);
 echo $html;
