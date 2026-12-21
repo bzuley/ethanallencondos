@@ -110,7 +110,15 @@ $html = flash() . '<section class="admin-sec"><h2>Notifications on this device</
     say(ios && !standalone ? "On iPhone and iPad, add the app to your home screen first, then open it from there and come back to this page." : "This browser can’t receive notifications.");
     return;
   }
-  if (Notification.permission === "denied") { say("Notifications are blocked for this site in your browser or phone settings. Allow them there, then reload this page."); return; }
+  // If blocked, check again when the person comes back from their settings, so no reload is needed.
+  if (Notification.permission === "denied") {
+    say("Your phone or browser is blocking notifications from this site. Turn them on in its settings, then come back here.");
+    var recheck = function () { if (Notification.permission !== "denied") { document.removeEventListener("visibilitychange", recheck); window.removeEventListener("focus", recheck); start(); } };
+    document.addEventListener("visibilitychange", recheck); window.addEventListener("focus", recheck);
+    return;
+  }
+  start();
+  function start() {
   navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
     reg.pushManager.getSubscription().then(function (sub) {
       if (sub) post({ action: "subscribe", endpoint: sub.endpoint, p256dh: b64(sub.getKey("p256dh")), auth: b64(sub.getKey("auth")) });
@@ -126,7 +134,7 @@ $html = flash() . '<section class="admin-sec"><h2>Notifications on this device</
             show(sub);
           });
         });
-      }).catch(function () { say("Something went wrong. Reload the page and try again."); });
+      }).catch(function () { say("Something went wrong. Please try again."); });
     });
     off.addEventListener("click", function () {
       reg.pushManager.getSubscription().then(function (sub) {
@@ -139,6 +147,7 @@ $html = flash() . '<section class="admin-sec"><h2>Notifications on this device</
       post({ action: "test" }).then(function (r) { say(r.sent ? "Test sent. It should arrive in a few seconds." : "The test could not be delivered. Turn notifications off and on again."); });
     });
   });
+  }
 })();
 </script>';
 
