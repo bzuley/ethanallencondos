@@ -23,9 +23,22 @@ if (isset($_GET['key'])) json_out(['key' => vapid_public_b64(), 'csrf' => csrf()
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $action = (string) ($_POST['action'] ?? '');
-  if (in_array($action, ['subscribe', 'unsubscribe', 'test'], true)) {
+  if (in_array($action, ['subscribe', 'unsubscribe', 'test', 'ack'], true)) {
     start_session();
     if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'])) json_out(['error' => 'Reload the page and try again.'], 400);
+    // A notice acknowledged in To do. Kept on the account, so it clears on every device.
+    if ($action === 'ack') {
+      $nid = (string) ($_POST['id'] ?? '');
+      if (!preg_match('/^[a-zA-Z0-9_-]{1,40}$/', $nid)) json_out(['error' => 'Unknown notice.'], 400);
+      db_update(function (&$db) use ($me, $nid) {
+        $i = find_member($db, 'id', $me['id']);
+        if ($i === null) return;
+        $a = $db['members'][$i]['acked'] ?? [];
+        if (!in_array($nid, $a, true)) $a[] = $nid;
+        $db['members'][$i]['acked'] = array_slice($a, -200);
+      });
+      json_out(['ok' => true]);
+    }
     $endpoint = (string) ($_POST['endpoint'] ?? '');
     if ($action === 'subscribe') {
       $p256dh = b64u_dec($_POST['p256dh'] ?? '');

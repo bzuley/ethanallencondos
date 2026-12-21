@@ -15,7 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!preg_match('/^[a-z0-9-]+\.html(#[a-z0-9-]+)?$/', $page)) $page = 'index.html';
   if (!throttled('notice:' . $me['id'], 20, 3600)) {
     db_update(function (&$db) use ($me) { throttle_add($db, 'notice:' . $me['id'], 3600); });
-    [$devices, $members] = push_send($cat, $title, $body, portal_url($page));
+    // Logged with its message, so every member also sees it in To do on the dashboard.
+    [$devices, $members] = push_send($cat, $title, $body, portal_url($page), null, ['notice' => true, 'id' => new_id(), 'body' => $body, 'url' => portal_url($page)]);
     flash("Sent to $members member" . ($members === 1 ? '' : 's') . '.');
   } else {
     flash('Too many notices in the last hour. Try again later.');
@@ -53,7 +54,7 @@ $html = flash() . '<section class="admin-sec"><h2>New notice</h2>
   <label for="page">Opens this page when tapped</label><select id="page" name="page">' . $popts . '</select>
   <button class="btn" type="submit">Send notice</button>
 </form>
-<p class="soft">Numbers show members who have notifications turned on for that kind of notice. Urgent notices go to everyone with notifications turned on.</p></section>
+<p class="soft">Every notice also shows in each member’s To do list for 30 days. Numbers show members who have phone notifications turned on for that kind of notice. Urgent notices go to every phone with notifications turned on.</p></section>
 <section class="admin-sec"><h2>Recent notices</h2>' . ($log ?: '<p class="soft">None sent yet.</p>') . '</section>';
 
-page('Send a notice', $html, 200, 'Send a notification to members’ phones.');
+page('Send a notice', $html, 200, 'Send a notice to members’ phones and their To do list.');

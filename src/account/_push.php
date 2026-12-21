@@ -137,7 +137,7 @@ function push_send_one($sub, $payload, $ttl = 86400) {
 
 // Sends to every device of every active member who chose $cat (or to one member only).
 // Devices the push service reports as gone are removed. Returns [devices reached, members reached].
-function push_send($cat, $title, $body, $url, $onlyMember = null) {
+function push_send($cat, $title, $body, $url, $onlyMember = null, $logExtra = []) {
   $db = db_read();
   $active = [];
   foreach ($db['members'] as $m) {
@@ -154,10 +154,10 @@ function push_send($cat, $title, $body, $url, $onlyMember = null) {
     if ($code >= 200 && $code < 300) { $sent++; $members[$s['m']] = true; }
     elseif ($code === 404 || $code === 410) $gone[] = $s['endpoint'];
   }
-  if ($gone || $onlyMember === null) push_update(function (&$d) use ($gone, $cat, $title, $sent, $members, $onlyMember) {
+  if ($gone || $onlyMember === null) push_update(function (&$d) use ($gone, $cat, $title, $sent, $members, $onlyMember, $logExtra) {
     $d['subs'] = array_values(array_filter($d['subs'], function ($s) use ($gone) { return !in_array($s['endpoint'], $gone, true); }));
     if ($onlyMember === null) {
-      array_unshift($d['log'], ['t' => date('c'), 'cat' => $cat, 'title' => $title, 'devices' => $sent, 'members' => count($members)]);
+      array_unshift($d['log'], ['t' => date('c'), 'cat' => $cat, 'title' => $title, 'devices' => $sent, 'members' => count($members)] + $logExtra);
       $d['log'] = array_slice($d['log'], 0, 50);
     }
   });

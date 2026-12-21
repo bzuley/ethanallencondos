@@ -134,7 +134,7 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [] }, { documents = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [], notices = [], csrf = "" }, { documents = [] }]) => {
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
     const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
     let seen = [];
@@ -145,6 +145,7 @@
       .sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
     // Grouped, each with how many are left. Messages count every unread message.
     const groups = [
+      ["Notices", notices.map((x) => [esc(x.url), esc(x.title), esc(x.when) + " · " + esc(x.body), null, 1, x.id])],
       ["Ballots", ballots.filter((x) => !x.voted).map((x) => [esc(x.url), esc(x.title), `Vote by ${esc(x.deadline)} Eastern` + (optedIn ? "" : " · Paper ballot unless you choose email or app")])],
       ["Surveys", surveys.map((x) => [x.url, esc(x.title), `Closes ${esc(x.deadline)}. Answers are counted without names.`])],
       ["Messages", committees.map((c) => [c.url, esc(c.name), `${c.n} new message${c.n === 1 ? "" : "s"}`, null, c.n])],
@@ -160,7 +161,10 @@
     // A row of types with their numbers. Tapping one opens its items as cards.
     el.innerHTML = `<span class="glance-label">To do</span><div class="todo-types">` + groups.map(([label, , n], i) =>
       `<button type="button" class="todo-type" aria-expanded="false" aria-controls="todo-${i}"><b>${n}</b><span>${label}</span></button>`).join("") + `</div>`
-      + groups.map(([, items], i) => `<div class="todo-cards" id="todo-${i}" hidden>` + items.map(([u, t, d, doc]) => `<a class="ob-item" href="${u}"${doc ? ` data-doc="${esc(doc)}"` : ""}><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("") + `</div>`).join("");
+      + groups.map(([, items], i) => `<div class="todo-cards" id="todo-${i}" hidden>` + items.map(([u, t, d, doc, , nid]) => nid
+        // A notice: acknowledge it with Got it. Open goes to its page and counts as acknowledged too.
+        ? `<div class="ob-item push-ask" data-notice="${esc(nid)}"><strong>${t}</strong><span>${d}</span><p class="btn-row"><button type="button" class="btn" data-ack>Got it</button>${/\/portal\/(index\.html)?$/.test(u) ? "" : `<a class="btn btn-ghost" href="${u}" data-ack>Open</a>`}</p></div>`
+        : `<a class="ob-item" href="${u}"${doc ? ` data-doc="${esc(doc)}"` : ""}><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("") + `</div>`).join("");
     el.querySelectorAll(".todo-type").forEach((btn) => btn.addEventListener("click", () => {
       const open = btn.getAttribute("aria-expanded") !== "true";
       el.querySelectorAll(".todo-type").forEach((x) => { x.setAttribute("aria-expanded", "false"); $(x.getAttribute("aria-controls")).hidden = true; });
@@ -168,6 +172,20 @@
       $(btn.getAttribute("aria-controls")).hidden = !open;
     }));
     el.addEventListener("click", (e) => {
+      const ack = e.target.closest("[data-ack]");
+      if (ack) {
+        const card = ack.closest("[data-notice]"), f = new FormData();
+        f.append("csrf", csrf); f.append("action", "ack"); f.append("id", card.dataset.notice);
+        fetch("../account/notifications", { method: "POST", body: f, credentials: "same-origin", keepalive: true }).catch(() => {});
+        if (ack.tagName !== "BUTTON") return;
+        // Take the card away and lower the count. The Notices type goes once none are left.
+        const list = card.parentElement, tile = el.querySelector(`[aria-controls="${list.id}"]`);
+        card.remove();
+        const left = list.querySelectorAll("[data-notice]").length;
+        if (left) tile.querySelector("b").textContent = left;
+        else { tile.remove(); list.remove(); if (!el.querySelector(".todo-type")) el.hidden = true; }
+        return;
+      }
       const a = e.target.closest("[data-doc]");
       if (!a) return;
       seen.push(a.dataset.doc);
