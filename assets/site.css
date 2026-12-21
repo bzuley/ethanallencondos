@@ -1082,4 +1082,4 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .bamt small{display:block;font-size:.75rem;font-weight:500;color:var(--soft)}
 .bline .glance-d{margin-top:14px}
 .bars.pct .v strong{font-size:1.05rem}
-.bars.pct .v small{color:var(--soft)}
+.bars.pct .fill{display:flex;align-items:center;justify-content:flex-end;padding-right:10px;box-sizing:border-box;color:#fff;font-size:.8125rem;font-weight:700}
