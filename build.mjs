@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 // in custom properties resolve against assets/site.css, hence "img/...").
 const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
-  "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "reserves.html": "stone-tower", "maintenance.html": "winter-sunset-snow", "participation.html": "daylilies",
+  "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "reserves.html": "stone-tower", "maintenance.html": "winter-sunset-snow", "participation.html": "orange-lilies",
   "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "golden-beech", "first-week.html": "robin",
 };
