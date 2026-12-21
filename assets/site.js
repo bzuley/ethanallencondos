@@ -90,26 +90,51 @@
     }).catch(() => fail(out, "The search index"));
   }
 
-  // Dashboard: open ballots at the top, from the member account system. Hidden when there are none.
-  if ($("openBallots")) getJSON("../account/ballots?open=1").then(({ ballots, optedIn, ballotChosen, pushOn, agendaPending, surveys = [], committees = [] }) => {
-    // To do: account steps that drop off the list once done.
-    const todo = [
-      ...surveys.map((s) => [s.url, `Answer the survey: ${esc(s.title)}`, `Closes ${esc(s.deadline)}. Answers are counted without names.`]),
-      ...committees.map((c) => [c.url, `New messages in ${esc(c.name)}`, `${c.n} new message${c.n === 1 ? "" : "s"}`]),
-      agendaPending > 0 && ["issues?show=agenda", "Review agenda requests", `${agendaPending} agenda request${agendaPending === 1 ? "" : "s"} in the Owner Forum waiting for EACA Board review`],
-      !pushOn && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
-      !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
-    ].filter(Boolean);
-    if (todo.length && $("todo")) {
-      $("todo").innerHTML = `<p class="ob-label">To do</p>` + todo.map(([u, t, d]) => `<a class="ob-item" href="${u}"><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("");
-      $("todo").hidden = false;
-    }
-    if (!ballots || !ballots.length) return;
-    const el = $("openBallots");
-    el.innerHTML = `<p class="ob-label">Open ${ballots.length === 1 ? "ballot" : "ballots"}</p>` + ballots.map((b) => `<a class="ob-item" href="${esc(b.url)}"><strong>${esc(b.title)}</strong><span>${b.voted ? "Your ballot was received" : `Vote by ${esc(b.deadline)} Eastern`}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("")
-      + (optedIn ? "" : `<p class="ob-note">To vote here, choose email or app notification on the Ballots page. Otherwise EACA will deliver your ballot on paper.</p>`);
+  // Dashboard: one To do list. Ballots, surveys, messages, new documents and account steps. Each drops off once done.
+  if ($("todo")) Promise.all([
+    getJSON("../account/ballots?open=1").catch(() => ({})),
+    getJSON("data/documents.json").catch(() => ({ documents: [] })),
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [] }, { documents = [] }]) => {
+    const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
+    const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem("seenDocs") || "[]"); } catch (e) {}
+    // New = posted in the last 30 days and dated in the last 60, so older records added to the library don't show. Newest 3.
+    const old = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+    const newDocs = documents.filter((d) => d.file && d.added >= since && (d.date || "") >= old && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file))
+      .sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
+    // Grouped, each with how many are left. Messages count every unread message.
+    const groups = [
+      ["Ballots", ballots.filter((x) => !x.voted).map((x) => [esc(x.url), esc(x.title), `Vote by ${esc(x.deadline)} Eastern` + (optedIn ? "" : " · Paper ballot unless you choose email or app")])],
+      ["Surveys", surveys.map((x) => [x.url, esc(x.title), `Closes ${esc(x.deadline)}. Answers are counted without names.`])],
+      ["Messages", committees.map((c) => [c.url, esc(c.name), `${c.n} new message${c.n === 1 ? "" : "s"}`, null, c.n])],
+      ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category), d.file])],
+      ["EACA Board review", agendaPending > 0 ? [["issues?show=agenda", "Agenda requests", `In the Owner Forum waiting for EACA Board review`, null, agendaPending]] : []],
+      ["Account setup", [
+        !pushOn && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
+        !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
+      ].filter(Boolean)],
+    ].map(([label, items]) => [label, items, items.reduce((n, x) => n + (x[4] || 1), 0)]).filter(([, items]) => items.length);
+    if (!groups.length) return;
+    const el = $("todo");
+    // A row of types with their numbers. Tapping one opens its items as cards.
+    el.innerHTML = `<span class="glance-label">To do</span><div class="todo-types">` + groups.map(([label, , n], i) =>
+      `<button type="button" class="todo-type" aria-expanded="false" aria-controls="todo-${i}"><b>${n}</b><span>${label}</span></button>`).join("") + `</div>`
+      + groups.map(([, items], i) => `<div class="todo-cards" id="todo-${i}" hidden>` + items.map(([u, t, d, doc]) => `<a class="ob-item" href="${u}"${doc ? ` data-doc="${esc(doc)}"` : ""}><strong>${t}</strong><span>${d}</span><span class="ob-go" aria-hidden="true">→</span></a>`).join("") + `</div>`).join("");
+    el.querySelectorAll(".todo-type").forEach((btn) => btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      el.querySelectorAll(".todo-type").forEach((x) => { x.setAttribute("aria-expanded", "false"); $(x.getAttribute("aria-controls")).hidden = true; });
+      btn.setAttribute("aria-expanded", String(open));
+      $(btn.getAttribute("aria-controls")).hidden = !open;
+    }));
+    el.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-doc]");
+      if (!a) return;
+      seen.push(a.dataset.doc);
+      try { localStorage.setItem("seenDocs", JSON.stringify(seen.slice(-200))); } catch (e) {}
+    });
     el.hidden = false;
-  }).catch(() => {});
+  });
 
   // Document library (documents.html), and "recent additions" on the home page
   // Closed ballots are added from the member account system as soon as they close.
@@ -194,12 +219,13 @@
       location: e.location || "", details: [e.notes, "Listed on ethanallencondos.org"].filter(Boolean).join("\n"),
     });
   };
-  if ($("calendarList") || $("upcoming") || $("nextAnnual") || $("nextMeeting")) getJSON("data/calendar.json").then(({ events, recurring }) => {
+  if ($("calendarList") || $("upcoming") || $("gNext") || $("nextAnnual") || $("nextMeeting")) getJSON("data/calendar.json").then(({ events, recurring }) => {
     const today = todayStr();
     const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}${gcal(e) ? `<a class="cal-icon ev-cal" href="${esc(gcal(e))}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></a>` : ""}</div></li>`;
     const future = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
     if ($("nextAnnual")) { const n = future.find((e) => e.type === "Annual meeting"); $("nextAnnual").innerHTML = n ? `<ul class="events" style="list-style:none;padding:0">${li(n)}</ul>` : `<p class="missing">The next annual meeting date has not been announced.</p>`; }
     if ($("nextMeeting")) $("nextMeeting").innerHTML = future.length ? `<p class="nm-label">Next meeting</p><ul class="events" style="list-style:none;padding:0;margin:0">${li(future[0])}</ul>` : `<p class="missing">The next meeting date has not been announced.</p>`;
+    if ($("gNext")) { const n = future[0]; $("gNext").innerHTML = n ? `<span class="glance-big">${esc(new Date(n.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}</span><span class="glance-list"><span>${esc(n.title)}</span><small>${esc([n.time, n.location].filter(Boolean).join(" · "))}</small></span>${gcal(n) ? `<a class="glance-more" href="${esc(gcal(n))}" target="_blank" rel="noopener">Add to Google Calendar <span aria-hidden="true">→</span></a>` : ""}` : `<p class="missing">The next meeting date has not been announced.</p>`; }
     if ($("upcoming")) $("upcoming").innerHTML = future.length ? `<ul class="events" style="list-style:none;padding:0">${future.slice(0, 4).map(li).join("")}</ul>` : `<p class="missing">No upcoming meeting dates have been published or confirmed.</p>`;
     if (!$("calendarList")) return;
     const typeSel = $("calType");
@@ -212,7 +238,7 @@
     };
     typeSel.addEventListener("change", draw); draw();
     if ($("recurring")) $("recurring").innerHTML = recurring.length ? `<ul>${recurring.map((r) => `<li><strong>${esc(r.title)}</strong>: ${esc(r.schedule)}${r.source ? ` <small class="cite">Source: ${esc(r.source)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="missing">No recurring schedules (trash, recycling, snow removal, regular EACA Board meetings) have been confirmed yet.</p>`;
-  }).catch(() => { fail($("calendarList"), "The calendar"); fail($("upcoming"), "Upcoming meetings"); });
+  }).catch(() => { fail($("calendarList"), "The calendar"); fail($("upcoming"), "Upcoming meetings"); fail($("gNext"), "The next meeting"); });
 
   // Contacts and board (contact.html, governance.html)
   // Dashboard: a link like index.html#payments opens that expandable section.

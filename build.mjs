@@ -45,7 +45,7 @@ const navHtml = (prefix, here) => PORTAL_NAV.map((x) => {
 }).join("");
 // Dashboard tiles: the same five topics, with their pages listed.
 const topicTiles = () => '<div class="topics">\n' + PORTAL_NAV.filter((x) => !Array.isArray(x)).map((x) =>
-  `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3><ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`).join("\n") + "\n</div>";
+  `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3>${x.icon === "rules" ? '<div class="topic-board"><span class="glance-label">EACA Board</span><div id="gBoard" class="glance-list">…</div></div>' : ""}<ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`).join("\n") + "\n</div>";
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
