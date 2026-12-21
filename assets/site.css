@@ -18,11 +18,11 @@ html{font-size:calc(100% * var(--scale,1))}
   --radius:18px;
   --max:1120px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#8f88dc;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#34306e;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}}
-:root[data-theme=dark]{--eaca-t:#8f88dc;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+:root[data-theme=dark]{--eaca-t:#34306e;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}
@@ -109,9 +109,9 @@ body.public main{padding-top:0}
 .missing{display:block;border:1px dashed color-mix(in srgb,var(--soft) 60%,transparent);border-radius:12px;padding:10px 14px;color:var(--soft);font-size:0.9375rem;margin:10px 0;background:var(--panel)}
 .missing::before{content:"Not yet available: ";font-weight:700}
 .label{display:inline-block;font-size:0.7812rem;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
-.law{background:var(--vt);color:#fff}.town{background:#dbeafe;color:#1e3a8a}.doc{background:var(--eaca);color:#f4eddf}.practice{background:#fef3c7;color:#78350f}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .town{background:#1e3a8a;color:#dbeafe}:root:not([data-theme=light]) .practice{background:#78350f;color:#fef3c7}}
-:root[data-theme=dark] .town{background:#1e3a8a;color:#dbeafe}:root[data-theme=dark] .practice{background:#78350f;color:#fef3c7}
+.law{background:var(--vt);color:#fff}.town{background:#1e3a8a;color:#dbeafe}.doc{background:var(--eaca);color:#f4eddf}.practice{background:#78350f;color:#fef3c7}
+
+
 .key{font-size:0.875rem;color:var(--soft);margin:8px 0 20px}
 section{margin-top:clamp(48px,7vw,80px)}
 section > h2::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--grad);margin-bottom:14px}
@@ -1100,3 +1100,7 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .survey-bar .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.survey-bar .bar i{display:block;height:100%;background:var(--accent)}
 .survey-bar strong{text-align:right}
 .survey-text{padding-left:1.1em}.survey-text li{margin:0 0 8px}
+
+/* EACA and Upper Tier in dark theme: the app icon's purple and cream */
+:root[data-theme=dark] .eaca-card,:root[data-theme=dark] .flow-ut .flow-who,:root[data-theme=dark] .flow-board .flow-who{background:var(--eaca);border-color:var(--eaca);color:#f4eddf}:root[data-theme=dark] .eaca-card h3,:root[data-theme=dark] .eaca-card .mt-k,:root[data-theme=dark] .flow-ut .flow-who strong,:root[data-theme=dark] .flow-board .flow-who strong{color:#f4eddf}:root[data-theme=dark] .eaca-card .mt-head svg{stroke:#f4eddf}:root[data-theme=dark] .eaca-card .cite,:root[data-theme=dark] .eaca-card .mt-sub,:root[data-theme=dark] .flow-ut .flow-who .cite,:root[data-theme=dark] .flow-board .flow-who .cite{color:rgba(244,237,223,.75)}:root[data-theme=dark] .eaca-card li{border-top-color:rgba(244,237,223,.18)}:root[data-theme=dark] .eaca-card a,:root[data-theme=dark] .flow-ut .flow-who a,:root[data-theme=dark] .flow-board .flow-who a{color:#f4eddf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .eaca-card,:root:not([data-theme=light]) .flow-ut .flow-who,:root:not([data-theme=light]) .flow-board .flow-who{background:var(--eaca);border-color:var(--eaca);color:#f4eddf}:root:not([data-theme=light]) .eaca-card h3,:root:not([data-theme=light]) .eaca-card .mt-k,:root:not([data-theme=light]) .flow-ut .flow-who strong,:root:not([data-theme=light]) .flow-board .flow-who strong{color:#f4eddf}:root:not([data-theme=light]) .eaca-card .mt-head svg{stroke:#f4eddf}:root:not([data-theme=light]) .eaca-card .cite,:root:not([data-theme=light]) .eaca-card .mt-sub,:root:not([data-theme=light]) .flow-ut .flow-who .cite,:root:not([data-theme=light]) .flow-board .flow-who .cite{color:rgba(244,237,223,.75)}:root:not([data-theme=light]) .eaca-card li{border-top-color:rgba(244,237,223,.18)}:root:not([data-theme=light]) .eaca-card a,:root:not([data-theme=light]) .flow-ut .flow-who a,:root:not([data-theme=light]) .flow-board .flow-who a{color:#f4eddf}}
