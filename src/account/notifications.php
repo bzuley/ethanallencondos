@@ -61,7 +61,7 @@ foreach (NOTIFY_CATS as $k => [$label, $desc, $always]) {
   $list .= '<label class="check notify-cat"><input type="checkbox" name="cat[]" value="' . $k . '"' . (in_array($k, $cats, true) ? ' checked' : '') . ($always ? ' checked disabled' : '') . '><span><strong>' . h($label) . '</strong><small>' . h($desc) . '</small></span></label>';
 }
 
-$html = flash() . '<section class="admin-sec"><h2>This device</h2>
+$html = flash() . '<section class="admin-sec"><h2>Notifications on this device</h2>
 <div class="form-card" id="pushCard" data-key="' . h(vapid_public_b64()) . '" data-csrf="' . h(csrf()) . '">
   <p id="pushStatus">Checking this device…</p>
   <p class="btn-row"><button class="btn" type="button" id="pushOn" hidden>Turn on notifications</button> <button class="btn btn-ghost" type="button" id="pushTest" hidden>Send a test</button> <button class="btn btn-ghost" type="button" id="pushOff" hidden>Turn off on this device</button></p>
@@ -70,6 +70,18 @@ $html = flash() . '<section class="admin-sec"><h2>This device</h2>
 <section class="admin-sec"><h2>What to notify me about</h2>
 <form class="form-card" method="post" action="notifications">' . csrf_field() . $list . '
   <button class="btn" type="submit">Save choices</button>
+</form></section>
+<section class="admin-sec" id="pw"><h2>Password</h2>
+<form class="form-card" method="post" action="password">' . csrf_field() . '
+  <input type="email" name="username" autocomplete="username" value="' . h($me['email']) . '" hidden>
+  <label for="current">Current password</label>
+  <input id="current" name="current" type="password" autocomplete="current-password" required>
+  <label for="password">New password</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" minlength="' . MIN_PASSWORD . '" required aria-describedby="pwhint">
+  <p class="hint" id="pwhint">At least ' . MIN_PASSWORD . ' characters.</p>
+  <label for="confirm">Type the new password again</label>
+  <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="' . MIN_PASSWORD . '" required>
+  <button class="btn" type="submit">Change password</button>
 </form></section>
 <script>
 (function () {
@@ -129,4 +141,4 @@ $html = flash() . '<section class="admin-sec"><h2>This device</h2>
 })();
 </script>';
 
-page('Notifications', $html, 200, 'Choose what you want to hear about, and turn notifications on for this device.');
+page('Settings', $html, 200, 'Notifications and your password.');

@@ -3,6 +3,7 @@ require __DIR__ . '/_lib.php';
 
 $m = require_member();
 $error = '';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect(account_url('notifications') . '#pw');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $cur = (string) ($_POST['current'] ?? '');
