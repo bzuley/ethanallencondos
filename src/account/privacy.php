@@ -9,7 +9,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <li><strong>Notifications:</strong> for each device where you turn them on, the address the browser gives for sending notifications and a short description of the browser.</li>
 <li><strong>Ballots:</strong> for each ballot returned, the owner’s name, unit, answers, the time and a receipt number. These also go into the ballot change log.</li>
 <li><strong>Email voters:</strong> the name, unit and email of owners the EACA Board adds to vote by email, and the date each accepted the agreement.</li>
-<li><strong>Owner Forum:</strong> posts and comments show the poster’s first name and home number, like “Ethan 1114B,” to signed-in members. Posts and comments from before December 21, 2026 stay anonymous. Thumbs up and down show totals only, and the votes are stored under coded identifiers, not names. If you ignore an issue, that is stored the same way.</li>
+<li><strong>Owner Forum:</strong> posts and comments show the poster’s first name and unit number, like “Ethan 1114B,” to signed-in members. Posts and comments from before December 21, 2026 stay anonymous. Thumbs up and down show totals only, and the votes are stored under coded identifiers, not names. If you ignore an issue, that is stored the same way.</li>
 <li><strong>Committees:</strong> each committee’s name, purpose and members, its messages with the writer’s name and time, and its documents with who added them.</li>
 <li><strong>Surveys:</strong> your answers, kept without your name. A separate coded list records that you answered, so you can answer only once.</li>
 <li><strong>Corrections:</strong> what you write, the page, your name and email, and any screenshot you attach.</li>
@@ -21,7 +21,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <li><strong>The site administrator</strong> can see account information, ballot records, the email voter list and corrections.</li>
 <li><strong>EACA Board members</strong> can see ballot records, the email voter list, the ballot change log, every committee’s messages and documents, and survey results, which have no names.</li>
 <li><strong>Committee members</strong> can see their committee’s messages and documents. Every signed-in member can see each committee’s name, purpose and members.</li>
-<li><strong>Other members</strong> see only your first name and home number, on your posts, comments and committees. They can’t see the rest of your information. Ballot results show totals, not names.</li>
+<li><strong>Other members</strong> see only your first name and unit number, on your posts, comments and committees. They can’t see the rest of your information. Ballot results show totals, not names.</li>
 <li><strong>Owners</strong> may ask to inspect ballot records, because they are EACA records. · 27A V.S.A. § 3-118</li>
 </ul></section>
 
