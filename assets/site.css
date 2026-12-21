@@ -7,8 +7,8 @@ html{font-size:calc(100% * var(--scale,1))}
   color-scheme:light dark;
   --bg:#eef1ef; --ink:#0c1611; --soft:#3f4c44; --line:#d2d9d4; --panel:#e2e7e3;
   --accent:#1f6f5c; --brick:#b4472f; --hl:#fff3c4;
-  /* Color meanings: yellow = attention · mint = links at the end of a section · Vermont Green (Pantone 356 C) = Vermont law · red-orange = watch out, a little more orange = property management */
-  --vt:#007a33; --watch:#c8553d; --pma-c:#d36b3c;
+  /* Color meanings: yellow = attention · mint = links at the end of a section · Vermont Green (Pantone 356 C) = Vermont law · app icon purple = EACA documents · red-orange = watch out, a little more orange = property management */
+  --vt:#007a33; --eaca:#34306e; --eaca-t:#34306e; --watch:#c8553d; --pma-c:#d36b3c;
   /* Signature gradients */
   --grad:linear-gradient(135deg,#0f3d2e 0%,#1f6f5c 48%,#2c4f86 100%);
   --grad-dark:linear-gradient(170deg,#0b1511 0%,#102a1f 45%,#1a2444 100%);
@@ -18,11 +18,11 @@ html{font-size:calc(100% * var(--scale,1))}
   --radius:18px;
   --max:1120px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--eaca-t:#8f88dc;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}}
-:root[data-theme=dark]{--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
+:root[data-theme=dark]{--eaca-t:#8f88dc;--bg:#0d1411;--ink:#e7eee9;--soft:#a3b2a9;--line:#22302a;--panel:#131d18;--accent:#6fd3b1;--hl:#4a3f12;
     --grad-soft:linear-gradient(120deg,#12231c 0%,#151c2d 55%,#24171a 100%);
     --grad-warm:linear-gradient(90deg,#3a2f14 0%,#3a1f22 50%,#1c2742 100%);
     --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}
@@ -109,9 +109,9 @@ body.public main{padding-top:0}
 .missing{display:block;border:1px dashed color-mix(in srgb,var(--soft) 60%,transparent);border-radius:12px;padding:10px 14px;color:var(--soft);font-size:0.9375rem;margin:10px 0;background:var(--panel)}
 .missing::before{content:"Not yet available: ";font-weight:700}
 .label{display:inline-block;font-size:0.7812rem;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
-.law{background:var(--vt);color:#fff}.town{background:#dbeafe;color:#1e3a8a}.doc{background:#e3e1f3;color:#34306e}.practice{background:#fef3c7;color:#78350f}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .town{background:#1e3a8a;color:#dbeafe}:root:not([data-theme=light]) .doc{background:#34306e;color:#e3e1f3}:root:not([data-theme=light]) .practice{background:#78350f;color:#fef3c7}}
-:root[data-theme=dark] .town{background:#1e3a8a;color:#dbeafe}:root[data-theme=dark] .doc{background:#34306e;color:#e3e1f3}:root[data-theme=dark] .practice{background:#78350f;color:#fef3c7}
+.law{background:var(--vt);color:#fff}.town{background:#dbeafe;color:#1e3a8a}.doc{background:var(--eaca);color:#f4eddf}.practice{background:#fef3c7;color:#78350f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .town{background:#1e3a8a;color:#dbeafe}:root:not([data-theme=light]) .practice{background:#78350f;color:#fef3c7}}
+:root[data-theme=dark] .town{background:#1e3a8a;color:#dbeafe}:root[data-theme=dark] .practice{background:#78350f;color:#fef3c7}
 .key{font-size:0.875rem;color:var(--soft);margin:8px 0 20px}
 section{margin-top:clamp(48px,7vw,80px)}
 section > h2::before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:var(--grad);margin-bottom:14px}
@@ -622,9 +622,9 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .flow-urgent .flow-yes{font-size:.6875rem;font-weight:700;color:var(--t)}
 .flow-owner{--t:#1f8a6b}
 .flow-pma{--t:var(--pma-c)}
-.flow-ut{--t:#7466d0}
+.flow-ut{--t:var(--eaca-t)}
 .flow-town{--t:#2f6fe4}
-.flow-board{--t:#7466d0}
+.flow-board{--t:var(--eaca-t)}
 .missing-inline{font-style:italic}
 @media (max-width:640px){
   .flow-row{grid-template-columns:1fr;margin-bottom:16px}
