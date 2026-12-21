@@ -132,8 +132,7 @@ body.public main{padding-bottom:0}
 .card h3{margin-top:0}
 /* Budgets: one solid card per budget line, planned and spent side by side. */
 .bline{margin:18px 0;padding:18px 20px;border-radius:20px;background:color-mix(in srgb,var(--ink) 5%,transparent);scroll-margin-top:90px}
-.bline h3{margin:0 0 10px}
-.bline .glance-label{display:block;margin:16px 0 4px}
+.bline .bhead h3{margin:0}
 .ledger td:first-child{font-weight:650}
 /* Bylaws Article 4: each position set apart in a solid card. */
 .roles{display:grid;gap:10px;margin:16px 0}
@@ -1078,3 +1077,7 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 #siteNav details[open] summary::after{transform:rotate(225deg)}
 #siteNav details a{padding-left:48px}
 #siteNav > a:not(.nav-signout){min-height:48px;font-weight:650;font-size:1rem}
+.bhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bamt{margin:0;font-size:1.35rem;font-weight:700;text-align:right}
+.bamt small{display:block;font-size:.75rem;font-weight:500;color:var(--soft)}
+.bline .glance-d{margin-top:14px}
