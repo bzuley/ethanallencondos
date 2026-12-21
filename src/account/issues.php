@@ -81,7 +81,7 @@ function view($d, $m) {
     $mine = $x['by'] === who($m, 'i:' . $x['id']);
     $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null,
       'up' => $up, 'down' => $down, 'vote' => $x['votes'][who($m, 'v:' . $x['id'])] ?? 0,
-      'mine' => $mine, 'canDelete' => $mine || $admin, 'comments' => $comments];
+      'mine' => $mine, 'ignored' => !empty($x['ignored'][who($m, 'x:' . $x['id'])]), 'canDelete' => $mine || $admin, 'comments' => $comments];
   }
   return ['issues' => $list, 'csrf' => csrf(), 'admin' => $admin];
 }
@@ -114,6 +114,17 @@ if ($action === 'create') {
     return true;
   });
   if (!$ok) out(['error' => 'Only the person who posted an issue can escalate it.'], 403);
+} elseif ($action === 'ignore') {
+  // Hides an issue for this member only, on every device. Stored under a coded identifier.
+  $on = !empty($_POST['v']);
+  $ok = iss_update(function (&$d) use ($m, $id, $on) {
+    $i = find_issue($d, $id);
+    if ($i === null) return false;
+    $k = who($m, 'x:' . $id);
+    if ($on) $d['issues'][$i]['ignored'][$k] = 1; else unset($d['issues'][$i]['ignored'][$k]);
+    return true;
+  });
+  if (!$ok) out(['error' => 'That issue no longer exists.'], 404);
 } elseif ($action === 'vote') {
   $v = (int) ($_POST['v'] ?? 0);
   if (!in_array($v, [-1, 0, 1], true)) out(['error' => 'Invalid vote.'], 422);
