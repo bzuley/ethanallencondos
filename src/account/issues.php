@@ -60,6 +60,9 @@ function text_block($s, $max) {
   return mb_substr(trim($s), 0, $max);
 }
 
+// What the person posting is looking for. The person who posted can later escalate to a special meeting.
+const GOALS = ['discuss', 'advice', 'agenda', 'special'];
+
 function find_issue($d, $id) {
   foreach ($d['issues'] as $i => $x) if ($x['id'] === $id) return $i;
   return null;
@@ -76,7 +79,7 @@ function view($d, $m) {
       $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'mine' => $c['by'] === who($m, 'c:' . $c['id'])];
     }
     $mine = $x['by'] === who($m, 'i:' . $x['id']);
-    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'],
+    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null,
       'up' => $up, 'down' => $down, 'vote' => $x['votes'][who($m, 'v:' . $x['id'])] ?? 0,
       'mine' => $mine, 'canDelete' => $mine || $admin, 'comments' => $comments];
   }
@@ -95,13 +98,22 @@ $id = (string) ($_POST['id'] ?? '');
 if ($action === 'create') {
   $title = clean($_POST['title'] ?? '', 120);
   $body = text_block($_POST['body'] ?? '', 2000);
+  $goal = in_array($_POST['goal'] ?? '', GOALS, true) ? $_POST['goal'] : 'discuss';
   if ($title === '' || $body === '') out(['error' => 'Add a title and an explanation.'], 422);
   if (throttled('issue:' . $m['id'], 5, 86400)) out(['error' => 'You can post up to 5 issues a day. Please try again tomorrow.'], 429);
   db_update(function (&$db) use ($m) { throttle_add($db, 'issue:' . $m['id'], 86400); });
-  iss_update(function (&$d) use ($m, $title, $body) {
+  iss_update(function (&$d) use ($m, $title, $body, $goal) {
     $nid = new_id();
-    $d['issues'][] = ['id' => $nid, 'title' => $title, 'body' => $body, 'created' => date('Y-m-d'), 'by' => who($m, 'i:' . $nid), 'votes' => [], 'comments' => []];
+    $d['issues'][] = ['id' => $nid, 'title' => $title, 'body' => $body, 'goal' => $goal, 'created' => date('Y-m-d'), 'by' => who($m, 'i:' . $nid), 'votes' => [], 'comments' => []];
   });
+} elseif ($action === 'escalate') {
+  $ok = iss_update(function (&$d) use ($m, $id) {
+    $i = find_issue($d, $id);
+    if ($i === null || $d['issues'][$i]['by'] !== who($m, 'i:' . $id)) return false;
+    if (($d['issues'][$i]['goal'] ?? '') !== 'special') { $d['issues'][$i]['goal'] = 'special'; $d['issues'][$i]['escalated'] = date('Y-m-d'); }
+    return true;
+  });
+  if (!$ok) out(['error' => 'Only the person who posted an issue can escalate it.'], 403);
 } elseif ($action === 'vote') {
   $v = (int) ($_POST['v'] ?? 0);
   if (!in_array($v, [-1, 0, 1], true)) out(['error' => 'Invalid vote.'], 422);

@@ -9,6 +9,13 @@
   <input id="issueTitle" name="title" maxlength="120" required placeholder="A short summary">
   <label for="issueBody">Explanation</label>
   <textarea id="issueBody" name="body" rows="4" maxlength="2000" required placeholder="What is the issue, and what would you like to happen?"></textarea>
+  <label for="issueGoal">What are you looking for?</label>
+  <select id="issueGoal" name="goal">
+    <option value="discuss">Discussion</option>
+    <option value="advice">Advice from other owners</option>
+    <option value="agenda">An item on the next meeting agenda</option>
+    <option value="special">Support for a special meeting</option>
+  </select>
   <button type="submit" class="btn">Post issue</button>
   <p id="issueMsg" class="issue-msg" role="status"></p>
 </form>
