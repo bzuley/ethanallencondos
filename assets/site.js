@@ -399,10 +399,10 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
         <div class="issue-main"><span class="goal-tag goal-${esc(x.goal)}">${esc(GOALS[x.goal] || GOALS.discuss)}</span><h3>${esc(x.title)}</h3><div class="issue-body">${para(x.body)}</div><button type="button" class="link-btn read-more" data-more hidden>${more.has(x.id) ? "Show less" : "Read more"}</button>
         ${x.goal === "special" ? specialNote : ""}
         <p class="issue-meta">Posted ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""}${x.escalated ? ` · escalated ${date(x.escalated)}` : ""}${x.mine && x.goal !== "special" ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
-        <div class="issue-votes">
+${x.goal === "discuss" ? "" : `        <div class="issue-votes">
           <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
           <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
-        </div>
+        </div>`}
         <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
           <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : c.name ? esc(c.name) : "Anonymous"} · ${date(c.created)}${c.mine ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Delete</button>` : (state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Remove</button>` : "")}</p></li>`).join("")}</ul>
           <form class="comment-form"><label class="sr" for="c-${esc(x.id)}">Add a comment</label><textarea id="c-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add a comment"></textarea><button type="submit" class="btn">Comment</button></form>

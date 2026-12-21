@@ -131,12 +131,12 @@ if ($action === 'create') {
   if (!in_array($v, [-1, 0, 1], true)) out(['error' => 'Invalid vote.'], 422);
   $ok = iss_update(function (&$d) use ($m, $id, $v) {
     $i = find_issue($d, $id);
-    if ($i === null) return false;
+    if ($i === null || ($d['issues'][$i]['goal'] ?? 'discuss') === 'discuss') return false;
     $k = who($m, 'v:' . $id);
     if ($v === 0) unset($d['issues'][$i]['votes'][$k]); else $d['issues'][$i]['votes'][$k] = $v;
     return true;
   });
-  if (!$ok) out(['error' => 'That issue no longer exists.'], 404);
+  if (!$ok) out(['error' => 'Discussion posts don’t take votes.'], 404);
 } elseif ($action === 'comment') {
   $text = text_block($_POST['text'] ?? '', 1000);
   if ($text === '') out(['error' => 'Write a comment first.'], 422);
