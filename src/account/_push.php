@@ -11,6 +11,8 @@ const NOTIFY_CATS = [
   'meetings'    => ['Meeting reminders', 'EACA Board and annual meetings.', false],
   'minutes'     => ['Minutes and agendas', 'When new meeting minutes or agendas are posted.', false],
   'maintenance' => ['Maintenance notices', 'Work on the buildings and grounds, and water or power shutoffs.', false],
+  'surveys'     => ['Surveys', 'When the EACA Board sends a survey.', false],
+  'committees'  => ['Committee messages', 'New messages in committees you serve on.', false],
 ];
 
 function b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }

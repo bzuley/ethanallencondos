@@ -4,6 +4,7 @@
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
 require_once __DIR__ . '/_push.php';
+require_once __DIR__ . '/_groups.php';
 
 $me = require_member();
 $manager = can_manage_ballots($me);
@@ -26,9 +27,14 @@ if (isset($_GET['open'])) {
     $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
     $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']); }));
   }
+  // Surveys this member hasn't answered, and committees with new messages.
+  $surveys = [];
+  foreach (srv_load()['surveys'] as $s) if ($s['status'] === 'open' && !srv_answered($s, $me)) $surveys[] = ['url' => account_url('surveys?id=' . $s['id']), 'title' => $s['title'], 'deadline' => date('M j', $s['deadline'])];
+  $committees = [];
+  foreach (com_read()['committees'] as $c) if (com_member($c, $me) && ($n = com_unread($c, $me))) $committees[] = ['url' => account_url('committees?id=' . $c['id'] . '#chat'), 'name' => $c['name'], 'n' => $n];
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'surveys' => $surveys, 'committees' => $committees], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 

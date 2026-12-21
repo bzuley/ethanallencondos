@@ -91,9 +91,11 @@
   }
 
   // Dashboard: open ballots at the top, from the member account system. Hidden when there are none.
-  if ($("openBallots")) getJSON("../account/ballots?open=1").then(({ ballots, optedIn, ballotChosen, pushOn, agendaPending }) => {
+  if ($("openBallots")) getJSON("../account/ballots?open=1").then(({ ballots, optedIn, ballotChosen, pushOn, agendaPending, surveys = [], committees = [] }) => {
     // To do: account steps that drop off the list once done.
     const todo = [
+      ...surveys.map((s) => [s.url, `Answer the survey: ${esc(s.title)}`, `Closes ${esc(s.deadline)}. Answers are counted without names.`]),
+      ...committees.map((c) => [c.url, `New messages in ${esc(c.name)}`, `${c.n} new message${c.n === 1 ? "" : "s"}`]),
       agendaPending > 0 && ["issues?show=agenda", "Review agenda requests", `${agendaPending} agenda request${agendaPending === 1 ? "" : "s"} in the Owner Forum waiting for EACA Board review`],
       !pushOn && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
       !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
@@ -469,7 +471,7 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
 
   document.addEventListener("submit", function (e) {
     var f = e.target;
-    if (!f.action || f.action.indexOf("logout") < 0) return;
+    const act = f.getAttribute("action") || ""; if (act.indexOf("logout") < 0) return;
     try {
       if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("clear");
       // Signing out also stops notifications on this device.
