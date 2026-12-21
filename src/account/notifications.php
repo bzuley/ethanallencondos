@@ -18,6 +18,9 @@ function allowed_endpoint($url) {
 
 function json_out($a, $code = 200) { http_response_code($code); header('Content-Type: application/json'); header('Cache-Control: no-store'); echo json_encode($a); exit; }
 
+// The dashboard asks for this to turn notifications on with one tap.
+if (isset($_GET['key'])) json_out(['key' => vapid_public_b64(), 'csrf' => csrf()]);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $action = (string) ($_POST['action'] ?? '');
   if (in_array($action, ['subscribe', 'unsubscribe', 'test'], true)) {
@@ -62,16 +65,19 @@ foreach (NOTIFY_CATS as $k => [$label, $desc, $always]) {
   $list .= '<label class="check notify-cat"><input type="checkbox" name="cat[]" value="' . $k . '"' . (in_array($k, $cats, true) ? ' checked' : '') . ($always ? ' checked disabled' : '') . '><span><strong>' . h($label) . '</strong><small>' . h($desc) . '</small></span></label>';
 }
 
-$html = flash() . '<section class="admin-sec"><h2>Notifications on this device</h2>
+$html = flash() . '<div id="phoneOnly" hidden><section class="admin-sec"><h2>Phone notifications</h2>
+<p class="soft">Notifications pop up on your phone, even when the site isn’t open. They don’t change what you see on the website.</p>
 <div class="form-card" id="pushCard" data-key="' . h(vapid_public_b64()) . '" data-csrf="' . h(csrf()) . '">
   <p id="pushStatus">Checking this device…</p>
   <p class="btn-row"><button class="btn" type="button" id="pushOn" hidden>Turn on notifications</button> <button class="btn btn-ghost" type="button" id="pushTest" hidden>Send a test</button> <button class="btn btn-ghost" type="button" id="pushOff" hidden>Turn off on this device</button></p>
-  <p class="soft">Turn notifications on separately on each phone, tablet or computer.</p>
+  <p class="soft">Turn them on separately on each phone.</p>
 </div></section>
-<section class="admin-sec"><h2>What to notify me about</h2>
+<section class="admin-sec"><h2>Which notifications to get</h2>
+<p class="soft">For every phone where notifications are on.</p>
 <form class="form-card" method="post" action="notifications">' . csrf_field() . $list . '
   <button class="btn" type="submit">Save choices</button>
 </form></section>
+</div>
 <section class="admin-sec" id="pw"><h2>Password</h2>
 <form class="form-card" method="post" action="password">' . csrf_field() . '
   <input type="email" name="username" autocomplete="username" value="' . h($me['email']) . '" hidden>
@@ -86,6 +92,10 @@ $html = flash() . '<section class="admin-sec"><h2>Notifications on this device</
 </form></section>
 <script>
 (function () {
+  // Phones only. Other devices see just the password section.
+  var ua = navigator.userAgent;
+  if (!((/iPhone|iPod/.test(ua) || /Android.*Mobile/.test(ua)) && !/OculusBrowser|Quest|VR /.test(ua))) return;
+  document.getElementById("phoneOnly").hidden = false;
   var card = document.getElementById("pushCard"), status = document.getElementById("pushStatus");
   var on = document.getElementById("pushOn"), off = document.getElementById("pushOff"), test = document.getElementById("pushTest");
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -151,4 +161,4 @@ $html = flash() . '<section class="admin-sec"><h2>Notifications on this device</
 })();
 </script>';
 
-page('Settings', $html, 200, 'Notifications and your password.');
+page('Settings', $html, 200, 'Your password, and notifications on your phone.');

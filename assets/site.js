@@ -90,6 +90,46 @@
     }).catch(() => fail(out, "The search index"));
   }
 
+  // Notifications are offered on phones only. Computers, tablets and headsets don't see them.
+  const isPhone = (/iPhone|iPod/.test(navigator.userAgent) || /Android.*Mobile/.test(navigator.userAgent)) && !/OculusBrowser|Quest|VR /.test(navigator.userAgent);
+  // Dashboard: offer notifications with one tap, so nobody has to find them in Settings.
+  if (isPhone && $("pushAsk") && "Notification" in window && "serviceWorker" in navigator && "PushManager" in window) {
+    const box = $("pushAsk");
+    const b64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const key = (s) => Uint8Array.from(atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    // Subscribe this device and tell the site. Used after a yes, and quietly when permission was already given.
+    const subscribe = () => Promise.all([navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready), getJSON("../account/notifications?key=1")])
+      .then(([reg, k]) => reg.pushManager.getSubscription().then((sub) => sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(k.key) }))
+        .then((sub) => { const f = new FormData(); f.append("csrf", k.csrf); f.append("action", "subscribe"); f.append("endpoint", sub.endpoint); f.append("p256dh", b64(sub.getKey("p256dh"))); f.append("auth", b64(sub.getKey("auth")));
+          return fetch("../account/notifications", { method: "POST", body: f, credentials: "same-origin" }); }));
+    let no = false;
+    try { no = localStorage.getItem("pushAskNo") === "1"; } catch (e) {}
+    if (Notification.permission === "granted") subscribe().catch(() => {});
+    else if (Notification.permission === "default" && !no) {
+      box.innerHTML = `<div class="ob-item push-ask"><strong>Get notifications on this phone</strong><span>Urgent notices and meeting reminders pop up even when the site isn’t open. Choose which ones in Settings.</span><p class="btn-row"><button type="button" class="btn" data-a="on">Turn on</button><button type="button" class="btn btn-ghost" data-a="no">Not now</button></p></div>`;
+      box.hidden = false;
+      box.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-a]");
+        if (!a) return;
+        if (a.dataset.a === "no") { try { localStorage.setItem("pushAskNo", "1"); } catch (e) {} box.hidden = true; return; }
+        Notification.requestPermission().then((p) => {
+          if (p !== "granted") { box.hidden = true; return; }
+          return subscribe().then(() => { box.querySelector(".push-ask").innerHTML = "<strong>Notifications are on</strong><span>Change which ones you get in Settings.</span>"; setTimeout(() => { box.hidden = true; }, 5000); });
+        }).catch(() => { box.hidden = true; });
+      });
+    }
+  } else if (isPhone && $("pushAsk") && /iPhone|iPod/.test(navigator.userAgent)) {
+    // iPhone and iPad only allow notifications for sites added to the home screen.
+    const box = $("pushAsk");
+    let no = false;
+    try { no = localStorage.getItem("pushAskNo") === "1"; } catch (e) {}
+    if (!no) {
+      box.innerHTML = `<div class="ob-item push-ask"><strong>Get notifications on this iPhone</strong><span>Tap the Share button, then Add to Home Screen. Open the site from your home screen and you’ll be asked here.</span><p class="btn-row"><button type="button" class="btn btn-ghost" data-a="no">Not now</button></p></div>`;
+      box.hidden = false;
+      box.addEventListener("click", (e) => { if (!e.target.closest("[data-a]")) return; try { localStorage.setItem("pushAskNo", "1"); } catch (e) {} box.hidden = true; });
+    }
+  }
+
   // Dashboard: one To do list. Ballots, surveys, messages, new documents and account steps. Each drops off once done.
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
@@ -111,7 +151,7 @@
       ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category), d.file])],
       ["EACA Board review", agendaPending > 0 ? [["issues?show=agenda", "Agenda requests", `In the Owner Forum waiting for EACA Board review`, null, agendaPending]] : []],
       ["Account setup", [
-        !pushOn && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this device"],
+        !pushOn && isPhone && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this phone"],
         !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
       ].filter(Boolean)],
     ].map(([label, items]) => [label, items, items.reduce((n, x) => n + (x[4] || 1), 0)]).filter(([, items]) => items.length);
