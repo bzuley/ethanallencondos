@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $db = db_read();
 $pending = array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; });
-$members = array_filter($db['members'], function ($m) { return $m['status'] !== 'pending'; });
+$members = array_filter($db['members'], function ($m) { return !in_array($m['status'], ['pending', 'unverified'], true); });
 usort($members, function ($a, $b) { return strcasecmp($a['address'] . $a['name'], $b['address'] . $b['name']); });
 
 $button = function ($action, $id, $label, $class = '', $confirm = '') {

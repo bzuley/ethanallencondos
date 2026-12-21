@@ -4,6 +4,7 @@ require __DIR__ . '/_lib.php';
 $raw = (string) ($_GET['t'] ?? $_POST['t'] ?? '');
 $db = db_read();
 $t = find_token($db, $raw);
+if ($t && $t['p'] === 'verify') $t = null;
 $i = $t ? find_member($db, 'id', $t['m']) : null;
 if ($i === null) {
   page('Link expired', '<p>This link has expired or was already used.</p><p><a href="forgot">Get a new link</a> · <a href="login">Sign in</a></p>', 410);
@@ -21,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   else {
     $m = db_update(function (&$db) use ($raw, $p1) {
       $t = find_token($db, $raw);
+      if ($t && $t['p'] === 'verify') $t = null;
       $j = $t ? find_member($db, 'id', $t['m']) : null;
       if ($j === null) return null;
       $db['members'][$j]['hash'] = password_hash($p1, PASSWORD_DEFAULT);
