@@ -269,6 +269,13 @@ function flash($text = null) {
   return $f ? msg(h($f)) : '';
 }
 
+// Site alerts go to every active member with the Administrator role, or the site mailbox if there are none.
+function mail_admins($subject, $body, $db = null) {
+  $to = [];
+  foreach (($db ?? db_read())['members'] as $m) if (!empty($m['admin']) && ($m['status'] ?? '') === 'active' && !empty($m['email'])) $to[] = $m['email'];
+  if (!$to) $to = [ADMIN_EMAIL];
+  foreach (array_unique($to) as $e) send_mail($e, $subject, $body);
+}
 function send_mail($to, $subject, $body) {
   $body .= "\n\n— Ethan Allen Condos\nhttps://" . SITE_HOST . "\nThis message was sent by the member portal. Questions: " . ADMIN_EMAIL . "\n";
   if (dev()) {

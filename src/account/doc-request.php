@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mine = array_filter($db['doc_requests'] ?? [], function ($r) use ($me) { return $r['m'] === $me['id']; });
     if (count($mine) >= 5) return 'You have 5 requests waiting. You can ask for more once those are answered.';
     $db['doc_requests'][] = ['id' => new_id(), 'm' => $me['id'], 'file' => $f, 'title' => $doc['title'], 't' => time()];
-    send_mail(ADMIN_EMAIL, 'Document request', "A member asked for a document:\n\n{$doc['title']}\n\nApprove or decline it here:\n" . abs_url(account_url('admin#doc-requests')));
+    mail_admins('Document request', "A member asked for a document:\n\n{$doc['title']}\n\nApprove or decline it here:\n" . abs_url(account_url('admin#doc-requests')), $db);
     return 'Request sent. You’ll get an email when it’s answered.';
   });
   flash($result);

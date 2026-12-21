@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       return true;
     });
     if ($new) {
-      send_mail(ADMIN_EMAIL, 'Member portal request: ' . $v['name'],
+      mail_admins('Member portal request: ' . $v['name'],
         "A new member portal account was requested.\n\nName: {$v['name']}\nHome address: " . unit_label($v['unit']) . "\nEmail: {$v['email']}\n\nApprove or decline it here:\n" . abs_url(account_url('admin')));
     }
     page('Request sent', $done);

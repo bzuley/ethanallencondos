@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         throttle_add($db, 'correction:' . $me['id'], 86400);
         $db['corrections'][] = $entry;
       });
-      send_mail(ADMIN_EMAIL, 'Website correction from ' . $me['name'],
+      mail_admins('Website correction from ' . $me['name'],
         "{$me['name']} ({$me['email']}) sent a correction.\n\nPage: " . ($v['page'] ?: '(not given)') . "\n\n{$v['text']}\n\n"
         . ($image ? "Screenshot: " . abs_url(account_url('corrections?img=' . $id)) . "\n\n" : '')
         . "All reports:\n" . abs_url(account_url('corrections#all')));
