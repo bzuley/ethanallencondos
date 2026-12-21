@@ -130,6 +130,11 @@ body.public main{padding-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
 .card{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
 .card h3{margin-top:0}
+/* Budgets: one solid card per budget line, planned and spent side by side. */
+.bline{margin:18px 0;padding:18px 20px;border-radius:20px;background:color-mix(in srgb,var(--ink) 5%,transparent);scroll-margin-top:90px}
+.bline h3{margin:0 0 10px}
+.bline .glance-label{display:block;margin:16px 0 4px}
+.ledger td:first-child{font-weight:650}
 /* Bylaws Article 4: each position set apart in a solid card. */
 .roles{display:grid;gap:10px;margin:16px 0}
 .role{padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,transparent);scroll-margin-top:90px}
