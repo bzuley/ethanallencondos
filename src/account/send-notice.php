@@ -54,7 +54,7 @@ $html = flash() . '<section class="admin-sec"><h2>New notice</h2>
   <label for="page">Opens this page when tapped</label><select id="page" name="page">' . $popts . '</select>
   <button class="btn" type="submit">Send notice</button>
 </form>
-<p class="soft">Every notice also shows in each member’s To do list for 30 days. Numbers show members who have phone notifications turned on for that kind of notice. Urgent notices go to every phone with notifications turned on.</p></section>
+<p class="soft">Every notice also shows in each member’s To do list until they acknowledge it. Numbers show members who have phone notifications turned on for that kind of notice. Urgent notices go to every phone with notifications turned on.</p></section>
 <section class="admin-sec"><h2>Recent notices</h2>' . ($log ?: '<p class="soft">None sent yet.</p>') . '</section>';
 
 page('Send a notice', $html, 200, 'Send a notice to members’ phones and their To do list.');

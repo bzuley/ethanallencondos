@@ -32,13 +32,12 @@ if (isset($_GET['open'])) {
   if (!is_limited($me)) foreach (srv_load()['surveys'] as $s) if ($s['status'] === 'open' && !srv_answered($s, $me)) $surveys[] = ['url' => account_url('surveys?id=' . $s['id']), 'title' => $s['title'], 'deadline' => date('M j', $s['deadline'])];
   $committees = [];
   if (!is_limited($me)) foreach (com_read()['committees'] as $c) if (com_member($c, $me) && ($n = com_unread($c, $me))) $committees[] = ['url' => account_url('committees?id=' . $c['id'] . '#chat'), 'name' => $c['name'], 'n' => $n];
-  // Notices from the last 30 days, whether or not this member gets phone notifications.
+  // Notices stay until this member acknowledges them, whether or not they get phone notifications.
   $notices = [];
   foreach ((push_read()['log'] ?? []) as $e) {
-    if (empty($e['notice']) || strtotime($e['t']) < time() - 30 * 86400 || in_array($e['id'], $me['acked'] ?? [], true)) continue;
+    if (empty($e['notice']) || in_array($e['id'], $me['acked'] ?? [], true)) continue;
     if (is_limited($me) && !in_array($e['cat'], LIMITED_CATS, true)) continue;
     $notices[] = ['id' => $e['id'], 'title' => $e['title'], 'body' => $e['body'], 'url' => $e['url'], 'when' => date('M j', strtotime($e['t']))];
-    if (count($notices) >= 5) break;
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }

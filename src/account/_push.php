@@ -158,7 +158,7 @@ function push_send($cat, $title, $body, $url, $onlyMember = null, $logExtra = []
     $d['subs'] = array_values(array_filter($d['subs'], function ($s) use ($gone) { return !in_array($s['endpoint'], $gone, true); }));
     if ($onlyMember === null) {
       array_unshift($d['log'], ['t' => date('c'), 'cat' => $cat, 'title' => $title, 'devices' => $sent, 'members' => count($members)] + $logExtra);
-      $d['log'] = array_slice($d['log'], 0, 50);
+      $d['log'] = array_slice($d['log'], 0, 500);
     }
   });
   return [$sent, count($members)];
