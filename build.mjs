@@ -53,7 +53,7 @@ const navHtml = (prefix, here, list = PORTAL_NAV) => list.map((x) => {
 const topicTiles = (list = PORTAL_NAV) => '<div class="topics">\n' + list.filter((x) => !Array.isArray(x)).map((x) =>
   `<div class="topic"><h3>${navIcon(x.icon)}${x.label}</h3><ul class="key-docs">${x.links.map(([h, l]) => `<li><a href="${h}"><strong>${l}</strong></a></li>`).join("")}</ul></div>`
   // After Rules and who decides, a tile for the EACA Board: each position with who holds it, linked to what the position does. Not for restricted owners.
-  + (x.icon === "rules" && list === PORTAL_NAV ? `\n<div class="topic"><h3>${navIcon("board")}EACA Board</h3><ul id="gBoard" class="key-docs"><li>…</li></ul></div>` : "")).join("\n") + "\n</div>";
+  + (x.icon === "rules" && list === PORTAL_NAV ? `\n<div class="topic"><h3>${navIcon("board")}EACA Board</h3><ul id="gBoard" class="key-docs"><li>…</li></ul><a class="glance-more" href="contact.html#board">Contact the EACA Board <span aria-hidden="true">→</span></a></div>` : "")).join("\n") + "\n</div>";
 
 // Version stylesheet and script URLs by content, so browsers fetch new copies after each change.
 const ver = (f) => createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8);
