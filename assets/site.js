@@ -322,11 +322,6 @@
     const r = fees.filter((x) => x.monthly != null).sort((a, b) => b.year - a.year)[0];
     $("gDues").innerHTML = r ? `$${esc(String(r.monthly))}<small> per home, ${esc(String(r.year))}</small>` : "Not recorded";
   }).catch(() => fail($("gDues")));
-  // Bylaws Article 4: who holds each position now.
-  if (document.querySelector("[data-office]")) getJSON("data/contacts.json").then(({ board = [] }) => document.querySelectorAll("[data-office]").forEach((el) => {
-    const names = board.filter((m) => m.office.startsWith(el.dataset.office)).map((m) => el.dataset.office === m.office ? m.name : `${m.office}, ${m.name}`);
-    el.textContent = names.length ? "Now: " + names.join(" · ") : "";
-  })).catch(() => {});
   if ($("gBoard") || $("aBoard")) getJSON("data/contacts.json").then(({ board, organizations }) => {
     const emails = ((organizations || []).find((o) => o.id === "board")?.members || []).map((m) => m.email).filter(Boolean);
     if ($("aBoard") && emails.length) $("aBoard").href = "mailto:" + emails.join(",");
