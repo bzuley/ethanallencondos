@@ -611,6 +611,15 @@ document.addEventListener("click", (e) => {
   } else go();
 });
 
+// Tap the footer rider and he walks once.
+document.addEventListener("click", (e) => {
+  const v = e.target.closest("video.foot-rider");
+  if (!v || !v.paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  v.onended = () => { v.currentTime = 0; };
+  v.currentTime = 0;
+  v.play().catch(() => {});
+});
+
 // Correction links carry the page's name, so the form knows which page it's about.
 document.querySelectorAll('a[href$="account/corrections"]').forEach((a) => {
   const name = document.title.replace(/\s*[—|-]\s*Ethan Allen Condo.*$/, "").trim();

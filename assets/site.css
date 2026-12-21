@@ -385,7 +385,7 @@ footer::after{content:"";position:absolute;inset:0;z-index:-1;background:color-m
 footer{color:color-mix(in srgb,var(--ink) 78%,transparent)}footer .copyright{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 @media (max-width:800px){footer::before{background-image:url(img/neighborhood-map-800.webp)}}
 /* Footer: line drawing of a mounted soldier (Fort Ethan Allen was a cavalry post) */
-.foot-rider{display:block;width:clamp(170px,18vw,240px);aspect-ratio:1;height:auto;margin-top:18px;object-fit:contain;background:#000;mix-blend-mode:multiply;filter:invert(1);opacity:.8;pointer-events:none}
+.foot-rider{display:block;width:clamp(170px,18vw,240px);aspect-ratio:1;height:auto;margin-top:18px;object-fit:contain;background:#000;mix-blend-mode:multiply;filter:invert(1);opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .foot-rider{mix-blend-mode:screen;filter:none}}
 :root[data-theme=dark] .foot-rider{mix-blend-mode:screen;filter:none}
 /* Footer: rider in its own column, then three text columns */

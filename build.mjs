@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 // in custom properties resolve against assets/site.css, hence "img/...").
 const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
-  "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "reserves.html": "stone-tower", "maintenance.html": "winter-sunset-snow", "participation.html": "orange-lilies",
+  "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "reserves.html": "stone-tower", "maintenance.html": "winter-sunset-snow", "participation.html": "orange-lilies", "upper-tier.html": "sunset-brick-hall",
   "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "golden-beech", "first-week.html": "robin",
 };
@@ -32,7 +32,7 @@ const PORTAL_NAV = [
   { icon: "home", label: "Your home", links: [["maintenance.html", "Maintenance and repairs"], ["directory.html", "Service directory"], ["guide.html", "Homeowner guide"], ["history.html", "History"]] },
   { icon: "money", label: "Money", links: [["finances.html", "Budgets"], ["fees.html", "Dues and fee history"], ["reserves.html", "Reserves"]] },
   { icon: "meet", label: "Meetings and voting", links: [["calendar.html", "Calendar"], ["participation.html", "Take part"], ["issues.html", "Owner Forum"]] },
-  { icon: "rules", label: "Rules and who decides", links: [["governance.html", "Governance"], ["bylaws.html", "Bylaws, explained"], ["declaration-bylaws.html", "Declaration and Bylaws"]] },
+  { icon: "rules", label: "Rules and who decides", links: [["governance.html", "Governance"], ["upper-tier.html", "Upper Tier"], ["bylaws.html", "Bylaws, explained"], ["declaration-bylaws.html", "Declaration and Bylaws"]] },
   { icon: "help", label: "Help and records", links: [["contact.html", "Contacts"], ["documents.html", "Document library"], ["first-week.html", "New homeowner orientation"]] },
 ];
 // Restricted owners: the same menu with only these pages.
