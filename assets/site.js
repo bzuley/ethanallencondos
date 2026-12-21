@@ -420,7 +420,7 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
     const HINTS = {
       discuss: "A conversation among owners. Posts here aren’t sent to the EACA Board.",
       advice: "Ask other owners for ideas or experience.",
-      agenda: "Support here shows interest. To place it on an agenda, write to the EACA Board and ask. Date it and keep a copy. You can also speak on any topic at any meeting.",
+      agenda: "The EACA Board will be notified of your request to add this issue to the agenda. No response is guaranteed. Owners may raise issues at owners’ meetings even if they aren’t on the agenda.",
       special: "Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting.",
     };
     const goalSel = document.getElementById("issueGoal"), goalHint = document.getElementById("goalHint");
