@@ -19,10 +19,12 @@ header('X-Robots-Tag: noindex, nofollow');
 // The 19 Ethan Allen Condominium homes.
 const UNITS = ['1002A', '1002B', '1003A', '1003B', '1003C', '1003D', '1004A', '1004B', '1110', '1111A', '1111B', '1112A', '1112B', '1113A', '1113B', '1114A', '1114B', '1115A', '1115B'];
 function display_name($m) {
-  return explode(' ', trim((string) ($m['name'] ?? '')))[0];
+  $f = explode(' ', trim((string) ($m['name'] ?? '')))[0];
+  $u = (string) ($m['unit'] ?? '');
+  return $u === '' ? $f : "$f $u";
 }
 // Sign-in username: first name plus home, like Mary1113B. Spaces and letter case don't matter.
-function username($m) { return display_name($m) . ($m['unit'] ?? ''); }
+function username($m) { return str_replace(' ', '', display_name($m)); }
 function norm_user($u) { return strtolower(preg_replace('/\s+/u', '', (string) $u)); }
 function unit_label($u) { return $u . ' Ethan Allen Avenue'; }
 function unit_options($sel = '', $blank = 'Choose your home') { $o = '<option value="">' . h($blank) . '</option>'; foreach (UNITS as $u) $o .= '<option value="' . $u . '"' . ($sel === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>'; return $o; }
