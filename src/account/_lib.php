@@ -19,10 +19,11 @@ header('X-Robots-Tag: noindex, nofollow');
 // The 19 Ethan Allen Condominium homes.
 const UNITS = ['1002A', '1002B', '1003A', '1003B', '1003C', '1003D', '1004A', '1004B', '1110', '1111A', '1111B', '1112A', '1112B', '1113A', '1113B', '1114A', '1114B', '1115A', '1115B'];
 function display_name($m) {
-  $f = explode(' ', trim((string) ($m['name'] ?? '')))[0];
-  $u = (string) ($m['unit'] ?? '');
-  return $u === '' ? $f : "$f $u";
+  return explode(' ', trim((string) ($m['name'] ?? '')))[0];
 }
+// Sign-in username: first name plus home, like Mary1113B. Spaces and letter case don't matter.
+function username($m) { return display_name($m) . ($m['unit'] ?? ''); }
+function norm_user($u) { return strtolower(preg_replace('/\s+/u', '', (string) $u)); }
 function unit_label($u) { return $u . ' Ethan Allen Avenue'; }
 function unit_options($sel = '', $blank = 'Choose your home') { $o = '<option value="">' . h($blank) . '</option>'; foreach (UNITS as $u) $o .= '<option value="' . $u . '"' . ($sel === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>'; return $o; }
 
@@ -289,9 +290,9 @@ function send_password_link(&$db, $m, $purpose) {
   $link = abs_url(account_url('set-password?t=' . $raw));
   if ($purpose === 'invite') {
     send_mail($m['email'], 'Your Ethan Allen Condos member portal account',
-      "Hello {$m['name']},\n\nYour member portal account is ready. Choose your password here (the link works once, for 7 days):\n\n$link\n\nAfterward, sign in with this email address at " . abs_url(account_url('login')) . ".");
+      "Hello {$m['name']},\n\nYour member portal account is ready. Choose your password here (the link works once, for 7 days):\n\n$link\n\nAfterward, sign in at " . abs_url(account_url('login')) . " with your username and password.\n\nYour username is your first name plus your home: " . username($m));
   } else {
     send_mail($m['email'], 'Reset your Ethan Allen Condos password',
-      "Hello {$m['name']},\n\nSomeone asked to reset the password for this member portal account. To choose a new password, open this link (it works once, for 30 days):\n\n$link\n\nIf you didn't ask, ignore this email. Your password stays the same.");
+      "Hello {$m['name']},\n\nSomeone asked to reset the password for this member portal account. To choose a new password, open this link (it works once, for 30 days):\n\n$link\n\nIf you didn't ask, ignore this email. Your password stays the same.\n\nYour username is " . username($m) . ".");
   }
 }

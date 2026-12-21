@@ -241,7 +241,9 @@ body.account .pill{display:none}
 .form-card label.check{display:flex;gap:10px;align-items:center;font-weight:500}
 .form-card label.check input{width:20px;height:20px;accent-color:var(--accent)}
 .form-links{margin:12px 0 0 !important;font-size:0.9375rem}
-.form-links a,.form-aside a{color:var(--accent);font-weight:600}
+.form-links a,.form-links summary,.form-aside a{color:var(--accent);font-weight:600}
+.form-links summary{cursor:pointer;list-style:none;width:fit-content}
+.form-links summary::-webkit-details-marker{display:none}
 .hint{margin:2px 0 0 !important;font-size:0.875rem;color:var(--soft)}
 .opt{font-weight:400;color:var(--soft)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

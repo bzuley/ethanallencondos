@@ -137,7 +137,7 @@ foreach ($members as $m) {
     . $button('limited', $m['id'], empty($m['limited']) ? 'Make restricted owner' : 'Remove restriction')
     . $button('admin', $m['id'], empty($m['admin']) ? 'Make administrator' : 'Remove administrator')
     . ($m['id'] === $me['id'] ? '' : $button('remove', $m['id'], 'Remove', 'danger', 'Remove ' . $m['name'] . '? They will no longer be able to sign in.'));
-  $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong>' . ($m['address'] ? '<span>' . h($m['address']) . '</span>' : '')
+  $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong><span>Username: ' . h(username($m)) . '</span>' . ($m['address'] ? '<span>' . h($m['address']) . '</span>' : '')
     . '<span>' . h($m['email']) . '</span>' . ($tags ? '<span class="tags">' . $tags . '</span>' : '') . '</div><div class="acct-actions">' . $acts . '</div></div>';
 }
 $html .= '</section>';
