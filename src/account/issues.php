@@ -81,7 +81,8 @@ function view($d, $m) {
       $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'] ?? null, 'mine' => $c['by'] === who($m, 'c:' . $c['id'])];
     }
     $mine = $x['by'] === who($m, 'i:' . $x['id']);
-    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'] ?? null, 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null, 'reviewed' => $x['reviewed'] ?? null,
+    $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'] ?? null, 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null, 'reviewed' => $x['reviewed'] ?? null, 'resolved' => $x['resolved'] ?? null,
+      'canResolve' => $mine || $admin,
       'up' => $up, 'down' => $down, 'vote' => $x['votes'][who($m, 'v:' . $x['id'])] ?? 0,
       'mine' => $mine, 'ignored' => !empty($x['ignored'][who($m, 'x:' . $x['id'])]), 'canDelete' => $mine || $admin, 'comments' => $comments];
   }
@@ -127,6 +128,17 @@ if ($action === 'create') {
     return true;
   });
   if (!$ok) out(['error' => 'That agenda request no longer exists.'], 404);
+} elseif ($action === 'resolve') {
+  // The person who posted, or the site administrator, marks an issue resolved or reopens it.
+  $on = !empty($_POST['v']);
+  $admin = !empty($m['admin']);
+  $ok = iss_update(function (&$d) use ($m, $id, $on, $admin) {
+    $i = find_issue($d, $id);
+    if ($i === null || (!$admin && $d['issues'][$i]['by'] !== who($m, 'i:' . $id))) return false;
+    if ($on) $d['issues'][$i]['resolved'] = date('Y-m-d'); else unset($d['issues'][$i]['resolved']);
+    return true;
+  });
+  if (!$ok) out(['error' => 'Only the person who posted an issue can mark it resolved.'], 403);
 } elseif ($action === 'ignore') {
   // Hides an issue for this member only, on every device. Stored under a coded identifier.
   $on = !empty($_POST['v']);

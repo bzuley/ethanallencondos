@@ -26,7 +26,7 @@ if (isset($_GET['open'])) {
   if (is_board($me) && !is_limited($me)) {
     $f = data_dir() . '/issues.json';
     $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
-    $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']); }));
+    $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']) && empty($x['resolved']); }));
   }
   // Administrators: recommendations waiting for approval.
   $recsPending = null;
