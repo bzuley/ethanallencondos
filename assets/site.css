@@ -1177,3 +1177,11 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 :root #contacts .mt-card:not(.eaca-card){border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
 :root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
 #contacts .mt-card .board-contacts li>span:not(.mt-k){margin-left:0;text-align:left}
+
+/* Contacts: website notes over a photo of one of the homes */
+.site-card{--ink:#fff;--accent:#8fe3c4;padding:clamp(22px,4vw,36px);border-radius:20px;color:#fff;box-shadow:var(--shadow);text-shadow:0 1px 3px rgba(0,0,0,.6);background:linear-gradient(160deg,rgba(10,20,15,.82),rgba(10,20,15,.6)),url("img/brick-house-sunlit-1600.webp") center/cover}
+.site-card p:last-child{margin-bottom:0}
+.site-card a,.site-card .panel-link{color:#fff}
+#site .site-card a[href^="mailto:"]::before{background:#fff}
+@media (max-width:640px){.site-card{background-image:linear-gradient(160deg,rgba(10,20,15,.82),rgba(10,20,15,.6)),url("img/brick-house-sunlit-800.webp")}}
+#site .site-card a{color:#fff;text-decoration-color:rgba(255,255,255,.5)}
