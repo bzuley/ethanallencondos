@@ -1108,11 +1108,16 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 #recList .thumb.up.on svg{stroke:#1f8a6b;fill:color-mix(in srgb,#1f8a6b 45%,transparent)}
 #recList .thumb.down.on svg{stroke:#c8553d;fill:color-mix(in srgb,#c8553d 45%,transparent)}
 .rec-details{margin-top:8px}.rec-details summary{cursor:pointer;font-weight:700;font-size:.875rem;color:var(--soft)}.detail-form{margin-top:8px}
-/* Budget lines: a large serif title over a thin rule, with quieter drop-down details. */
-.bline .bhead{align-items:baseline;padding-bottom:10px;border-bottom:2px solid color-mix(in srgb,var(--eaca) 45%,transparent)}
-.bline .bhead h3{font-family:var(--serif);font-size:1.6rem;line-height:1.15}
-.bline .glance-d>summary{font-size:.9375rem;font-weight:500;color:var(--soft)}
-.bline[id^="line-"]{border-radius:12px}
-.bline .bhead{margin:-18px -20px 4px;padding:14px 20px 12px;border:0;border-radius:12px 12px 0 0;background:linear-gradient(120deg,#123f35 0%,#173a4c 55%,#24304f 100%);color:#fff}
-.bline .bhead h3,.bline .bhead .bamt,.bline .bhead .bamt small{color:#fff}
-.bline[id^="line-"]{margin:28px 0;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
+/* The budget line by line: one dark report panel, like the front-page chart of CHT and EACA. */
+.breport{--ink:#fff;--soft:rgba(255,255,255,.74);--line:rgba(255,255,255,.3);--accent:#8fe3c4;margin:1em 0;padding:clamp(14px,3vw,32px);background:#111a16;color:#fff;border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow)}
+.breport-title{margin:0;font-size:clamp(1.3125rem,3vw,1.75rem);font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.breport-title span{display:block;font-size:.9375rem;font-weight:500;letter-spacing:0;color:var(--soft)}
+.breport .bgroup{margin:24px 0 8px;font-size:.8125rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.breport .bline{margin:10px 0;padding:14px 16px;border:1.5px solid rgba(255,255,255,.55);border-radius:16px;background:rgba(255,255,255,.06)}
+.breport .bhead h3{font-family:var(--sans,inherit);font-size:1.0625rem;font-weight:700;line-height:1.3;color:#fff}
+.breport .bamt{font-size:1.25rem;color:#fff}
+.breport .glance-d{margin-top:10px}
+.breport .glance-d>summary{font-size:.875rem;font-weight:500;color:var(--soft)}
+.breport a{color:#fff}
+.breport .bsrc{font-size:.875rem;color:var(--soft);margin:6px 0 8px}
+.breport .btotal{display:flex;justify-content:space-between;gap:12px;margin:12px 0 0;padding:12px 17px 0;border-top:2px solid rgba(255,255,255,.85);font-weight:800}
