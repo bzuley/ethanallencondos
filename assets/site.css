@@ -1089,3 +1089,8 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .res-card p{margin:0}
 .res-label{font-weight:650}
 .res-amt{font-size:2.5rem;font-weight:700;line-height:1.2}
+.defs{margin:20px 0}
+.defs dt{font-weight:700;font-size:1.1rem;margin-top:18px}
+.defs dd{margin:4px 0 0}
+.defs .defs{margin:12px 0 0;padding-left:16px;border-left:3px solid var(--eaca-t)}
+.defs .defs dt{margin-top:0}
