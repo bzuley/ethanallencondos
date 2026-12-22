@@ -1123,3 +1123,20 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .breport .btotal{display:flex;justify-content:space-between;gap:12px;margin:12px 0 0;padding:12px 17px 0;border-top:2px solid rgba(255,255,255,.85);font-weight:800}
 /* The two budget total cards use a faint green wash, not the full gradient. */
 :root .assess-card.money-card.budget-card{background:linear-gradient(120deg,color-mix(in srgb,#1f8a6b 13%,var(--panel)) 0%,color-mix(in srgb,#1f8a6b 5%,var(--panel)) 100%);border:1px solid color-mix(in srgb,#1f8a6b 25%,transparent)}
+/* Calendar page: 12-month carousel. */
+.calm{margin:1em 0}
+.calm-nav{display:flex;justify-content:space-between;margin-bottom:6px}
+.calm-nav button{width:48px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:1.25rem;cursor:pointer}
+.calm-nav button:disabled{opacity:.35;cursor:default}
+.calm-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.calm-track::-webkit-scrollbar{display:none}
+.calm .calm-month{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0;box-sizing:border-box;animation:none}
+.calm .calm-month h2{margin:0 0 10px;text-align:center}
+.calm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calm-grid b{font-size:.75rem;color:var(--soft)}
+.calm-grid span:not(:empty){padding:9px 0;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.calm-grid span.on{background:#ffd58f;color:#0f1a14;font-weight:800}
+.calm-grid span.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.calm-list{list-style:none;padding:0;margin:12px 0 0}
+.calm-list li{margin:6px 0}
+.calm-none{color:var(--soft);text-align:center;margin:12px 0 0}
