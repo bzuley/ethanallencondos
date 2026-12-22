@@ -1178,10 +1178,9 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 :root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
 #contacts .mt-card .board-contacts li>span:not(.mt-k){margin-left:0;text-align:left}
 
-/* Contacts: website notes over a photo of one of the homes */
-.site-card{--ink:#fff;--accent:#8fe3c4;padding:clamp(22px,4vw,36px);border-radius:20px;color:#fff;box-shadow:var(--shadow);text-shadow:0 1px 3px rgba(0,0,0,.6);background:linear-gradient(160deg,rgba(10,20,15,.82),rgba(10,20,15,.6)),url("img/brick-house-sunlit-1600.webp") center/cover}
-.site-card p:last-child{margin-bottom:0}
-.site-card a,.site-card .panel-link{color:#fff}
-#site .site-card a[href^="mailto:"]::before{background:#fff}
-@media (max-width:640px){.site-card{background-image:linear-gradient(160deg,rgba(10,20,15,.82),rgba(10,20,15,.6)),url("img/brick-house-sunlit-800.webp")}}
-#site .site-card a{color:#fff;text-decoration-color:rgba(255,255,255,.5)}
+/* Contacts: website notes, a sunset photo on top and plain text below */
+.site-card{margin-bottom:32px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.site-card img{display:block;width:100%;height:clamp(150px,28vw,260px);object-fit:cover}
+.site-card .site-text{padding:clamp(18px,3.5vw,32px)}
+.site-card .site-text p:last-child{margin-bottom:0}
+#site .site-card a{color:var(--ink)}
