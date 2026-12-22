@@ -1112,3 +1112,7 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .bline .bhead{align-items:baseline;padding-bottom:10px;border-bottom:2px solid color-mix(in srgb,var(--eaca) 45%,transparent)}
 .bline .bhead h3{font-family:var(--serif);font-size:1.6rem;line-height:1.15}
 .bline .glance-d>summary{font-size:.9375rem;font-weight:500;color:var(--soft)}
+.bline[id^="line-"]{border-radius:12px}
+.bline .bhead{margin:-18px -20px 4px;padding:14px 20px 12px;border:0;border-radius:12px 12px 0 0;background:linear-gradient(120deg,#123f35 0%,#173a4c 55%,#24304f 100%);color:#fff}
+.bline .bhead h3,.bline .bhead .bamt,.bline .bhead .bamt small{color:#fff}
+.bline[id^="line-"]{margin:28px 0;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
