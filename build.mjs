@@ -119,6 +119,8 @@ const render = (dir, file, portal) => {
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
   body = body.replace("<!--TOPICS-->", () => both(topicTiles));
+  // The front page chart of CHT, EACA and the EACA Board, reused inside the portal.
+  body = body.replace("<!--ORG-CHART-->", () => linkStatutes(readFileSync("src/pages/index.html", "utf8").match(/<figure class="org"[\s\S]*?<\/figure>/)[0].replace("parking, sidewalks,", "parking, sidewalk winter care,")));
   // In-page search in the header, for long reference pages.
   const SEARCH = { "guide.html": ["Search the homeowner guide", "chapter"], "declaration-bylaws.html": ["Search the Declaration and Bylaws", "article"], "faq.html": ["Search questions and answers", "section"], "governance.html": ["Search governance", "section"], "maintenance.html": ["Search maintenance", "section"], "directory.html": ["Search the directory", "section"], "bylaws.html": ["Search the Bylaws", "article"] };
   if (portal && SEARCH[file]) {
