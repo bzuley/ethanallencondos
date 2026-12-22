@@ -188,7 +188,7 @@ function require_member() {
 // ---- Restricted owners -----------------------------------------------------------
 // A restricted owner votes and sees basic guides, the service directory, the calendar, the Declaration and Bylaws,
 // and the document list. Each document file is sent only after an administrator approves a request for it.
-const LIMITED_PAGES = ['index.html', 'guide.html', 'first-week.html', 'directory.html', 'calendar.html', 'declaration-bylaws.html', 'documents.html'];
+const LIMITED_PAGES = ['index.html', 'guide.html', 'first-week.html', 'directory.html', 'calendar.html', 'schedule.html', 'declaration-bylaws.html', 'documents.html'];
 const LIMITED_FILES = ['data/calendar.json', 'data/documents.json', 'data/contacts.json'];
 const LIMITED_SCRIPTS = ['ballots.php', 'vote.php', 'notifications.php', 'password.php', 'logout.php', 'privacy.php', 'doc-request.php'];
 function is_limited($m) { return !empty($m['limited']); }

@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
   "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "maintenance.html": "winter-sunset-snow", "participation.html": "orange-lilies", "upper-tier.html": "sunset-brick-hall",
-  "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "contact.html": "chipmunk",
+  "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "schedule.html": "vermont-winter-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "brick-homes-spring", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "neighborhood-map", "issues.html": "golden-beech", "first-week.html": "robin", "declaration.html": "fort-museum", };
 const NAV_ICONS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -31,12 +31,12 @@ const PORTAL_NAV = [
   ["index.html", "Dashboard"],
   { icon: "home", label: "Your home", links: [["guide.html", "Homeowner guide"], ["maintenance.html", "Maintenance and repairs"], ["directory.html", "Service directory"], ["calendar.html", "Calendar"], ["history.html", "History"]] },
   { icon: "money", label: "Money", links: [["finances.html", "Budgets"], ["fees.html", "Dues and fee history"]] },
-  { icon: "meet", label: "Meetings and voting", links: [["participation.html#schedule", "Meeting schedule"], ["participation.html", "Take part"], ["issues.html", "Owner Forum"]] },
+  { icon: "meet", label: "Meetings and voting", links: [["schedule.html", "Meeting schedule"], ["participation.html", "Take part"], ["issues.html", "Owner Forum"]] },
   { icon: "rules", label: "Rules and who decides", links: [["governance.html", "EACA Governance"], ["declaration-bylaws.html", "Declaration and Bylaws"], ["declaration.html", "Declaration, explained"], ["bylaws.html", "Bylaws, explained"], ["upper-tier.html", "Upper Tier Governance"]] },
   { icon: "help", label: "Help and records", links: [["first-week.html", "New homeowner orientation"], ["documents.html", "Document library"], ["contact.html", "Contacts"]] },
 ];
 // Restricted owners: the same menu with only these pages.
-const LIMITED = ["index.html", "guide.html", "first-week.html", "directory.html", "calendar.html", "declaration-bylaws.html", "documents.html"];
+const LIMITED = ["index.html", "guide.html", "first-week.html", "directory.html", "calendar.html", "schedule.html", "declaration-bylaws.html", "documents.html"];
 const LIMITED_NAV = PORTAL_NAV.map((x) => Array.isArray(x) ? (LIMITED.includes(x[0]) ? x : null) : { ...x, links: x.links.filter(([h]) => LIMITED.includes(h.split("#")[0])) })
   .filter((x) => x && (Array.isArray(x) || x.links.length));
 const both = (f) => `<!--full-->${f(PORTAL_NAV)}<!--/full--><!--lim-->${f(LIMITED_NAV)}<!--/lim-->`;
