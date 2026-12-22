@@ -119,6 +119,8 @@ const render = (dir, file, portal) => {
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
   body = body.replace("<!--TOPICS-->", () => both(topicTiles));
+  // One source-label key, identical on every page that has one.
+  body = body.replace(/<p class="key">[\s\S]*?<\/p>/, () => '<p class="key"><span class="label fed">Federal law</span> required by federal statute or rule · <span class="label law">Vermont law</span> required by statute · <span class="label town">Town of Essex</span> Town code and zoning · <span class="label doc">EACA documents</span> set by the EACA Declaration, Bylaws or rules · <span class="label practice">Practice</span> how things are customarily done, not a legal requirement</p>');
   // The front page chart of CHT, EACA and the EACA Board, reused inside the portal.
   body = body.replace("<!--ORG-CHART-->", () => linkStatutes(readFileSync("src/pages/index.html", "utf8").match(/<figure class="org"[\s\S]*?<\/figure>/)[0].replace("parking, sidewalks,", "parking, sidewalk winter care,")));
   // In-page search in the header, for long reference pages.
