@@ -1177,4 +1177,5 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 :root #contacts #town{background:color-mix(in srgb,#1d4ed8 38%,var(--bg));border:1px solid color-mix(in srgb,#5b86f0 55%,transparent)}
 :root[data-theme=light] #contacts #town{background:color-mix(in srgb,#1d4ed8 13%,var(--bg))}
 :root[data-theme=light] #contacts #board{background:color-mix(in srgb,var(--eaca) 13%,var(--bg))}
-#contacts .card a:not(.btn){color:var(--ink)}
+#contacts .card a:not(.btn){color:var(--ink);text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+:root #contacts .card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
