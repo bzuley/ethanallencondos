@@ -28,13 +28,13 @@ if (isset($_GET['open'])) {
     $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
     $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']); }));
   }
-  // Administrators: recommendations and comments waiting for approval.
+  // Administrators: recommendations waiting for approval.
   $recsPending = null;
   if (!empty($me['admin']) && !is_limited($me)) {
     $f = data_dir() . '/recs.json';
     $recsPending = 0;
     foreach (is_file($f) ? (json_decode((string) file_get_contents($f), true)['recs'] ?? []) : [] as $x)
-      $recsPending += (empty($x['pending']) ? 0 : 1) + count(array_filter($x['comments'], function ($c) { return !empty($c['pending']); }));
+      $recsPending += empty($x['pending']) ? 0 : 1;
   }
   // Surveys this member hasn't answered, and committees with new messages.
   $surveys = [];

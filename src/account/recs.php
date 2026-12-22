@@ -2,8 +2,8 @@
 // Homeowner recommendations: members share a provider, vote thumbs up or down, and comment.
 // JSON API used by portal/directory.html. Signed-in members only, not restricted accounts.
 // Names show on recommendations and comments. Votes show totals only.
-// Members submit a provider, a thumbs up or down and their experience. Recommendations and comments
-// show to others only after an administrator approves them. The administrator adds company details.
+// Members submit a provider, a thumbs up or down and their experience. A recommendation shows to others
+// after an administrator approves it; comments show right away. The administrator adds company details.
 require __DIR__ . '/_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -63,8 +63,7 @@ function view($d, $m) {
     $comments = [];
     foreach ($x['comments'] as $c) {
       $own = $c['by'] === $m['id'];
-      if (!empty($c['pending']) && !$admin && !$own) continue;
-      $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'], 'mine' => $own, 'pending' => !empty($c['pending'])];
+      $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'], 'mine' => $own];
     }
     $list[] = ['id' => $x['id'], 'provider' => $x['provider'], 'service' => $x['service'] ?? '', 'phone' => $x['phone'] ?? '', 'web' => $x['web'] ?? '', 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'], 'pending' => $pending,
       'up' => count(array_filter($x['votes'], function ($v) { return $v > 0; })), 'down' => count(array_filter($x['votes'], function ($v) { return $v < 0; })),
@@ -103,13 +102,11 @@ if ($action === 'create') {
   ask_approval($m);
 } elseif ($action === 'approve') {
   if (empty($m['admin'])) out(['error' => 'Only the administrator can approve.'], 403);
-  $cid = (string) ($_POST['cid'] ?? '');
-  $ok = rec_update(function (&$d) use ($id, $cid) {
+  $ok = rec_update(function (&$d) use ($id) {
     $i = find_rec($d, $id);
     if ($i === null) return false;
-    if ($cid === '') { $d['recs'][$i]['pending'] = false; return true; }
-    foreach ($d['recs'][$i]['comments'] as $j => $c) if ($c['id'] === $cid) { $d['recs'][$i]['comments'][$j]['pending'] = false; return true; }
-    return false;
+    $d['recs'][$i]['pending'] = false;
+    return true;
   });
   if (!$ok) out(['error' => 'That is no longer there.'], 404);
 } elseif ($action === 'details') {
@@ -145,11 +142,10 @@ if ($action === 'create') {
   $ok = rec_update(function (&$d) use ($m, $id, $text) {
     $i = find_rec($d, $id);
     if ($i === null || !empty($d['recs'][$i]['pending'])) return false;
-    $d['recs'][$i]['comments'][] = ['id' => new_id(), 'text' => $text, 'name' => display_name($m), 'created' => date('Y-m-d'), 'by' => $m['id'], 'pending' => empty($m['admin'])];
+    $d['recs'][$i]['comments'][] = ['id' => new_id(), 'text' => $text, 'name' => display_name($m), 'created' => date('Y-m-d'), 'by' => $m['id']];
     return true;
   });
   if (!$ok) out(['error' => 'That recommendation no longer exists.'], 404);
-  ask_approval($m);
 } elseif ($action === 'delete') {
   $cid = (string) ($_POST['cid'] ?? '');
   $admin = !empty($m['admin']);

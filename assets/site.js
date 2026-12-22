@@ -588,7 +588,7 @@ ${x.pending ? "" : `        <div class="issue-votes">
           <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
         </div>
         <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
-          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : esc(c.name)} · ${date(c.created)}${c.pending ? " · waiting for approval" : ""}${c.pending && state.admin ? ` · <button type="button" class="link-btn" data-okc="${esc(c.id)}">Approve</button>` : ""}${c.mine || state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">${c.mine ? "Delete" : "Remove"}</button>` : ""}</p></li>`).join("")}</ul>
+          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : esc(c.name)} · ${date(c.created)}${c.mine || state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">${c.mine ? "Delete" : "Remove"}</button>` : ""}</p></li>`).join("")}</ul>
           <form class="comment-form"><label class="sr" for="rc-${esc(x.id)}">Add a comment</label><textarea id="rc-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add a comment"></textarea><button type="submit" class="btn">Comment</button></form>
         </details>`}</article>`).join("");
     };
@@ -605,8 +605,6 @@ ${x.pending ? "" : `        <div class="issue-votes">
       const t = e.target.closest(".thumb");
       if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
       if (e.target.closest("[data-ok]")) { load(call({ action: "approve", id })); return; }
-      const oc = e.target.closest("[data-okc]");
-      if (oc) { open.add(id); load(call({ action: "approve", id, cid: oc.dataset.okc })); return; }
       if (e.target.closest("[data-del]") && confirm("Delete this recommendation and its comments?")) { load(call({ action: "delete", id })); return; }
       const dc = e.target.closest("[data-delc]");
       if (dc && confirm("Delete this comment?")) { open.add(id); load(call({ action: "delete", id, cid: dc.dataset.delc })); }
