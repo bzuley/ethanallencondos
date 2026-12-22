@@ -698,3 +698,67 @@ document.querySelectorAll('a[href$="account/corrections"]').forEach((a) => {
   const name = document.title.replace(/\s*[—|-]\s*Ethan Allen Condo.*$/, "").trim();
   if (name) a.href += "?page=" + encodeURIComponent(name);
 });
+
+// Citations: every section cited in plain text becomes a link to that section.
+(() => {
+  const root = document.querySelector("main");
+  if (!root) return;
+  const base = "../portal/declaration-bylaws", POS = "../portal/docs/2016-12-16-public-offering-statement.pdf#page=";
+  const posPage = [0, 1, 2, 3, 4, 5, 5, 5, 7, 8, 10, 10, 11, 12, 12, 12, 13, 13, 14, 14, 14, 14, 14, 15, 15, 15, 15];
+  const utArt = { 1: 63, 2: 64, 3: 65, 4: 71, 5: 71, 6: 71, 7: 72, 8: 72, 9: 73, 10: 73 };
+  const own = /\/declaration(\.html)?$/.test(location.pathname) ? "decl" : /\/bylaws(\.html)?$/.test(location.pathname) ? "byl" : /\/upper-tier(\.html)?$/.test(location.pathname) ? "ut" : "";
+  // What a section number belongs to: the last document named before it.
+  const NAMES = /(27A\s+V\.S\.A\.|\b\d+\s+V\.S\.A\.|U\.S\.C\.|C\.F\.R\.|Upper Tier First Amendment|Upper Tier Declaration|Public Offering Statement|Bylaws|(?:EACA )?Declaration)/g;
+  const kindOf = (n) => n.startsWith("27A") ? "vsa" : /V\.S\.A/.test(n) ? "" : n === "U.S.C." ? "usc" : n === "C.F.R." ? "cfr" : n.includes("Amendment") ? "uta" : n.startsWith("Upper") ? "ut" : n.startsWith("Public") ? "pos" : n === "Bylaws" ? "byl" : "decl";
+  // A number after § or Art., and the rest of its list: "§§ 2.7, 2.8" or "Arts. 4–6".
+  const LIST = /(§§?\s*|\bArt(?:s?\.|icles?)\s*)(\d[\w.]*(?:\([\w]+\))*(?:\s*(?:,|–|and)\s*(?:\d[\w.]*(?:\([\w]+\))*|\([\w]+\))(?![\w.]*\s*V\.S\.A))*)/g;
+  const href = (kind, num, isArt, title) => {
+    const sec = (num.match(/^\d+(?:[.-]\d+)?[a-z]?/) || [""])[0];
+    if (kind === "vsa" && /^\d-\d{3}[a-z]?$/.test(sec)) return `https://legislature.vermont.gov/statutes/section/27A/00${sec[0]}/00${sec.slice(2)}`;
+    if (kind === "usc" && /^\d{4}/.test(num)) return `https://www.law.cornell.edu/uscode/text/15/${num.match(/^\d{4}[a-z]?/)[0]}`;
+    if (kind === "cfr") return `https://www.ecfr.gov/current/title-47/section-${num.match(/^[\d.]+\d/)[0]}`;
+    if (kind === "decl" || kind === "byl") {
+      if (isArt) return `${base}#${kind}-art${parseInt(num, 10)}`;
+      return /^\d+\.\d+/.test(sec) ? `${base}#${kind}-${sec}` : "";
+    }
+    if (kind === "ut") return utArt[parseInt(num, 10)] ? POS + utArt[parseInt(num, 10)] : "";
+    if (kind === "uta") return POS + 81;
+    if (kind === "pos" && !isArt) return posPage[parseInt(num, 10)] ? POS + posPage[parseInt(num, 10)] : "";
+    return "";
+  };
+  const skip = "a,h1,h2,h3,summary,script,style,textarea,select,.legal,.legal-toc,.toc";
+  const link = () => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    for (let n; (n = walker.nextNode());) if (/§|\bArt(s?\.|icle)/.test(n.data) && !n.parentElement.closest(skip)) nodes.push(n);
+    nodes.forEach((node) => {
+      // Text before this node in the same citation or paragraph, to find which document is meant.
+      const box = node.parentElement.closest(".cite") || node.parentElement.closest("td,li,p,div") || node.parentElement;
+      const range = document.createRange(); range.setStart(box, 0); range.setEnd(node, 0);
+      const before = range.toString(), s = node.data, frag = document.createDocumentFragment();
+      let last = 0;
+      for (const m of s.matchAll(LIST)) {
+        const names = (before + s.slice(0, m.index)).match(NAMES);
+        const kind = names ? kindOf(names[names.length - 1]) : own;
+        const isArt = !m[1].startsWith("§");
+        let at = m.index + m[1].length, first = true;
+        for (const part of m[2].split(/(\s*(?:,|–|and)\s*)/)) {
+          const url = /^\d/.test(part) ? href(kind, part, isArt) : "";
+          if (url) {
+            const from = first ? m.index : at;
+            frag.append(s.slice(last, from));
+            const a = document.createElement("a");
+            a.href = url; a.textContent = s.slice(from, at + part.length); a.className = "statute";
+            if (!url.startsWith(base)) { a.target = "_blank"; a.rel = "noopener"; }
+            frag.append(a); last = at + part.length; first = false;
+          }
+          at += part.length;
+        }
+      }
+      if (last) { frag.append(s.slice(last)); node.replaceWith(frag); }
+    });
+  };
+  let t;
+  const watch = new MutationObserver(() => { clearTimeout(t); t = setTimeout(run, 150); });
+  const run = () => { watch.disconnect(); link(); watch.observe(root, { childList: true, subtree: true }); };
+  run();
+})();
