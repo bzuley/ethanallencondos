@@ -1158,3 +1158,6 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .votes .cite,.votes .cite a{color:rgba(255,255,255,.72)}
 .votes a{color:#fff}
 @media (max-width:640px){.votes tr{grid-template-columns:minmax(0,1fr)}}
+
+/* Records request icon in gray */
+:root .assess-icon.mail{background:#6b7280;color:#fff}
