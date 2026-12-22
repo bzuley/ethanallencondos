@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 // in custom properties resolve against assets/site.css, hence "img/...").
 const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "chapel-evening",
-  "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "maintenance.html": "water-main-crew", "participation.html": "orange-lilies", "upper-tier.html": "sunset-brick-hall",
+  "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "maintenance.html": "water-main-crew-soft", "participation.html": "orange-lilies", "upper-tier.html": "sunset-brick-hall",
   "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "schedule.html": "vermont-winter-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "forest-stream", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "garden-path-hostas", "issues.html": "golden-beech", "first-week.html": "robin", "declaration.html": "winter-night-brick", "declaration-bylaws.html": "stables-blue-sky", };
 const NAV_ICONS = {
