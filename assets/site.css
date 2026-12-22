@@ -1171,10 +1171,9 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .doc-group[open] summary{margin-bottom:0}
 .doc-group .doc-sub{margin-top:14px;scroll-margin-top:90px}
 
-/* Contacts: each card in its organization's color (EACA plum, PMA orange, Town of Essex blue) */
-#contacts .card{border:1px solid color-mix(in srgb,var(--org) 55%,transparent);border-top:5px solid var(--org);background:color-mix(in srgb,var(--org) var(--wash,20%),var(--bg))}
-#contacts #board{--org:#9a62d6}
-#contacts #pma{--org:var(--pma-c)}
-#contacts #town{--org:#3b6fe0}
-#contacts .card a:not(.btn){color:var(--ink);text-decoration-color:var(--org)}
-#contacts .card .btn{background:var(--eaca);border-color:#9a62d6;color:#fff}
+/* Contacts: the existing EACA plum card and PMA card styles. Town of Essex uses the PMA card style in its blue. */
+:root #contacts #board{background:color-mix(in srgb,var(--eaca) 38%,var(--bg));border:1px solid color-mix(in srgb,#9a62d6 55%,transparent)}
+:root #contacts #pma{border:1px solid color-mix(in srgb,var(--pma-c) 22%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--pma-c) 18%,var(--bg)) 0%,color-mix(in srgb,var(--pma-c) 7%,var(--bg)) 100%)}
+:root #contacts #town{border:1px solid color-mix(in srgb,#1d4ed8 22%,transparent);background:linear-gradient(120deg,color-mix(in srgb,#1d4ed8 18%,var(--bg)) 0%,color-mix(in srgb,#1d4ed8 7%,var(--bg)) 100%)}
+:root[data-theme=light] #contacts #board{background:color-mix(in srgb,var(--eaca) 13%,var(--bg))}
+#contacts .card a:not(.btn){color:var(--ink)}
