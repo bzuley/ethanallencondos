@@ -1181,3 +1181,6 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 /* Contacts: website notes on the dark chart panel */
 #site .org p + p{margin-top:14px}
 #site .org a{color:#fff}
+
+/* One height for every page photo */
+.hero.hero-page{box-sizing:border-box;min-height:520px}

@@ -14,9 +14,9 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 // Background photo for each portal page's title band (files in assets/img; CSS url() paths
 // in custom properties resolve against assets/site.css, hence "img/...").
 const BANDS = {
-  "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "chapel-evening",
+  "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
   "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "maintenance.html": "water-main-crew-soft", "participation.html": "orange-lilies", "upper-tier.html": "sunset-brick-hall",
-  "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "schedule.html": "vermont-winter-evening", "contact.html": "chipmunk",
+  "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "schedule.html": "chapel-evening", "contact.html": "chipmunk",
   "faq.html": "honeybee-daylily", "bylaws.html": "forest-stream", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "garden-path-hostas", "issues.html": "golden-beech", "first-week.html": "robin", "declaration.html": "winter-night-brick", "declaration-bylaws.html": "stables-blue-sky", };
 const NAV_ICONS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
