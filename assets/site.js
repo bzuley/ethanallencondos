@@ -298,7 +298,7 @@
       location: e.location || "", details: [e.notes, "Listed on ethanallencondos.org"].filter(Boolean).join("\n"),
     });
   };
-  if ($("calendarList") || $("upcoming") || $("gNext") || $("nextAnnual") || $("nextMeeting")) getJSON("data/calendar.json").then(({ events, recurring }) => {
+  if ($("calMonths") || $("calendarList") || $("upcoming") || $("gNext") || $("nextAnnual") || $("nextMeeting")) getJSON("data/calendar.json").then(({ events, recurring }) => {
     const today = todayStr();
     const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}${gcal(e) ? `<a class="cal-icon ev-cal" href="${esc(gcal(e))}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></a>` : ""}</div></li>`;
     const future = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -306,7 +306,6 @@
     if ($("nextMeeting")) $("nextMeeting").innerHTML = future.length ? `<p class="nm-label">Next meeting</p><ul class="events" style="list-style:none;padding:0;margin:0">${li(future[0])}</ul>` : `<p class="missing">The next meeting date has not been announced.</p>`;
     if ($("gNext")) { const n = future[0]; $("gNext").innerHTML = n ? `<span class="glance-big">${esc(new Date(n.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}</span><span class="glance-list"><span>${esc(n.title)}</span><small>${esc([n.time, n.location].filter(Boolean).join(" · "))}</small></span>${gcal(n) ? `<a class="glance-more" href="${esc(gcal(n))}" target="_blank" rel="noopener">Add to Google Calendar <span aria-hidden="true">→</span></a>` : ""}` : `<p class="missing">The next meeting date has not been announced.</p>`; }
     if ($("upcoming")) $("upcoming").innerHTML = future.length ? `<ul class="events" style="list-style:none;padding:0">${future.slice(0, 4).map(li).join("")}</ul>` : `<p class="missing">No upcoming meeting dates have been published or confirmed.</p>`;
-    if (!$("calendarList")) return;
     // A carousel of the next 12 months, starting with this one.
     if ($("calMonths")) {
       const [y0, m0] = today.split("-").map(Number), pad = (n) => String(n).padStart(2, "0");
@@ -319,7 +318,7 @@
           const date = `${key}-${pad(d)}`, on = list.some((e) => e.date === date);
           cells += `<span class="${on ? "on" : ""}${date === today ? " today" : ""}">${d}</span>`;
         }
-        return `<section class="calm-month" aria-label="${name}"><h2>${name}</h2><div class="calm-grid" aria-hidden="true">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<b>${d}</b>`).join("")}${cells}</div>${list.length ? `<ul class="calm-list">${list.map((e) => `<li><strong>${esc(fmt(e.date))}</strong> ${esc(e.title)}${e.time ? ` · ${esc(e.time)}` : ""}</li>`).join("")}</ul>` : `<p class="calm-none">Nothing announced for this month.</p>`}</section>`;
+        return `<section class="calm-month" aria-label="${name}"><h2>${name}</h2><div class="calm-grid" aria-hidden="true">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<b>${d}</b>`).join("")}${cells}</div>${list.length ? `<ul class="events" style="list-style:none;padding:0">${list.map(li).join("")}</ul>` : `<p class="calm-none">Nothing announced for this month.</p>`}</section>`;
       };
       $("calMonths").innerHTML = `<div class="calm-nav"><button type="button" data-step="-1" aria-label="Previous month">←</button><button type="button" data-step="1" aria-label="Next month">→</button></div><div class="calm-track">${Array.from({ length: 12 }, (_, i) => month(i)).join("")}</div>`;
       const track = $("calMonths").querySelector(".calm-track"), [prev, next] = $("calMonths").querySelectorAll("button");
@@ -328,14 +327,16 @@
       [prev, next].forEach((b) => b.addEventListener("click", () => track.scrollTo({ left: (at() + Number(b.dataset.step)) * track.clientWidth, behavior: "smooth" })));
       track.addEventListener("scroll", mark, { passive: true }); mark();
     }
+    if ($("calendarList")) {
     const typeSel = $("calType");
     const types = [...new Set(events.map((e) => e.type))];
     typeSel.innerHTML = `<option value="">All types</option>` + types.map((t) => `<option>${esc(t)}</option>`).join("");
     const draw = () => {
       const t = typeSel.value, up = events.filter((e) => e.date >= today && (!t || e.type === t)).sort((a, b) => a.date.localeCompare(b.date));
-$("calendarList").innerHTML = `<h2>Upcoming</h2>${up.length ? `<ul class="events" style="list-style:none;padding:0">${up.map(li).join("")}</ul>` : `<p class="missing">No upcoming dates of this type have been published or confirmed.</p>`}`;
+$("calendarList").innerHTML = `<h3>Upcoming</h3>${up.length ? `<ul class="events" style="list-style:none;padding:0">${up.map(li).join("")}</ul>` : `<p class="missing">No upcoming dates of this type have been published or confirmed.</p>`}`;
     };
     typeSel.addEventListener("change", draw); draw();
+    }
     if ($("recurring")) $("recurring").innerHTML = recurring.length ? `<ul>${recurring.map((r) => `<li><strong>${esc(r.title)}</strong>: ${esc(r.schedule)}${r.source ? ` <small class="cite">Source: ${esc(r.source)}</small>` : ""}</li>`).join("")}</ul>` : `<p class="missing">No recurring schedules (trash, recycling, snow removal, regular EACA Board meetings) have been confirmed yet.</p>`;
   }).catch(() => { fail($("calendarList"), "The calendar"); fail($("upcoming"), "Upcoming meetings"); fail($("gNext"), "The next meeting"); });
 
