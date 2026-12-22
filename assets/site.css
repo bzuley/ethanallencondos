@@ -1096,4 +1096,15 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .defs .defs dt{margin-top:0}
 .assess-card .budget-total{font-size:3rem;line-height:1.1;margin:4px 0 8px}
 html[data-access=limited] .toc a[href="#recommendations"]{display:none}
-.rec-rate{border:0;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px 20px}.rec-rate legend{font-weight:700;font-size:.9375rem;margin-bottom:4px}.issue-form .rec-rate label{font-weight:600;display:flex;align-items:center;gap:8px;min-height:42px}.issue-form .rec-rate input{width:20px;height:20px;padding:0}.rec-details{margin-top:8px}.rec-details summary{cursor:pointer;font-weight:700;font-size:.875rem;color:var(--soft)}.detail-form{margin-top:8px}
+.rec-rate{border:0;padding:0;margin:8px 0;display:flex;gap:28px}
+.issue-form .rec-rate label{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:52px;cursor:pointer}
+.issue-form .rec-rate input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.rec-rate svg{width:44px;height:44px;fill:none;stroke:var(--soft);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.rec-rate .up input:checked+svg{stroke:#1f8a6b;fill:color-mix(in srgb,#1f8a6b 45%,transparent)}
+.rec-rate .down input:checked+svg{stroke:#c8553d;fill:color-mix(in srgb,#c8553d 45%,transparent)}
+.rec-rate input:focus-visible+svg{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+#recList .thumb{border:0;background:none;border-radius:8px;min-width:44px;padding:0 4px;color:var(--ink)}
+#recList .thumb svg{width:30px;height:30px}
+#recList .thumb.up.on svg{stroke:#1f8a6b;fill:color-mix(in srgb,#1f8a6b 45%,transparent)}
+#recList .thumb.down.on svg{stroke:#c8553d;fill:color-mix(in srgb,#c8553d 45%,transparent)}
+.rec-details{margin-top:8px}.rec-details summary{cursor:pointer;font-weight:700;font-size:.875rem;color:var(--soft)}.detail-form{margin-top:8px}

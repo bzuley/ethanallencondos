@@ -56,9 +56,9 @@
 <form id="recForm" class="issue-form">
   <label for="recProvider">Provider</label>
   <input id="recProvider" name="provider" maxlength="120" required>
-  <fieldset class="rec-rate"><legend>Thumbs up or down</legend>
-    <label><input type="radio" name="v" value="1" required> Thumbs up</label>
-    <label><input type="radio" name="v" value="-1" required> Thumbs down</label>
+  <fieldset class="rec-rate"><legend class="sr">Thumbs up or thumbs down</legend>
+    <label class="up"><input type="radio" name="v" value="1" required aria-label="Thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></svg></label>
+    <label class="down"><input type="radio" name="v" value="-1" required aria-label="Thumbs down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg></label>
   </fieldset>
   <label for="recBody">Your experience</label>
   <textarea id="recBody" name="body" rows="4" maxlength="1500" required></textarea>
