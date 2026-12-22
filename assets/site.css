@@ -1141,3 +1141,5 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .calm-none{color:var(--soft);text-align:center;margin:12px 0 0}
 /* Types of meetings: the plum outlines show as clearly as the other two. */
 :root .mt-card:is(.eaca-card,.ut-card){border:1px solid color-mix(in srgb,#9a62d6 55%,transparent)}
+.mt-card li>.mt-yes,.mt-card li>.mt-no,.mt-card li>span:not(.mt-k){margin-left:auto;text-align:right}
+.mt-card li.mt-notice{margin-top:18px}
