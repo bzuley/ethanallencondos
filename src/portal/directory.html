@@ -50,8 +50,24 @@
 </ul>
 </section>
 
-<section id="recommendations">
-<h2>Homeowner service recommendations</h2>
-<p class="missing">Providers recommended by homeowners. None have been added yet.</p>
-</section>
+<!--full--><section id="recommendations">
+<h2>Homeowner recommendations</h2>
+<p>Share a provider you have used. Your name shows with what you post. Thumbs up and down show totals only.</p>
+<form id="recForm" class="issue-form">
+  <label for="recProvider">Provider</label>
+  <input id="recProvider" name="provider" maxlength="120" required>
+  <label for="recService">Kind of service</label>
+  <input id="recService" name="service" maxlength="60" required placeholder="Plumbing, electrical, painting">
+  <label for="recPhone">Phone (optional)</label>
+  <input id="recPhone" name="phone" type="tel" maxlength="30">
+  <label for="recWeb">Website (optional)</label>
+  <input id="recWeb" name="web" maxlength="200">
+  <label for="recBody">Your experience</label>
+  <textarea id="recBody" name="body" rows="4" maxlength="1500" required></textarea>
+  <button type="submit" class="btn">Add recommendation</button>
+  <p id="recMsg" class="issue-msg" role="status"></p>
+</form>
+<p class="cite">Share your own experience and leave out other people’s private information.</p>
+<div id="recList"><p>Loading…</p></div>
+</section><!--/full-->
 

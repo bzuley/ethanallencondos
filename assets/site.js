@@ -561,6 +561,60 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
   }
 }
 
+// Homeowner recommendations (directory.html): share a provider, vote thumbs up or down, comment. Data from account/recs.
+{
+  const list = document.getElementById("recList");
+  if (list) {
+    const API = "../account/recs";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const para = (s) => esc(s).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+    const date = (d) => { const [y, m, dd] = String(d).split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
+    const up = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></svg>';
+    const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg>';
+    let state = { recs: [], csrf: "" }, open = new Set();
+    const msg = document.getElementById("recMsg");
+    const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
+    const call = (data) => fetch(API, data ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ ...data, csrf: state.csrf }) } : { credentials: "same-origin" })
+      .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || "Something went wrong."); return j; }));
+    const render = () => {
+      if (!state.recs.length) { list.innerHTML = '<p class="issue-empty">No recommendations yet.</p>'; return; }
+      const items = [...state.recs].sort((a, b) => (b.up - b.down) - (a.up - a.down) || b.created.localeCompare(a.created));
+      list.innerHTML = items.map((x) => `<article class="issue" data-id="${esc(x.id)}">
+        <div class="issue-main"><h3>${esc(x.provider)}</h3><p class="issue-meta">${esc(x.service)}${x.phone ? ` · <a href="tel:${esc(x.phone.replace(/[^0-9+]/g, ""))}">${esc(x.phone)}</a>` : ""}${/^https?:/i.test(x.web) ? ` · <a href="${esc(x.web)}" target="_blank" rel="noopener nofollow">Website</a>` : ""}</p><div class="issue-body">${para(x.body)}</div>
+        <p class="issue-meta">${x.mine ? "You" : esc(x.name)} · ${date(x.created)}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
+        <div class="issue-votes">
+          <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
+          <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
+        </div>
+        <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
+          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : esc(c.name)} · ${date(c.created)}${c.mine || state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">${c.mine ? "Delete" : "Remove"}</button>` : ""}</p></li>`).join("")}</ul>
+          <form class="comment-form"><label class="sr" for="rc-${esc(x.id)}">Add a comment</label><textarea id="rc-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add a comment"></textarea><button type="submit" class="btn">Comment</button></form>
+        </details></article>`).join("");
+    };
+    const load = (p) => p.then((j) => { state = j; render(); }).catch((e) => { list.innerHTML = `<p class="issue-empty">${esc(e.message)}</p>`; });
+    load(call());
+    document.getElementById("recForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const f = e.target;
+      say("Adding…");
+      call({ action: "create", provider: f.provider.value, service: f.service.value, phone: f.phone.value, web: f.web.value, body: f.body.value })
+        .then((j) => { state = j; render(); f.reset(); say("Added."); }).catch((err) => say(err.message, true));
+    });
+    list.addEventListener("click", (e) => {
+      const art = e.target.closest(".issue"); if (!art) return; const id = art.dataset.id, x = state.recs.find((i) => i.id === id);
+      const t = e.target.closest(".thumb");
+      if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
+      if (e.target.closest("[data-del]") && confirm("Delete this recommendation and its comments?")) { load(call({ action: "delete", id })); return; }
+      const dc = e.target.closest("[data-delc]");
+      if (dc && confirm("Delete this comment?")) { open.add(id); load(call({ action: "delete", id, cid: dc.dataset.delc })); }
+    });
+    list.addEventListener("toggle", (e) => { const art = e.target.closest(".issue"); if (art) e.target.open ? open.add(art.dataset.id) : open.delete(art.dataset.id); }, true);
+    list.addEventListener("submit", (e) => {
+      e.preventDefault(); const art = e.target.closest(".issue"); open.add(art.dataset.id);
+      call({ action: "comment", id: art.dataset.id, text: e.target.querySelector("textarea").value }).then((j) => { state = j; render(); }).catch((err) => alert(err.message));
+    });
+  }
+}
+
 /* Installable app: service worker, "Download the app" bar, and clearing saved pages on sign-out. */
 (function () {
   if ("serviceWorker" in navigator) {
