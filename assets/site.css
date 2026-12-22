@@ -1143,3 +1143,5 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 :root .mt-card:is(.eaca-card,.ut-card){border:1px solid color-mix(in srgb,#9a62d6 55%,transparent)}
 .mt-card li>.mt-yes,.mt-card li>.mt-no,.mt-card li>span:not(.mt-k){margin-left:auto;text-align:right}
 .mt-card li.mt-notice{margin-top:18px}
+/* Owner Forum: the plum outline shows as clearly as the other step cards. */
+:root .forum-steps li.fs-agenda{border:1px solid color-mix(in srgb,#9a62d6 55%,transparent)}
