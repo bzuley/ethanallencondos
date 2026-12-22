@@ -232,14 +232,31 @@
     if (params.get("cat")) sel.value = params.get("cat");
     const draw = () => {
       const q = box.value.trim().toLowerCase(), c = sel.value;
-      const html = categories.filter((cat) => !c || cat === c).map((cat) => {
-        // Chronological within each category, newest first; undated items last.
-        const items = documents.filter((d) => d.category === cat && (!q || `${d.title} ${d.summary || ""} ${d.date || ""}`.toLowerCase().includes(q)))
-          .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-        if (q && !items.length) return "";
-        const id = cat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-        const open = q || c || location.hash === `#${id}` ? " open" : "";
-        return `<section id="${id}"><details class="doc-cat"${open}><summary><h2>${esc(cat)}</h2></summary>${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</details></section>`;
+      // Six groups, ordered from higher authority to lower. Anything unlisted goes under Letters and notices.
+      const GROUPS = [["Vermont law", ["Relevant Vermont statutes"]],
+        ["Governing documents", ["Declaration", "Bylaws", "Rules and regulations", "EACA policies"]],
+        ["Meetings", ["Meeting minutes", "Meeting agendas", "Homeowner meeting notes", "Ballot results"]],
+        ["Money", ["Budgets", "Financial reports"]],
+        ["Purchase and property", ["Public Offering Statement", "Contracts", "Insurance documents"]],
+        ["Letters and notices", ["Letters and notices"]]];
+      const known = GROUPS.flatMap((g) => g[1]);
+      GROUPS[5] = [GROUPS[5][0], ["Letters and notices", ...categories.filter((x) => !known.includes(x))]];
+      const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const html = GROUPS.map(([group, cats]) => {
+        let count = 0, hit = false;
+        const body = cats.filter((cat) => !c || cat === c).map((cat) => {
+          // Chronological within each category, newest first; undated items last.
+          const items = documents.filter((d) => d.category === cat && (!q || `${d.title} ${d.summary || ""} ${d.date || ""}`.toLowerCase().includes(q)))
+            .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+          if (q && !items.length) return "";
+          count += items.length;
+          if (location.hash === `#${slug(cat)}`) hit = true;
+          const head = cats.length > 1 ? `<h3>${esc(cat)}</h3>` : "";
+          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
+        }).join("");
+        if (!body) return "";
+        const open = q || c || hit ? " open" : "";
+        return `<section><details class="votes doc-cat doc-group"${open}><summary><h2>${esc(group)}<small>${count}</small></h2></summary>${body}</details></section>`;
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };

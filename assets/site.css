@@ -1161,3 +1161,12 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 
 /* Records request icon in gray */
 :root .assess-icon.mail{background:#6b7280;color:#fff}
+
+/* Document library: six group cards in the dark chart style */
+.doc-group h2{color:#fff}
+.doc-group h2 small{font-size:.875rem;font-weight:500;color:rgba(255,255,255,.72)}
+.doc-group h3{margin:18px 0 8px;font-size:.8125rem;font-family:var(--sans,inherit);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.doc-group .scroll{overflow:visible;margin:0;border:0;background:none}
+.doc-group .missing{color:#fff}
+.doc-group[open] summary{margin-bottom:0}
+.doc-group .doc-sub{margin-top:14px;scroll-margin-top:90px}
