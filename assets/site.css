@@ -1177,10 +1177,3 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 :root #contacts .mt-card:not(.eaca-card){border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
 :root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
 #contacts .mt-card .board-contacts li>span:not(.mt-k){margin-left:0;text-align:left}
-
-/* Contacts: website notes, a sunset photo on top and plain text below */
-.site-card{margin-bottom:32px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.site-card img{display:block;width:100%;height:clamp(150px,28vw,260px);object-fit:cover}
-.site-card .site-text{padding:clamp(18px,3.5vw,32px)}
-.site-card .site-text p:last-child{margin-bottom:0}
-#site .site-card a{color:var(--ink)}
