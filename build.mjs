@@ -30,7 +30,7 @@ const NAV_ICONS = {
 // The dashboard, then five topics. The menu and the dashboard's "Find your way" tiles are both made from this list.
 const PORTAL_NAV = [
   ["index.html", "Dashboard"],
-  { icon: "home", label: "Your home", links: [["maintenance.html", "Maintenance and repairs"], ["contractors.html", "Contractors"], ["directory.html", "Service directory"], ["guide.html", "Homeowner guide"], ["history.html", "History"]] },
+  { icon: "home", label: "Your home", links: [["guide.html", "Homeowner guide"], ["maintenance.html", "Maintenance and repairs"], ["contractors.html", "Contractors"], ["directory.html", "Service directory"], ["history.html", "History"]] },
   { icon: "money", label: "Money", links: [["finances.html", "Budgets"], ["fees.html", "Dues and fee history"], ["reserves.html", "Reserves"]] },
   { icon: "meet", label: "Meetings and voting", links: [["calendar.html", "Calendar"], ["participation.html", "Take part"], ["issues.html", "Owner Forum"]] },
   { icon: "rules", label: "Rules and who decides", links: [["governance.html", "EACA Governance"], ["declaration-bylaws.html", "Declaration and Bylaws"], ["declaration.html", "Declaration, explained"], ["bylaws.html", "Bylaws, explained"], ["upper-tier.html", "Upper Tier Governance"]] },
