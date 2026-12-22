@@ -354,7 +354,7 @@ $("calendarList").innerHTML = `<h3>Upcoming</h3>${up.length ? `<ul class="events
     if ($("aBoard") && emails.length) $("aBoard").href = "mailto:" + emails.join(",");
     if (!$("gBoard")) return;
     // Each position in bold with the name below, linked to what that position does in the Bylaws.
-    const duty = (o) => ({ President: "bylaws.html#president", Secretary: "bylaws.html#secretary", Treasurer: "bylaws.html#treasurer", })[o] || (/^Director/.test(o) ? "bylaws.html#directors" : "bylaws.html#art3");
+    const duty = (o) => ({ President: "bylaws.html#president", Secretary: "bylaws.html#secretary", Treasurer: "bylaws.html#treasurer", })[o] || (/^Member at large/.test(o) ? "bylaws.html#members-at-large" : "bylaws.html#art3");
     $("gBoard").innerHTML = board.length ? board.map((m) => `<li><a href="${duty(m.office)}"><strong>${esc(m.office)}</strong><span>${esc(m.name)}</span></a></li>`).join("") : "<li>Not confirmed</li>";
   }).catch(() => fail($("gBoard")));
   if ($("contacts") || $("boardList")) getJSON("data/contacts.json").then(({ board, organizations }) => {
