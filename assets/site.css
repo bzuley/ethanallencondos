@@ -1171,11 +1171,9 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .doc-group[open] summary{margin-bottom:0}
 .doc-group .doc-sub{margin-top:14px;scroll-margin-top:90px}
 
-/* Contacts: the existing EACA plum card and PMA card styles. Town of Essex uses the EACA card style in its blue. */
-:root #contacts #board{background:color-mix(in srgb,var(--eaca) 38%,var(--bg));border:1px solid color-mix(in srgb,#9a62d6 55%,transparent)}
-:root #contacts #pma{border:1px solid color-mix(in srgb,var(--pma-c) 22%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--pma-c) 18%,var(--bg)) 0%,color-mix(in srgb,var(--pma-c) 7%,var(--bg)) 100%)}
-:root #contacts #town{background:color-mix(in srgb,#1d4ed8 38%,var(--bg));border:1px solid color-mix(in srgb,#5b86f0 55%,transparent)}
-:root[data-theme=light] #contacts #town{background:color-mix(in srgb,#1d4ed8 13%,var(--bg))}
-:root[data-theme=light] #contacts #board{background:color-mix(in srgb,var(--eaca) 13%,var(--bg))}
-#contacts .card a:not(.btn){color:var(--ink);text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent)}
-:root #contacts .card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
+/* Contacts: the meeting-type cards from the Take part page */
+#contacts .mt-card a:not(.btn){color:var(--ink);text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+:root[data-theme] #contacts .mt-card:not(.eaca-card){background:color-mix(in srgb,var(--t) 10%,var(--bg))}
+:root #contacts .mt-card:not(.eaca-card){border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
+:root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
+#contacts .mt-card .board-contacts li>span:not(.mt-k){margin-left:0;text-align:left}
