@@ -1150,7 +1150,7 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .votes{margin:1em 0;padding:clamp(14px,3vw,32px);background:#111a16;color:#fff;border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow)}
 .votes table,.votes tbody{display:block;width:100%;background:none;border:0;margin:0}
 .votes thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.votes tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 20px;margin:12px 0;padding:14px 16px;border:1.5px solid rgba(255,255,255,.75);border-radius:16px;background:rgba(255,255,255,.06)}
+.votes tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 20px;margin:12px 0;padding:14px 16px;border:1.5px solid rgba(255,255,255,.55);border-radius:16px;background:rgba(255,255,255,.06)}
 .votes tr:first-child{margin-top:0}
 .votes tr:last-child{margin-bottom:0}
 .votes td{display:block;padding:0;border:0;background:none;color:#fff}
