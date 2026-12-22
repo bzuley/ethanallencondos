@@ -112,6 +112,13 @@ const linkStatutes = (html) => {
 };
 
 const index = [];
+const KEY = [
+  ["fed", "Federal law", "required by federal statute or rule"],
+  ["law", "Vermont law", "required by Vermont statute"],
+  ["town", "Town of Essex", "required by Town code or zoning"],
+  ["doc", "EACA documents", "set by the EACA Declaration, Bylaws or rules"],
+  ["practice", "Practice", "how things are customarily done, not a legal requirement"],
+];
 const render = (dir, file, portal) => {
   const raw = readFileSync(`${dir}/${file}`, "utf8");
   const m = raw.match(/^<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*-->/);
@@ -119,8 +126,14 @@ const render = (dir, file, portal) => {
   const [, title, description] = m;
   let body = linkStatutes(raw.slice(m[0].length));
   body = body.replace("<!--TOPICS-->", () => both(topicTiles));
-  // One source-label key, identical on every page that has one.
-  body = body.replace(/<p class="key">[\s\S]*?<\/p>/, () => '<p class="key"><span class="label fed">Federal law</span> required by federal statute or rule · <span class="label law">Vermont law</span> required by statute · <span class="label town">Town of Essex</span> Town code and zoning · <span class="label doc">EACA documents</span> set by the EACA Declaration, Bylaws or rules · <span class="label practice">Practice</span> how things are customarily done, not a legal requirement</p>');
+  // One source-label key on every page. It lists only the labels the page uses,
+  // in a fixed order, and is left out when the page cites a single level.
+  body = body.replace(/<p class="key">[\s\S]*?<\/p>\n?/, "<!--KEY-->");
+  {
+    const used = KEY.filter(([cls]) => body.includes(`class="label ${cls}"`));
+    const key = used.length > 1 ? `<p class="key">${used.map(([cls, name, means]) => `<span class="label ${cls}">${name}</span> ${means}`).join(" · ")}</p>\n` : "";
+    body = body.replace("<!--KEY-->", () => key);
+  }
   // The front page chart of CHT, EACA and the EACA Board, reused inside the portal.
   body = body.replace("<!--ORG-CHART-->", () => linkStatutes(readFileSync("src/pages/index.html", "utf8").match(/<figure class="org"[\s\S]*?<\/figure>/)[0].replace("parking, sidewalks,", "parking, sidewalk winter care,")));
   // In-page search in the header, for long reference pages.
