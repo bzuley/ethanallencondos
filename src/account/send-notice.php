@@ -57,7 +57,7 @@ foreach ($db['members'] as $m) {
 
 $opts = '';
 foreach (NOTIFY_CATS as $k => [$label]) $opts .= '<option value="' . $k . '">' . h($label) . ' (' . $counts[$k] . ' member' . ($counts[$k] === 1 ? '' : 's') . ')</option>';
-$pages = ['index.html' => 'Portal home', 'calendar.html' => 'Calendar', 'documents.html' => 'Documents', 'finances.html' => 'Budgets', 'fees.html' => 'Dues and fee history', 'property-manager.html' => 'Property manager', 'reserves.html' => 'Reserves', 'maintenance.html' => 'Maintenance', 'governance.html' => 'Governance', 'participation.html' => 'Participation', 'issues.html' => 'Owner Forum'];
+$pages = ['index.html' => 'Portal home', 'calendar.html' => 'Calendar', 'documents.html' => 'Documents', 'finances.html' => 'Budgets', 'fees.html' => 'Dues and fee history', 'contractors.html' => 'Contractors', 'reserves.html' => 'Reserves', 'maintenance.html' => 'Maintenance', 'governance.html' => 'Governance', 'participation.html' => 'Participation', 'issues.html' => 'Owner Forum'];
 $popts = '';
 foreach ($pages as $f => $l) if (is_file(dirname(__DIR__) . '/portal/' . $f) || dev()) $popts .= '<option value="' . $f . '">' . h($l) . '</option>';
 
