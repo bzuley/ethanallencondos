@@ -134,7 +134,7 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, surveys = [], committees = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, recsPending, surveys = [], committees = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
     const documents = listed.concat(added);
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
     let seen = [];
@@ -151,6 +151,7 @@
       ["Messages", committees.map((c) => [c.url, esc(c.name), `${c.n} new message${c.n === 1 ? "" : "s"}`, null, c.n])],
       ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category) + (d.date ? " · " + esc(new Date(d.date + (d.date.length === 7 ? "-01" : "") + "T12:00").toLocaleDateString("en-US", d.date.length === 7 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" })) : ""), null, 1, "doc:" + d.file])],
       ["EACA Board review", agendaPending > 0 ? [["issues?show=agenda", "Agenda requests", `In the Owner Forum waiting for EACA Board review`, null, agendaPending]] : []],
+      ["Approvals", recsPending > 0 ? [["directory#recommendations", "Recommendations", "Waiting for your approval", null, recsPending]] : []],
       ["Account setup", [
         !pushOn && isPhone && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this phone"],
         !ballotChosen && ["../account/ballots#ebal", "Choose how you get ballots", "Paper, email or app notification"],
@@ -580,36 +581,41 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
       if (!state.recs.length) { list.innerHTML = '<p class="issue-empty">No recommendations yet.</p>'; return; }
       const items = [...state.recs].sort((a, b) => (b.up - b.down) - (a.up - a.down) || b.created.localeCompare(a.created));
       list.innerHTML = items.map((x) => `<article class="issue" data-id="${esc(x.id)}">
-        <div class="issue-main"><h3>${esc(x.provider)}</h3><div class="issue-body">${para(x.body)}</div>
-        <p class="issue-meta">${x.mine ? "You" : esc(x.name)} · ${date(x.created)}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
-        <div class="issue-votes">
+        <div class="issue-main">${x.pending ? `<span class="goal-tag goal-advice">Waiting for approval</span>` : ""}<h3>${esc(x.provider)}</h3>${x.service || x.phone || x.web ? `<p class="issue-meta">${[x.service && esc(x.service), x.phone && `<a href="tel:${esc(x.phone.replace(/[^0-9+]/g, ""))}">${esc(x.phone)}</a>`, /^https?:/i.test(x.web) && `<a href="${esc(x.web)}" target="_blank" rel="noopener nofollow">Website</a>`].filter(Boolean).join(" · ")}</p>` : ""}<div class="issue-body">${para(x.body)}</div>
+        <p class="issue-meta">${x.mine ? "You" : esc(x.name)} · ${date(x.created)}${state.admin && x.pending ? ` · <button type="button" class="link-btn" data-ok>Approve</button>` : ""}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p>${state.admin ? `<details class="rec-details"><summary>Company details</summary><form class="issue-form detail-form">${[["provider", "Provider", x.provider], ["service", "Kind of service", x.service], ["phone", "Phone", x.phone], ["web", "Website", x.web]].map(([n, l, v]) => `<label>${l}<input name="${n}" value="${esc(v)}" maxlength="200"></label>`).join("")}<button type="submit" class="btn">Save</button></form></details>` : ""}</div>
+${x.pending ? "" : `        <div class="issue-votes">
           <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
           <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
         </div>
         <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
-          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : esc(c.name)} · ${date(c.created)}${c.mine || state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">${c.mine ? "Delete" : "Remove"}</button>` : ""}</p></li>`).join("")}</ul>
+          <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : esc(c.name)} · ${date(c.created)}${c.pending ? " · waiting for approval" : ""}${c.pending && state.admin ? ` · <button type="button" class="link-btn" data-okc="${esc(c.id)}">Approve</button>` : ""}${c.mine || state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">${c.mine ? "Delete" : "Remove"}</button>` : ""}</p></li>`).join("")}</ul>
           <form class="comment-form"><label class="sr" for="rc-${esc(x.id)}">Add a comment</label><textarea id="rc-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add a comment"></textarea><button type="submit" class="btn">Comment</button></form>
-        </details></article>`).join("");
+        </details>`}</article>`).join("");
     };
     const load = (p) => p.then((j) => { state = j; render(); }).catch((e) => { list.innerHTML = `<p class="issue-empty">${esc(e.message)}</p>`; });
     load(call());
     document.getElementById("recForm").addEventListener("submit", (e) => {
       e.preventDefault(); const f = e.target;
       say("Adding…");
-      call({ action: "create", provider: f.provider.value, body: f.body.value })
-        .then((j) => { state = j; render(); f.reset(); say("Added."); }).catch((err) => say(err.message, true));
+      call({ action: "create", provider: f.provider.value, v: f.v.value, body: f.body.value })
+        .then((j) => { state = j; render(); f.reset(); say(state.admin ? "Added." : "Sent to the administrator for approval."); }).catch((err) => say(err.message, true));
     });
     list.addEventListener("click", (e) => {
       const art = e.target.closest(".issue"); if (!art) return; const id = art.dataset.id, x = state.recs.find((i) => i.id === id);
       const t = e.target.closest(".thumb");
       if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
+      if (e.target.closest("[data-ok]")) { load(call({ action: "approve", id })); return; }
+      const oc = e.target.closest("[data-okc]");
+      if (oc) { open.add(id); load(call({ action: "approve", id, cid: oc.dataset.okc })); return; }
       if (e.target.closest("[data-del]") && confirm("Delete this recommendation and its comments?")) { load(call({ action: "delete", id })); return; }
       const dc = e.target.closest("[data-delc]");
       if (dc && confirm("Delete this comment?")) { open.add(id); load(call({ action: "delete", id, cid: dc.dataset.delc })); }
     });
     list.addEventListener("toggle", (e) => { const art = e.target.closest(".issue"); if (art) e.target.open ? open.add(art.dataset.id) : open.delete(art.dataset.id); }, true);
     list.addEventListener("submit", (e) => {
-      e.preventDefault(); const art = e.target.closest(".issue"); open.add(art.dataset.id);
+      e.preventDefault(); const art = e.target.closest(".issue");
+      if (e.target.classList.contains("detail-form")) { const f = e.target.elements; load(call({ action: "details", id: art.dataset.id, provider: f.provider.value, service: f.service.value, phone: f.phone.value, web: f.web.value })); return; }
+      open.add(art.dataset.id);
       call({ action: "comment", id: art.dataset.id, text: e.target.querySelector("textarea").value }).then((j) => { state = j; render(); }).catch((err) => alert(err.message));
     });
   }

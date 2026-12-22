@@ -28,6 +28,14 @@ if (isset($_GET['open'])) {
     $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
     $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']); }));
   }
+  // Administrators: recommendations and comments waiting for approval.
+  $recsPending = null;
+  if (!empty($me['admin']) && !is_limited($me)) {
+    $f = data_dir() . '/recs.json';
+    $recsPending = 0;
+    foreach (is_file($f) ? (json_decode((string) file_get_contents($f), true)['recs'] ?? []) : [] as $x)
+      $recsPending += (empty($x['pending']) ? 0 : 1) + count(array_filter($x['comments'], function ($c) { return !empty($c['pending']); }));
+  }
   // Surveys this member hasn't answered, and committees with new messages.
   $surveys = [];
   if (!is_limited($me)) foreach (srv_load()['surveys'] as $s) if ($s['status'] === 'open' && !srv_answered($s, $me)) $surveys[] = ['url' => account_url('surveys?id=' . $s['id']), 'title' => $s['title'], 'deadline' => date('M j', $s['deadline'])];
@@ -42,7 +50,7 @@ if (isset($_GET['open'])) {
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'recsPending' => $recsPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 

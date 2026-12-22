@@ -1096,3 +1096,4 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .defs .defs dt{margin-top:0}
 .assess-card .budget-total{font-size:3rem;line-height:1.1;margin:4px 0 8px}
 html[data-access=limited] .toc a[href="#recommendations"]{display:none}
+.rec-rate{border:0;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px 20px}.rec-rate legend{font-weight:700;font-size:.9375rem;margin-bottom:4px}.issue-form .rec-rate label{font-weight:600;display:flex;align-items:center;gap:8px;min-height:42px}.issue-form .rec-rate input{width:20px;height:20px;padding:0}.rec-details{margin-top:8px}.rec-details summary{cursor:pointer;font-weight:700;font-size:.875rem;color:var(--soft)}.detail-form{margin-top:8px}

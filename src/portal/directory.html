@@ -52,13 +52,17 @@
 
 <!--full--><section id="recommendations">
 <h2>Homeowner recommendations</h2>
-<p>Share a provider you have used. Your name shows with what you post. Thumbs up and down show totals only.</p>
+<p>Share a provider you have used. The administrator reviews each post before others see it. Your name shows with what you post. Thumbs up and down show totals only.</p>
 <form id="recForm" class="issue-form">
   <label for="recProvider">Provider</label>
   <input id="recProvider" name="provider" maxlength="120" required>
-  <label for="recBody">Your experience (optional)</label>
-  <textarea id="recBody" name="body" rows="4" maxlength="1500"></textarea>
-  <button type="submit" class="btn">Add recommendation</button>
+  <fieldset class="rec-rate"><legend>Thumbs up or down</legend>
+    <label><input type="radio" name="v" value="1" required> Thumbs up</label>
+    <label><input type="radio" name="v" value="-1" required> Thumbs down</label>
+  </fieldset>
+  <label for="recBody">Your experience</label>
+  <textarea id="recBody" name="body" rows="4" maxlength="1500" required></textarea>
+  <button type="submit" class="btn">Submit for approval</button>
   <p id="recMsg" class="issue-msg" role="status"></p>
 </form>
 <p class="cite">Share your own experience and leave out other people’s private information.</p>
