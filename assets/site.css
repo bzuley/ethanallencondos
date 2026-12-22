@@ -1173,7 +1173,7 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 
 /* Contacts: the meeting-type cards from the Take part page */
 #contacts .mt-card a:not(.btn){color:var(--ink);text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent)}
-:root[data-theme] #contacts .mt-card:not(.eaca-card){background:color-mix(in srgb,var(--t) 10%,var(--bg))}
+:root[data-theme] #contacts .mt-card:not(.eaca-card){background:color-mix(in srgb,var(--t) 5%,var(--bg))}
 :root #contacts .mt-card:not(.eaca-card){border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
 :root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
 #contacts .mt-card .board-contacts li>span:not(.mt-k){margin-left:0;text-align:left}
