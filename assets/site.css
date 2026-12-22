@@ -1139,8 +1139,5 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .calm-grid span.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .calm .events{margin:14px 0 0}
 .calm-none{color:var(--soft);text-align:center;margin:12px 0 0}
-/* Types of meetings: the plum cards are as vivid as the other two. */
-:root .mt-card.mt-card{border:1.5px solid color-mix(in srgb,var(--t) 60%,transparent)}
-:root .mt-card.mt-card .mt-head h3{color:color-mix(in srgb,var(--t) 75%,var(--ink))}
-:root .mt-card.mt-card .mt-head svg{stroke:color-mix(in srgb,var(--t) 80%,var(--ink))}
-:root .mt-card.mt-card:is(.eaca-card,.ut-card) .mt-head svg{stroke:#fff;background:#7a46b4}
+/* Types of meetings: the plum outlines show as clearly as the other two. */
+:root .mt-card:is(.eaca-card,.ut-card){border:1px solid color-mix(in srgb,#9a62d6 55%,transparent)}
