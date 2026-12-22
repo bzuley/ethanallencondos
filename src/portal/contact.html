@@ -8,8 +8,25 @@
 </section>
 
 <section id="site">
+<div class="org">
 <p>Hosting for this site has been donated by homeowner Bruce Allen through his business site, <a href="https://bruceallenrealtor.com/" target="_blank" rel="noopener">Bruce Allen Realtor</a>.</p>
 <p><a class="panel-link" href="https://bruceallenrealtor.com/" target="_blank" rel="noopener">Need a local realtor who respects your time and privacy? <span aria-hidden="true">→</span></a></p>
 <p>The site is maintained by volunteer homeowner Carrie Allen. She has an MIS from Victoria University of Wellington in New Zealand and is retired from her work as an information professional.</p>
-<p><a href="mailto:admin@ethanallencondos.org">admin@ethanallencondos.org</a> · <a href="../account/corrections">Submit a correction</a></p>
+<p><a href="mailto:admin@ethanallencondos.org">admin@ethanallencondos.org</a></p>
+</div>
+</section>
+
+<section id="correct">
+<h2>Submit a correction</h2>
+<form class="form-card" id="corrForm" enctype="multipart/form-data">
+<label for="corrPage">Page or section <span class="opt">(optional)</span></label>
+<input type="text" id="corrPage" name="page" maxlength="300">
+<label for="corrText">What needs correcting?</label>
+<textarea id="corrText" name="text" rows="6" maxlength="3000" required placeholder="What it says now, what it should say, and where you found that, if you know"></textarea>
+<label for="corrShot">Screenshot <span class="opt">(optional)</span></label>
+<input type="file" id="corrShot" name="shot" accept="image/png,image/jpeg,image/webp">
+<p class="hint">PNG, JPEG or WebP.</p>
+<button type="submit" class="btn">Send to the site administrator</button>
+<p class="issue-msg" id="corrMsg" role="status"></p>
+</form>
 </section>

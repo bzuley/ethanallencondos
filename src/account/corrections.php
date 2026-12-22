@@ -34,6 +34,17 @@ if (isset($_GET['img'])) {
   exit;
 }
 
+// The form lives on the Contacts page. It asks for its security token here.
+$inline = ($_POST['from'] ?? '') === 'contact';
+function reply_json($a) { header('Content-Type: application/json'); header('Cache-Control: private, no-store'); echo json_encode($a); exit; }
+if (isset($_GET['token'])) reply_json(['csrf' => csrf()]);
+// Members report from the Contacts page. This page stays for the administrator's list,
+// and for restricted accounts, which can't open Contacts.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && !$isAdmin && !is_limited($me)) {
+  $q = clean($_GET['page'] ?? '', 300);
+  redirect('../portal/contact.html' . ($q !== '' ? '?page=' . urlencode($q) : '') . '#correct');
+}
+
 // Prefill the page from the link the member followed, if it was a page on this site.
 $ref = parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''));
 $fromPage = (($ref['host'] ?? '') . (isset($ref['port']) ? ':' . $ref['port'] : '') === ($_SERVER['HTTP_HOST'] ?? '') && !preg_match('#/account/#', $ref['path'] ?? '/account/')) ? $ref['path'] : '';
@@ -106,11 +117,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         "{$me['name']} ({$me['email']}) sent a correction.\n\nPage: " . ($v['page'] ?: '(not given)') . "\n\n{$v['text']}\n\n"
         . ($image ? "Screenshot: " . abs_url(account_url('corrections?img=' . $id)) . "\n\n" : '')
         . "All reports:\n" . abs_url(account_url('corrections#all')));
+      if ($inline) reply_json(['ok' => true]);
       flash('Thank you. Your report was sent to the site administrator.');
       redirect(account_url('corrections#mine'));
     }
   }
 }
+
+if ($inline && $error) reply_json(['error' => $error]);
 
 function when($iso) { return date('M j, Y', strtotime($iso)); }
 

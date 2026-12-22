@@ -1177,3 +1177,7 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 :root #contacts .mt-card:not(.eaca-card){border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
 :root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
 #contacts .mt-card .board-contacts li>span:not(.mt-k){margin-left:0;text-align:left}
+
+/* Contacts: website notes on the dark chart panel */
+#site .org p + p{margin-top:14px}
+#site .org a{color:#fff}

@@ -860,3 +860,40 @@ document.querySelectorAll('a[href$="account/corrections"]').forEach((a) => {
   const run = () => { watch.disconnect(); link(); watch.observe(root, { childList: true, subtree: true }); };
   run();
 })();
+
+// Corrections form on the Contacts page. Sends to account/corrections.
+{
+  const form = document.getElementById("corrForm");
+  if (form && !form.getAttribute("method")) {
+    const msg = document.getElementById("corrMsg"), input = document.getElementById("corrShot"), API = "../account/corrections";
+    const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
+    const from = new URLSearchParams(location.search).get("page");
+    if (from) document.getElementById("corrPage").value = from;
+    // Shrink big phone screenshots so they fit the server's upload limit.
+    const shrink = (f) => new Promise((done) => {
+      if (!f || f.size <= 1500000 || !/^image\//.test(f.type) || !HTMLCanvasElement.prototype.toBlob) return done(f);
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.onload = () => {
+        const s = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob((b) => done(b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.85);
+      };
+      img.onerror = () => done(f);
+      img.src = url;
+    });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button[type=submit]"); btn.disabled = true; say("Sending…");
+      try {
+        const { csrf } = await (await fetch(API + "?token=1", { credentials: "same-origin" })).json();
+        const data = new FormData(form), file = input.files[0];
+        if (file) data.set("shot", await shrink(file));
+        data.set("csrf", csrf); data.set("action", "send"); data.set("from", "contact");
+        const j = await (await fetch(API, { method: "POST", credentials: "same-origin", body: data })).json();
+        if (j.error) say(j.error, true); else { form.reset(); say("Thank you. Your report was sent to the site administrator."); }
+      } catch (err) { say("That didn’t send. Please reload the page and try again.", true); }
+      btn.disabled = false;
+    });
+  }
+}
