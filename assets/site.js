@@ -580,7 +580,7 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
       if (!state.recs.length) { list.innerHTML = '<p class="issue-empty">No recommendations yet.</p>'; return; }
       const items = [...state.recs].sort((a, b) => (b.up - b.down) - (a.up - a.down) || b.created.localeCompare(a.created));
       list.innerHTML = items.map((x) => `<article class="issue" data-id="${esc(x.id)}">
-        <div class="issue-main"><h3>${esc(x.provider)}</h3><p class="issue-meta">${esc(x.service)}${x.phone ? ` · <a href="tel:${esc(x.phone.replace(/[^0-9+]/g, ""))}">${esc(x.phone)}</a>` : ""}${/^https?:/i.test(x.web) ? ` · <a href="${esc(x.web)}" target="_blank" rel="noopener nofollow">Website</a>` : ""}</p><div class="issue-body">${para(x.body)}</div>
+        <div class="issue-main"><h3>${esc(x.provider)}</h3><div class="issue-body">${para(x.body)}</div>
         <p class="issue-meta">${x.mine ? "You" : esc(x.name)} · ${date(x.created)}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
         <div class="issue-votes">
           <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
@@ -596,7 +596,7 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
     document.getElementById("recForm").addEventListener("submit", (e) => {
       e.preventDefault(); const f = e.target;
       say("Adding…");
-      call({ action: "create", provider: f.provider.value, service: f.service.value, phone: f.phone.value, web: f.web.value, body: f.body.value })
+      call({ action: "create", provider: f.provider.value, body: f.body.value })
         .then((j) => { state = j; render(); f.reset(); say("Added."); }).catch((err) => say(err.message, true));
     });
     list.addEventListener("click", (e) => {

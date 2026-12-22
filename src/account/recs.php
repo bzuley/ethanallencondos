@@ -58,7 +58,7 @@ function view($d, $m) {
     $comments = [];
     foreach ($x['comments'] as $c) $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'], 'mine' => $c['by'] === $m['id']];
     $mine = $x['by'] === $m['id'];
-    $list[] = ['id' => $x['id'], 'provider' => $x['provider'], 'service' => $x['service'], 'phone' => $x['phone'], 'web' => $x['web'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'],
+    $list[] = ['id' => $x['id'], 'provider' => $x['provider'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'],
       'up' => count(array_filter($x['votes'], function ($v) { return $v > 0; })), 'down' => count(array_filter($x['votes'], function ($v) { return $v < 0; })),
       'vote' => $x['votes'][$m['id']] ?? 0, 'mine' => $mine, 'canDelete' => $mine || $admin, 'comments' => $comments];
   }
@@ -79,16 +79,11 @@ $id = (string) ($_POST['id'] ?? '');
 
 if ($action === 'create') {
   $provider = clean($_POST['provider'] ?? '', 120);
-  $service = clean($_POST['service'] ?? '', 60);
-  $phone = clean($_POST['phone'] ?? '', 30);
-  $web = clean($_POST['web'] ?? '', 200);
   $body = text_block($_POST['body'] ?? '', 1500);
-  if ($provider === '' || $service === '' || $body === '') out(['error' => 'Add the provider, the kind of service and your experience.'], 422);
-  if ($web !== '' && !preg_match('#^https?://#i', $web)) $web = "https://$web";
-  if ($web !== '' && !filter_var($web, FILTER_VALIDATE_URL)) out(['error' => 'Check the website address.'], 422);
+  if ($provider === '') out(['error' => 'Add the provider.'], 422);
   limit($m, 'rec', 10, 'You can add up to 10 recommendations a day. Please try again tomorrow.');
-  rec_update(function (&$d) use ($m, $provider, $service, $phone, $web, $body) {
-    $d['recs'][] = ['id' => new_id(), 'provider' => $provider, 'service' => $service, 'phone' => $phone, 'web' => $web, 'body' => $body, 'name' => display_name($m), 'created' => date('Y-m-d'), 'by' => $m['id'], 'votes' => [], 'comments' => []];
+  rec_update(function (&$d) use ($m, $provider, $body) {
+    $d['recs'][] = ['id' => new_id(), 'provider' => $provider, 'body' => $body, 'name' => display_name($m), 'created' => date('Y-m-d'), 'by' => $m['id'], 'votes' => [], 'comments' => []];
   });
 } elseif ($action === 'vote') {
   $v = (int) ($_POST['v'] ?? 0);
