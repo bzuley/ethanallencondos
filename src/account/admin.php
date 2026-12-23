@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $unit = (string) ($m['unit'] ?? '');
         $here = array_filter($db['people'] ?? [], function ($p) use ($unit) { return $p['unit'] === $unit && !person_left($p); });
         $k = record_for($m, $here);
-        if ($k === null) $db['people'][] = ['id' => new_id(), 'unit' => $unit, 'name' => $m['name'], 'phone' => (string) ($m['phone'] ?? ''), 'email' => $m['email'], 'note' => '', 'left' => date('Y-m-d')];
+        if ($k === null) $db['people'][] = ['id' => new_id(), 'unit' => $unit, 'name' => $m['name'], 'phone' => (string) ($m['phone'] ?? ''), 'email' => $m['email'], 'note' => '', 'account' => $m['id'], 'left' => date('Y-m-d')];
         else $db['people'][$k]['left'] = date('Y-m-d');
         // The account then goes the same way as a removed one.
       case 'remove':

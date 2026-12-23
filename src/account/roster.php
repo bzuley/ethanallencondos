@@ -17,8 +17,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   else {
     $n = ['id' => new_id(), 'type' => in_array($_POST['kind'] ?? '', NOTE_KINDS, true) ? $_POST['kind'] : 'Other', 'unit' => $unit, 'person' => '', 'date' => date('Y-m-d'),
       'title' => $admin ? '' : 'From ' . display_name($me), 'text' => $text, 'updated' => date('c'), 'board' => !$admin || !empty($_POST['board'])];
-    db_update(function (&$db) use ($n) { $db['admin_notes'][] = $n; });
-    flash('Note saved.');
+    $family = ($_POST['about'] ?? '') === 'family';
+    flash(db_update(function (&$db) use ($n, $unit, $family) {
+      if ($family && !($n['family'] = family_now($db, $unit))) return 'Nobody lives there yet, so there is no family to attach the note to.';
+      $db['admin_notes'][] = $n;
+      return 'Note saved.';
+    }));
   }
   redirect(account_url('roster') . ($unit ? '#home-' . $unit : ''));
 }
@@ -70,14 +74,16 @@ foreach (UNITS as $u) {
     $body .= $card($p['name'], $p, !empty($m['hide_roster']) || $hidden($p), $p['note']);
   }
   foreach ($here as $p) $body .= $card($p['name'], $p, $hidden($p), $p['note']);
+  $now = family_now($db, $u);
   foreach (array_reverse($db['admin_notes'] ?? []) as $n) {
-    if ($n['unit'] !== $u || (!$admin && empty($n['board']))) continue;
-    $body .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$n['type'], date('M j, Y', strtotime($n['date'])), $n['title'], $admin && empty($n['board']) ? 'Admin only' : '']))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p></div>';
+    $family = family_note($n, $now);
+    if ((!$family && !house_note($n, $u)) || (!$admin && empty($n['board']))) continue;
+    $body .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$family ? 'Family' : 'House', $n['type'], date('M j, Y', strtotime($n['date'])), $n['title'], $admin && empty($n['board']) ? 'Admin only' : '']))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p></div>';
   }
   $kinds = '';
   foreach (NOTE_KINDS as $k) $kinds .= '<option>' . h($k) . '</option>';
   $out .= '<section class="admin-sec roster-home" id="home-' . $u . '"><h2>' . h($u) . '</h2>' . ($body ?: '<p class="hint">Nobody on record.</p>')
-    . '<details><summary>Add a note</summary><form class="form-card" method="post" action="roster">' . csrf_field() . '<input type="hidden" name="unit" value="' . $u . '"><label>Kind<select name="kind">' . $kinds . '</select></label><label>Note<textarea name="text" rows="4" maxlength="4000" required></textarea></label>'
+    . '<details><summary>Add a note</summary><form class="form-card" method="post" action="roster">' . csrf_field() . '<input type="hidden" name="unit" value="' . $u . '">' . about_field((bool) $now) . '<label>Kind<select name="kind">' . $kinds . '</select></label><label>Note<textarea name="text" rows="4" maxlength="4000" required></textarea></label>'
     . ($admin ? '<label class="check"><input type="checkbox" name="board" value="1"> The board can see this note</label>' : '<p class="hint">The board and administrators can see this note.</p>') . '<button type="submit" class="btn">Save note</button></form></details></section>';
 }
 

@@ -10,9 +10,24 @@ const CONTACT_PREFS = ['Phone', 'Text', 'Email', 'Mail'];
 // Every contact field on a household record, in the order they are shown.
 const PERSON_FIELDS = ['role' => 'Role', 'phone' => 'Phone', 'phone2' => 'Other phone', 'email' => 'Email', 'mailing' => 'Mailing address', 'prefers' => 'Prefers', 'emergency' => 'Emergency contact'];
 
+// A note is about the house (it stays with the address) or about the family (it follows the people).
+// A family note lists who it is about: record ids, and 'm:ID' for people who sign in.
+function family_keys($people) {
+  $keys = [];
+  foreach ($people as $x) {
+    if (!empty($x['p'])) $keys[] = $x['p']['id'];
+    if (!empty($x['m'])) $keys[] = 'm:' . $x['m']['id'];
+    if (!empty($x['p']['account'])) $keys[] = 'm:' . $x['p']['account'];
+  }
+  return array_values(array_unique($keys));
+}
+function family_now($db, $u) { return $u === '' ? [] : family_keys(array_filter(home_people($db, $u), function ($x) { return !$x['left']; })); }
+function family_note($n, $keys) { return !empty($n['family']) && array_intersect($n['family'], $keys); }
+function house_note($n, $u) { return empty($n['family']) && $n['unit'] === $u; }
+
 // Handles the forms in this section. Returns a message, or null if the action is not one of ours.
 function homes_action($action) {
-  if (!in_array($action, ['person', 'person-merge', 'person-move', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-delete'], true)) return null;
+  if (!in_array($action, ['person', 'person-merge', 'person-move', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-about', 'home-note-delete'], true)) return null;
   $unit = in_array($_POST['unit'] ?? '', UNITS, true) ? $_POST['unit'] : '';
   $id = (string) ($_POST['pid'] ?? '');
   if ($action === 'person') {
@@ -53,6 +68,8 @@ function homes_action($action) {
       }
       if ($from === null || ($into === null && $m === null) || $into === $from) return 'Choose who this is the same person as.';
       $a = $db['people'][$from];
+      $kept = $into === null ? $id : $db['people'][$into]['id'];
+      foreach ($db['admin_notes'] ?? [] as $i => $n) if (in_array($id, $n['family'] ?? [], true)) $db['admin_notes'][$i]['family'][] = $kept;
       // The account has no record of its own yet, so this entry becomes it.
       if ($into === null) {
         $db['people'][$from] = array_merge($a, ['unit' => (string) ($m['unit'] ?? ''), 'account' => $m['id'], 'left' => '']);
@@ -103,11 +120,41 @@ function homes_action($action) {
     $text = trim(mb_substr((string) ($_POST['text'] ?? ''), 0, 4000));
     if ($text === '') return 'Write the note first.';
     $n = ['board' => !empty($_POST['board']), 'id' => new_id(), 'type' => $kind, 'unit' => $unit, 'person' => '', 'date' => date('Y-m-d'), 'title' => '', 'text' => $text, 'updated' => date('c')];
-    db_update(function (&$db) use ($n) { $db['admin_notes'][] = $n; });
-    return 'Note saved.';
+    $family = ($_POST['about'] ?? '') === 'family';
+    return db_update(function (&$db) use ($n, $unit, $family) {
+      if ($family && !($n['family'] = family_now($db, $unit))) return 'Nobody lives there yet, so there is no family to attach the note to.';
+      $db['admin_notes'][] = $n;
+      return 'Note saved.';
+    });
+  }
+  // Switches a note between the house and the family living there now.
+  if ($action === 'home-note-about') {
+    return db_update(function (&$db) use ($id, $unit) {
+      foreach ($db['admin_notes'] ?? [] as $i => $n) {
+        if ($n['id'] !== $id) continue;
+        if (!empty($n['family'])) { unset($db['admin_notes'][$i]['family']); $db['admin_notes'][$i]['unit'] = $unit; return 'Now a house note.'; }
+        $keys = family_now($db, $unit);
+        if (!$keys) return 'Nobody lives there yet.';
+        $db['admin_notes'][$i]['family'] = $keys;
+        return 'Now a family note.';
+      }
+      return 'That note is gone.';
+    });
   }
   $key = $action === 'person-delete' ? 'people' : 'admin_notes';
-  db_update(function (&$db) use ($key, $id) { $db[$key] = array_values(array_filter($db[$key] ?? [], function ($x) use ($id) { return $x['id'] !== $id; })); });
+  db_update(function (&$db) use ($key, $id) {
+    // A family note goes when the last person it is about is deleted.
+    if ($key === 'people') foreach ($db['people'] ?? [] as $p) {
+      if ($p['id'] !== $id) continue;
+      $gone = array_merge([$id], empty($p['account']) ? [] : ['m:' . $p['account']]);
+      foreach ($db['admin_notes'] ?? [] as $i => $n) {
+        if (empty($n['family']) || !array_intersect($n['family'], $gone)) continue;
+        $rest = array_values(array_diff($n['family'], $gone));
+        if ($rest) $db['admin_notes'][$i]['family'] = $rest; else unset($db['admin_notes'][$i]);
+      }
+    }
+    $db[$key] = array_values(array_filter($db[$key] ?? [], function ($x) use ($id) { return $x['id'] !== $id; }));
+  });
   return 'Deleted.';
 }
 
@@ -201,6 +248,10 @@ function home_sides($tiles) {
   return $out . '<div class="home-tiles">' . $box($tiles['none']) . '</div>';
 }
 
+function about_field($family) {
+  return '<label>About<select name="about"><option value="house">The house (stays with the address)</option>' . ($family ? '<option value="family">The family (moves with them)</option>' : '') . '</select></label>';
+}
+
 // $account: draws the sign-in details and controls for one account.
 function homes_html($db, $account) {
   $want = (string) ($_GET['home'] ?? '');
@@ -239,7 +290,7 @@ function homes_html($db, $account) {
     if ($x && $m === null) {
       $choices = [];
       foreach (array_merge(UNITS, ['']) as $other) foreach (home_people($db, $other) as $y) $choices[($y['p'] === null ? 'm:' . $y['m']['id'] : 'p:' . $y['p']['id'])] = $y['name'] . ' · ' . ($other ?: 'no home');
-      $out .= merge_form($p, $u, $choices) . '<section class="admin-sec">' . home_form('person-delete', ['pid' => $p['id'], 'unit' => $u], 'Delete for good', 'mini danger', 'Delete ' . $p['name'] . ' from the records, including the history?') . '</section>';
+      $out .= merge_form($p, $u, $choices) . '<section class="admin-sec">' . home_form('person-delete', ['pid' => $p['id'], 'unit' => $u], 'Delete for good', 'mini danger', 'Delete ' . $p['name'] . ' from the records, including the history? Family notes about only this person are deleted too.') . '</section>';
     }
     return $out;
   }
@@ -250,14 +301,26 @@ function homes_html($db, $account) {
   $rows = implode('', array_map(function ($x) use ($u) { return person_row($u, $x); }, $current));
   $out = '<section class="admin-sec">' . back_link('admin#homes', 'All homes') . '<h2>' . h($title) . '</h2>' . ($rows ?: '<p class="hint">Nobody on record.</p>')
     . '<p class="home-actions"><a class="btn" href="' . h(home_url($u, 'new')) . '">Add a person</a></p>';
-  if ($past) $out .= '<details><summary>Past residents (' . count($past) . ')</summary>' . implode('', array_map(function ($x) use ($u) { return person_row($u, $x); }, $past)) . '</details>';
-  $out .= '</section><section class="admin-sec"><h2>Notes</h2>';
-  $mine = array_filter($db['admin_notes'] ?? [], function ($n) use ($u) { return $n['unit'] === $u; });
-  foreach (array_reverse($mine) as $n) $out .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$n['type'], date('M j, Y', strtotime($n['date'])), $n['person'], $n['title'], !empty($n['board']) ? 'Board can see' : 'Admin only']))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p>'
-    . home_form('home-note-delete', ['pid' => $n['id'], 'unit' => $u], 'Delete note', 'mini danger', 'Delete this note?') . '</div>';
+  $notes = array_reverse($db['admin_notes'] ?? []);
+  $now = family_keys($current);
+  $before = array_diff(family_keys($past), $now);
+  $show = function ($list) use ($u, $now) {
+    $o = '';
+    foreach ($list as $n) $o .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$n['type'], date('M j, Y', strtotime($n['date'])), $n['person'], $n['title'], !empty($n['board']) ? 'Board can see' : 'Admin only']))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p><div class="acct-actions">'
+      . (!empty($n['family']) ? home_form('home-note-about', ['pid' => $n['id'], 'unit' => $u], 'Make it a house note') : ($now && $u !== '' ? home_form('home-note-about', ['pid' => $n['id'], 'unit' => $u], 'Make it a family note') : ''))
+      . home_form('home-note-delete', ['pid' => $n['id'], 'unit' => $u], 'Delete note', 'mini danger', 'Delete this note?') . '</div></div>';
+    return $o;
+  };
+  $family = array_filter($notes, function ($n) use ($now) { return family_note($n, $now); });
+  $former = array_filter($notes, function ($n) use ($now, $before) { return family_note($n, $before) && !family_note($n, $now); });
+  $house = array_filter($notes, function ($n) use ($u) { return house_note($n, $u); });
+  if ($past) $out .= '<details><summary>Past residents (' . count($past) . ')</summary>' . implode('', array_map(function ($x) use ($u) { return person_row($u, $x); }, $past)) . $show($former) . '</details>';
+  $out .= '</section>';
+  if ($family) $out .= '<section class="admin-sec"><h2>Family notes</h2><p class="hint">These move with the family.</p>' . $show($family) . '</section>';
+  if ($house) $out .= '<section class="admin-sec"><h2>House notes</h2><p class="hint">These stay with the address.</p>' . $show($house) . '</section>';
   $kinds = '';
   foreach (NOTE_KINDS as $k) $kinds .= '<option>' . h($k) . '</option>';
-  $out .= '<form class="form-card person-form" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="home-note"><input type="hidden" name="unit" value="' . $u . '"><label>New note<textarea name="text" rows="3" maxlength="4000" required></textarea></label><label>Kind<select name="kind">' . $kinds . '</select></label><label class="check"><input type="checkbox" name="board" value="1"> The board can see this note</label><button type="submit" class="btn">Save note</button></form></section>';
+  $out .= '<section class="admin-sec"><h2>Add a note</h2><form class="form-card person-form" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="home-note"><input type="hidden" name="unit" value="' . $u . '">' . about_field($now && $u !== '') . '<label>New note<textarea name="text" rows="3" maxlength="4000" required></textarea></label><label>Kind<select name="kind">' . $kinds . '</select></label><label class="check"><input type="checkbox" name="board" value="1"> The board can see this note</label><button type="submit" class="btn">Save note</button></form></section>';
   if ($u !== '') $out .= '<section class="admin-sec"><details><summary>Invite someone to sign in</summary><form class="form-card person-form" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="add"><input type="hidden" name="unit" value="' . $u . '"><label>First name<input name="name" required maxlength="40"></label><label>Email<input name="email" type="email" required></label><label class="check"><input type="checkbox" name="admin" value="1"> Make this person an administrator</label><button type="submit" class="btn">Add and email an invitation</button></form></details></section>';
   return $out;
 }
