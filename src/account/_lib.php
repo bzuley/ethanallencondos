@@ -228,10 +228,12 @@ function safe_next($n) {
 }
 
 // $heading: optional HTML for the h1 (e.g. a two-tone title with <em>), otherwise the escaped title.
-function page($title, $content, $status = 200, $lede = '', $heading = null) {
+// $photo false: a working screen with a small title and no picture, so the content shows at once.
+function page($title, $content, $status = 200, $lede = '', $heading = null, $photo = true) {
   http_response_code($status);
   header('Cache-Control: no-store');
   $band = '<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp"><img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text"><h1>' . ($heading ?? h($title)) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
+  if (!$photo) $band = '<h1 class="work-title">' . h($title) . '</h1>';
   // Signed-in members get the same menu as the portal. Sign-in pages have none.
   $member = current_member();
   $shell = file_get_contents(__DIR__ . ($member && is_file(__DIR__ . '/_shell-member.html') ? '/_shell-member.html' : '/_shell.html'));

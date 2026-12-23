@@ -139,25 +139,26 @@ $account = function ($m, $name, $contact) use ($button, $me) {
 };
 
 if (isset($_GET['home'])) {
-  page('Manage homes', $html . homes_html($db, $account), 200, 'Who lives in each home, with notes and history.');
+  page('Manage homes', $html . homes_html($db, $account), 200, '', null, false);
   exit;
 }
 
-$html .= '<section class="admin-sec"><h2>Account requests</h2>';
-if (!$pending) $html .= '<p class="soft">No requests waiting.</p>';
-foreach ($pending as $m) {
-  $same = [];
-  foreach ($db['members'] as $x) {
-    if ($x['id'] === $m['id'] || $x['status'] === 'unverified') continue;
-    if ($x['email'] === $m['email']) $same['email'] = 'Same email as ' . display_name($x);
-    if (($x['unit'] ?? $x['req_unit'] ?? '') === ($m['req_unit'] ?? '') && strcasecmp(explode(' ', trim($x['name']))[0], explode(' ', trim($m['name']))[0]) === 0) $same['name'] = 'Same name and home as another account';
+if ($pending) {
+  $html .= '<section class="admin-sec"><h2>Account requests</h2>';
+  foreach ($pending as $m) {
+    $same = [];
+    foreach ($db['members'] as $x) {
+      if ($x['id'] === $m['id'] || $x['status'] === 'unverified') continue;
+      if ($x['email'] === $m['email']) $same['email'] = 'Same email as ' . display_name($x);
+      if (($x['unit'] ?? $x['req_unit'] ?? '') === ($m['req_unit'] ?? '') && strcasecmp(explode(' ', trim($x['name']))[0], explode(' ', trim($m['name']))[0]) === 0) $same['name'] = 'Same name and home as another account';
+    }
+    $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . '</strong><span>' . h($m['address']) . '</span><span>' . h($m['email']) . '</span>'
+      . implode('', array_map(function ($t) { return '<span class="tag wait">' . h($t) . '</span>'; }, $same))
+      . ($m['note'] ? '<span class="note">“' . h($m['note']) . '”</span>' : '') . '<span class="when">Requested ' . h(date('M j, Y', strtotime($m['created']))) . '</span></div>'
+      . '<div class="acct-actions">' . $button('approve', $m['id'], 'Approve', 'primary') . $button('decline', $m['id'], 'Decline', '', 'Decline this request? No email is sent.') . '</div></div>';
   }
-  $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . '</strong><span>' . h($m['address']) . '</span><span>' . h($m['email']) . '</span>'
-    . implode('', array_map(function ($t) { return '<span class="tag wait">' . h($t) . '</span>'; }, $same))
-    . ($m['note'] ? '<span class="note">“' . h($m['note']) . '”</span>' : '') . '<span class="when">Requested ' . h(date('M j, Y', strtotime($m['created']))) . '</span></div>'
-    . '<div class="acct-actions">' . $button('approve', $m['id'], 'Approve', 'primary') . $button('decline', $m['id'], 'Decline', '', 'Decline this request? No email is sent.') . '</div></div>';
+  $html .= '</section>';
 }
-$html .= '</section>';
 
 $reqs = $db['doc_requests'] ?? [];
 if ($reqs) {
@@ -176,4 +177,4 @@ $html .= homes_html($db, $account);
 $html .= '<p class="soft">Members choose what neighbors see on their own Neighbors page. When someone leaves, use Moved out.</p>';
 
 $html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
-page('Manage homes', $html, 200, 'Who lives in each home, with notes and history.');
+page('Manage homes', $html, 200, '', null, false);

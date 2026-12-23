@@ -81,4 +81,4 @@ foreach (UNITS as $u) {
     . ($admin ? '<label class="check"><input type="checkbox" name="board" value="1"> The board can see this note</label>' : '<p class="hint">The board and administrators can see this note.</p>') . '<button type="submit" class="btn">Save note</button></form></details></section>';
 }
 
-page('Roster', $out, 200, 'Every home on Ethan Allen Avenue. For EACA Board members and administrators only.');
+page('Roster', $out, 200, '', null, false);

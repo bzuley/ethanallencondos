@@ -196,7 +196,7 @@ function homes_html($db, $account) {
       $label = $u === '' ? 'No home yet' : $u;
       $tiles .= '<a class="home-tile" data-find="' . h(mb_strtolower($label . ' ' . implode(' ', $names))) . '" href="' . h(home_url($u)) . '"><strong>' . h($label) . '</strong><span>' . h($u === '' ? count($names) . ' people' : (implode(', ', $names) ?: 'Nobody on record')) . '</span></a>';
     }
-    return '<section class="admin-sec" id="homes"><h2>Homes</h2><label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">'
+    return '<section class="admin-sec" id="homes"><label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">'
       . '<div class="home-tiles">' . $tiles . '</div><p><a class="panel-link" href="roster">View the board roster <span aria-hidden="true">→</span></a></p></section>'
       . '<script>document.getElementById("findHome").addEventListener("input",function(e){var q=e.target.value.trim().toLowerCase();document.querySelectorAll(".home-tile").forEach(function(t){t.hidden=t.dataset.find.indexOf(q)<0})})</script>';
   }

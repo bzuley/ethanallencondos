@@ -51,6 +51,7 @@ img,svg{max-width:100%}
 :root[data-theme=dark] .cal-icon{background:rgba(255,255,255,.1)}
 .cal-icon:hover{transform:translateY(-1px)}
 .dl-row{display:flex;align-items:center;gap:12px}
+.work-title{grid-column:1/-1;margin:20px 0 0;font-size:clamp(1.75rem,6vw,2.5rem)}.work-title::before{display:none}
 .roster-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:8px 0}.roster-fields dt{color:var(--soft);font-size:.875rem}.roster-fields dd{margin:0;overflow-wrap:anywhere}
 .roster-home{grid-column:1/-1}.roster-home .form-card{margin-top:10px}.roster-home .form-card label{display:flex;flex-direction:column;gap:4px}.roster-home summary{cursor:pointer;font-weight:650}
 .home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:14px 0}
