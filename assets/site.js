@@ -277,7 +277,7 @@
       }).join("");
       return rows ? `<h3>${type}</h3><ul class="meet-list">${rows}</ul>` : "";
     }).join("");
-    // Categories show as icon tiles. A tile opens its list in a window on the same page.
+    // Categories show as icon tiles. A tile swaps the tiles for its list, with a button to go back.
     const icon = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
     const ICONS = {
       "Vermont law": icon('<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>'),
@@ -287,19 +287,25 @@
       "Purchase and property": icon('<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>'),
       "Letters and notices": icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
     };
-    const win = document.createElement("dialog");
-    win.className = "votes doc-group doc-window";
-    document.body.appendChild(win);
     let windows = [];
     const show = (i) => {
       const w = windows[i];
-      win.setAttribute("aria-label", w.group);
-      win.innerHTML = `<div class="win-bar"><h2>${esc(w.group)}<small>${w.count}</small></h2><button type="button" data-close aria-label="Close">×</button></div><div class="win-body">${w.body}</div>`;
-      win.showModal();
-      win.querySelector(".win-body").scrollTop = 0;
+      $("docList").innerHTML = `<section class="votes doc-group doc-view"><button type="button" class="doc-back" data-back>← All categories</button><h2>${esc(w.group)}<small>${w.count}</small></h2>${w.body}</section>`;
     };
-    $("docList").addEventListener("click", (e) => { const t = e.target.closest("[data-win]"); if (t) show(+t.dataset.win); });
-    win.addEventListener("click", (e) => { if (e.target === win || e.target.closest("[data-close]")) win.close(); });
+    // The open category is kept in the browser history, so the phone's back button returns to the tiles.
+    const toTop = () => $("docList").scrollIntoView();
+    $("docList").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-win]");
+      if (t) { history.pushState({ group: +t.dataset.win }, ""); show(+t.dataset.win); toTop(); $("docList").querySelector("[data-back]").focus({ preventScroll: true }); }
+      else if (e.target.closest("[data-back]")) { if (history.state && history.state.group != null) history.back(); else { draw(); toTop(); } }
+    });
+    addEventListener("popstate", () => {
+      const open = $("docList").querySelector(".doc-view"), i = history.state && history.state.group;
+      if (i == null && !open) return;
+      draw();
+      if (i != null && windows[i]) show(i);
+      toTop();
+    });
     const draw = () => {
       const q = box.value.trim().toLowerCase(), c = sel.value, sr = ser.value;
       // Six groups, ordered from higher authority to lower. Anything unlisted goes under Letters and notices.
@@ -337,15 +343,17 @@
         if (q || c || sr) return `<section><details class="votes doc-cat doc-group" open><summary><h2>${esc(group)}<small>${count}</small></h2></summary>${body}</details></section>`;
         if (hit) target = windows.length;
         windows.push({ group, count, body });
-        return `<button type="button" class="doc-tile" data-win="${windows.length - 1}" aria-haspopup="dialog">${ICONS[group]}<strong>${esc(group)}</strong><span>${count}</span></button>`;
+        return `<button type="button" class="doc-tile" data-win="${windows.length - 1}">${ICONS[group]}<strong>${esc(group)}</strong><span>${count}</span></button>`;
       }).join("");
       $("docList").innerHTML = !html ? "<p>No documents match that search.</p>" : q || c || sr ? html : `<div class="doc-tiles">${html}</div>`;
       return target;
     };
-    box.addEventListener("input", draw); sel.addEventListener("change", draw); ser.addEventListener("change", draw);
+    const filter = () => { history.replaceState(null, ""); draw(); };
+    box.addEventListener("input", filter); sel.addEventListener("change", filter); ser.addEventListener("change", filter);
     const target = draw();
-    // A link to one category opens its window at that category.
-    if (target >= 0) show(target);
+    // A link to one category, or a return to this page, opens that category.
+    const back = history.state && history.state.group;
+    if (back != null && windows[back]) show(back); else if (target >= 0) show(target);
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
 
