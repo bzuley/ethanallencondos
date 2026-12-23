@@ -185,6 +185,11 @@ function person_row($u, $x) {
   return '<a class="person-row" href="' . h(home_url($u, $x['key'])) . '"><span><strong>' . h($x['name']) . '</strong><small>' . h($sub) . '</small></span><span aria-hidden="true">›</span></a>';
 }
 
+// The map of the homes, for reference under the list.
+function unit_map() {
+  return '<figure class="unit-map"><img src="../assets/img/unit-map.webp" width="837" height="1880" loading="lazy" alt="Map of Ethan Allen Avenue between Burlington Road and Winooski Road. Three-bedroom homes: 1002A and 1002B (built 1939), 1003A to 1003D (1922), 1004A and 1004B (1938), and 1110 (1895). Two-bedroom homes: 1111A and 1111B (1908), 1112A and 1112B (1898), 1113A and 1113B (1900), 1114A and 1114B (1894), 1115A and 1115B (1894). Buildings 1005 to 1007 are CHT (1939). Exteriors are brick, except 1003, which is wood."></figure>';
+}
+
 // $account: draws the sign-in details and controls for one account.
 function homes_html($db, $account) {
   $want = (string) ($_GET['home'] ?? '');

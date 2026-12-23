@@ -177,4 +177,5 @@ $html .= homes_html($db, $account);
 $html .= '<p class="soft">Members choose what neighbors see on their own Neighbors page. When someone leaves, use Moved out.</p>';
 
 $html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
+$html .= unit_map();
 page('Manage homes', $html, 200, '', null, false);
