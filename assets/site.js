@@ -286,7 +286,7 @@
           count += items.length;
           if (location.hash === `#${slug(cat)}`) hit = true;
           const head = cats.length > 1 ? `<h3>${esc(cat)}</h3>` : "";
-          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}${d.call ? ` · ${esc(d.call)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
+          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.call ? ` · <button type="button" class="call-no" data-card="${esc(d.call)}" title="Catalog card">${esc(d.call)}</button>` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
         }).join("");
         if (!body) return "";
         const open = q || c || sr || hit ? " open" : "";
@@ -294,6 +294,34 @@
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };
+    // Catalog card, laid out like a library card: call number at the left, then heading, title, notes and tracings.
+    const card = document.createElement("dialog");
+    card.className = "catcard";
+    document.body.appendChild(card);
+    const fill = (d) => {
+      const [body, code, ...stamp] = d.call.split(" "), c = scheme.codes[code];
+      const parent = documents.find((x) => x.id && x.id === d.parent);
+      const when = !d.date ? "Undated" : d.date.length === 4 ? d.date : d.date.length === 7 ? new Date(`${d.date}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : day(d.date);
+      const extent = d.extent || (d.pages ? `PDF page ${d.pages}` : "");
+      const tracings = c ? [scheme.classes[code[0]], c.series, c.label].filter((x, i, a) => a.indexOf(x) === i) : [];
+      card.setAttribute("aria-label", `Catalog card: ${d.title}`);
+      card.innerHTML = `<div class="cc-grid"><p class="cc-call">${[body, code, stamp.join(" ")].map(esc).join("<br>")}</p><div>
+        <p class="cc-head">${esc(scheme.bodies[body] || body)}.</p>
+        <p class="cc-title">${esc(d.title)}. ${esc(when)}.</p>
+        ${d.creator ? `<p>Created by ${esc(d.creator)}.</p>` : ""}
+        ${extent ? `<p>${esc(extent)}.</p>` : ""}
+        ${d.summary ? `<p class="cc-note">${esc(d.extent ? d.summary.replace(/\s*\b\d+ pages?\./, "") : d.summary)}</p>` : ""}
+        ${parent ? `<p>Part of: ${esc(parent.title)}.</p>` : ""}
+        ${tracings.length ? `<p class="cc-note">${tracings.map((t, i) => `${i + 1}. ${esc(t)}.`).join(" ")}</p>` : ""}
+        </div></div><p class="cc-foot"><span>${d.added ? `Cataloged ${day(d.added)}` : ""}</span><span>${esc(d.id || "")}</span></p><span class="cc-hole" aria-hidden="true"></span>
+        <div class="cc-actions">${d.file ? link({ ...d, title: "Open the document" }) : ""}<button type="button" data-close>Close</button></div>`;
+    };
+    $("docList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-card]");
+      const d = b && documents.find((x) => x.call === b.dataset.card);
+      if (d) { fill(d); card.showModal(); }
+    });
+    card.addEventListener("click", (e) => { if (e.target === card || e.target.closest("[data-close]")) card.close(); });
     box.addEventListener("input", draw); sel.addEventListener("change", draw); ser.addEventListener("change", draw); draw();
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
