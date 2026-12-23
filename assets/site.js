@@ -303,7 +303,7 @@
           if (location.hash === `#${slug(cat)}`) hit = true;
           if (MEETING_DOCS[cat]) { meetings.push(...items); missing.push(...wanted); return `<span id="${slug(cat)}"></span>`; }
           const head = cats.length > 1 ? `<h3>${esc(cat)}</h3>` : "";
-          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.call ? ` · ${esc(d.call)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
+          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.call ? ` · ${esc(d.call)}` : ""}</span></td><td>${d.summary ? `<details class="doc-desc"><summary>Description</summary><p>${statutes(esc(d.summary))}</p></details>` : ""}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
         }).join("");
         if (meetings.length || missing.length) body = meetingList(meetings) + body + (missing.length ? `<h3>Not in library</h3><div class="scroll"><table><tbody>${missing.map(recordRow).join("")}</tbody></table></div>` : "");
         else if (shown.every((cat) => MEETING_DOCS[cat])) body = "";
