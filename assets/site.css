@@ -51,6 +51,8 @@ img,svg{max-width:100%}
 :root[data-theme=dark] .cal-icon{background:rgba(255,255,255,.1)}
 .cal-icon:hover{transform:translateY(-1px)}
 .dl-row{display:flex;align-items:center;gap:12px}
+.note-item{border-top:1px solid var(--line);padding:14px 0;grid-column:1/-1}.note-item summary{cursor:pointer}.note-item summary strong{display:block}.note-item summary span{color:var(--soft);font-size:.875rem}
+.note-item .scroll{margin:8px 0 16px}.note-item td{vertical-align:top;min-width:8em}.note-del{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .doc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0 24px}
 .doc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px;padding:16px 10px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);font:inherit;line-height:1.25;text-align:center;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .doc-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
