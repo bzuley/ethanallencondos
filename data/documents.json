@@ -346,13 +346,13 @@
     }
   ],
   "records": [
-    {"name": "Reserve bank reconciliations", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06"}]},
-    {"name": "Authorization for PMA to preside over meetings", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08"}]},
-    {"name": "Property management contract and amendments", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Operating bank statements", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Reserve bank statements", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Contractor agreements", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Contractor invoices", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Tax returns", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20"}]}
+    {"name": "Reserve bank reconciliations", "category": "Financial reports", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06"}]},
+    {"name": "Authorization for PMA to preside over meetings", "category": "EACA policies", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08"}]},
+    {"name": "Property management contract and amendments", "category": "Contracts", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Operating bank statements", "category": "Financial reports", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Reserve bank statements", "category": "Financial reports", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Contractor agreements", "category": "Contracts", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Contractor invoices", "category": "Financial reports", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Tax returns", "category": "Financial reports", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20"}]}
   ]
 }

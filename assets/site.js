@@ -226,30 +226,28 @@
       $("recentDocs").innerHTML = recent.length ? `<ul>${recent.map((d) => `<li>${link(d)} <small class="cite">— ${esc(d.category)}, added ${esc(fmt(d.added))}</small></li>`).join("")}</ul>` : `<p class="missing">No documents have been posted yet.</p>`;
     }
     if (!$("docList")) return;
-    // Record status: what the library holds for each record, and every request made for it.
-    if ($("recordStatus")) {
-      const month = (m) => new Date(Date.UTC(Math.floor(m / 12), m % 12, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-      const day = (x) => new Date(`${x}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-      $("recordStatus").innerHTML = `<div class="votes"><table><thead><tr><th>Record</th><th>Status</th></tr></thead><tbody>${(records || []).map((r) => {
-        const re = new RegExp(r.match, "i");
-        const held = documents.filter((x) => x.file && re.test(x.title)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-        const state = !held.length ? "Not available" : r.complete ? "Available" : "Partially available";
-        const name = (x) => !x.date ? x.title : r.monthly ? month(+x.date.slice(0, 4) * 12 + +x.date.slice(5, 7) - 1) : x.date.slice(0, 4);
-        const have = held.map((x) => link({ ...x, title: name(x) })).join(", ");
-        let missing = "";
-        if (held.length && !r.complete && r.monthly) {
-          const m = held.filter((x) => x.date).map((x) => +x.date.slice(0, 4) * 12 + +x.date.slice(5, 7) - 1);
-          const gaps = m.slice(1).map((n, i) => n - m[i] > 1 ? (n - m[i] === 2 ? month(m[i] + 1) : `${month(m[i] + 1)} to ${month(n - 1)}`) : "").filter(Boolean);
-          missing = [...gaps, `months before ${month(m[0])}`].join(", ");
-        }
-        const asked = (r.requests || []).map((q) => `Requested by ${esc(q.by)} on ${day(q.date)} · ${q.received ? `Received ${day(q.received)}` : "Outstanding"}`).join("<br>");
-        return `<tr><td><strong>${esc(r.name)}</strong></td><td><strong>${state}</strong>${have ? `<br>In the library: ${have}` : ""}${missing ? `<br>Not in the library: ${missing}` : ""}<br><span class="cite">${asked}</span></td></tr>`;
-      }).join("")}</tbody></table></div>`;
-    }
     const sel = $("docCat"), box = $("docSearch");
     sel.innerHTML = `<option value="">All categories</option>` + categories.map((c) => `<option>${esc(c)}</option>`).join("");
     if (params.get("q")) box.value = params.get("q");
     if (params.get("cat")) sel.value = params.get("cat");
+    // A record row says what the library holds for it, and every request made for it.
+    const month = (m) => new Date(Date.UTC(Math.floor(m / 12), m % 12, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    const day = (x) => new Date(`${x}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    const recordRow = (r) => {
+      const re = new RegExp(r.match, "i");
+      const held = documents.filter((x) => x.file && re.test(x.title)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      const state = !held.length ? "Not available" : r.complete ? "Available" : "Partially available";
+      const name = (x) => !x.date ? x.title : r.monthly ? month(+x.date.slice(0, 4) * 12 + +x.date.slice(5, 7) - 1) : x.date.slice(0, 4);
+      const have = held.map(name).join(", ");
+      let missing = "";
+      if (held.length && !r.complete && r.monthly) {
+        const m = held.filter((x) => x.date).map((x) => +x.date.slice(0, 4) * 12 + +x.date.slice(5, 7) - 1);
+        const gaps = m.slice(1).map((n, i) => n - m[i] > 1 ? (n - m[i] === 2 ? month(m[i] + 1) : `${month(m[i] + 1)} to ${month(n - 1)}`) : "").filter(Boolean);
+        missing = [...gaps, `months before ${month(m[0])}`].join(", ");
+      }
+      const asked = (r.requests || []).map((q) => `Requested by ${esc(q.by)} on ${day(q.date)} · ${q.received ? `Received ${day(q.received)}` : "Outstanding"}`).join("<br>");
+      return `<tr><td>${esc(r.name)}<br><span class="cite">${state}</span></td><td>${have ? `In the library: ${have}<br>` : ""}${missing ? `Not in the library: ${missing}<br>` : ""}<span class="cite">${asked}</span></td></tr>`;
+    };
     const draw = () => {
       const q = box.value.trim().toLowerCase(), c = sel.value;
       // Six groups, ordered from higher authority to lower. Anything unlisted goes under Letters and notices.
@@ -268,11 +266,12 @@
           // Chronological within each category, newest first; undated items last.
           const items = documents.filter((d) => d.category === cat && (!q || `${d.title} ${d.summary || ""} ${d.date || ""}`.toLowerCase().includes(q)))
             .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-          if (q && !items.length) return "";
+          const wanted = (records || []).filter((r) => r.category === cat && (!q || r.name.toLowerCase().includes(q)));
+          if (q && !items.length && !wanted.length) return "";
           count += items.length;
           if (location.hash === `#${slug(cat)}`) hit = true;
           const head = cats.length > 1 ? `<h3>${esc(cat)}</h3>` : "";
-          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
+          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
         }).join("");
         if (!body) return "";
         const open = q || c || hit ? " open" : "";
