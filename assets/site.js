@@ -935,3 +935,26 @@ document.querySelectorAll('a[href$="account/corrections"]').forEach((a) => {
     });
   }
 }
+
+// "Last reviewed": show the newest date, and let an administrator set it to this month.
+{
+  const line = document.querySelector("[data-reviewed]");
+  if (line) {
+    const page = line.dataset.reviewed, date = line.querySelector("span"), API = "../account/reviewed";
+    const newer = (d) => { if (d && Date.parse("1 " + d) > Date.parse("1 " + date.textContent)) date.textContent = d; };
+    fetch(`${API}?page=${page}`, { credentials: "same-origin" }).then((r) => r.ok ? r.json() : null).then((j) => {
+      if (!j) return;
+      newer(j.date);
+      if (!j.admin) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "link-btn"; b.textContent = "Update to this month";
+      b.addEventListener("click", () => {
+        if (!confirm("Have you reviewed this page? Its date will change to this month.")) return;
+        fetch(API, { method: "POST", credentials: "same-origin", body: new URLSearchParams({ page, csrf: j.csrf }) })
+          .then((r) => r.json().then((x) => { if (!r.ok) throw new Error(x.error); date.textContent = x.date; b.textContent = "Updated"; b.disabled = true; }))
+          .catch((e) => alert(e.message || "Something went wrong."));
+      });
+      line.append(" · ", b);
+    }).catch(() => {});
+  }
+}

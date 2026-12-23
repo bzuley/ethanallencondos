@@ -156,7 +156,7 @@ const render = (dir, file, portal) => {
   // Portal pages open with a full-width header: the title and lede over a softened photo.
   if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="pageCount"[^>]*><\/p>)?)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";
-    return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>${reviewed ? `\n<p class="cite">Last reviewed ${reviewed}</p>` : ""}`;
+    return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>${reviewed ? `\n<p class="cite" data-reviewed="${file.replace(".html", "")}">Last reviewed <span>${reviewed}</span></p>` : ""}`;
   });
   // Drawer menu: Home and Member portal, then the portal's pages under a label.
   const pre = portal ? "" : "portal/";
