@@ -32,6 +32,7 @@ $hidden = function ($p) use ($accounts, $digits, $words) {
   if (!empty($p['hide'])) return true;
   foreach ($accounts as $m) {
     if (empty($m['hide_roster'])) continue;
+    if (($p['account'] ?? '') === $m['id']) return true;
     if ($p['email'] !== '' && strcasecmp($p['email'], (string) $m['email']) === 0) return true;
     if ($digits($m['phone'] ?? '') !== '' && in_array($digits($m['phone']), [$digits($p['phone']), $digits($p['phone2'] ?? '')], true)) return true;
     if (($p['unit'] === ($m['unit'] ?? '') || $p['unit'] === '') && array_intersect($words($m['name']), $words($p['name']))) return true;

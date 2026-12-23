@@ -12,7 +12,7 @@ const PERSON_FIELDS = ['role' => 'Role', 'phone' => 'Phone', 'phone2' => 'Other 
 
 // Handles the forms in this section. Returns a message, or null if the action is not one of ours.
 function homes_action($action) {
-  if (!in_array($action, ['person', 'person-move', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-delete', 'people-import'], true)) return null;
+  if (!in_array($action, ['person', 'person-merge', 'person-move', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-delete', 'people-import'], true)) return null;
   $unit = in_array($_POST['unit'] ?? '', UNITS, true) ? $_POST['unit'] : '';
   $id = (string) ($_POST['pid'] ?? '');
   if ($action === 'person') {
@@ -27,6 +27,57 @@ function homes_action($action) {
       $db['people'][] = $p;
     });
     return "Saved {$p['name']}.";
+  }
+  // Folds a duplicate entry into another person, or into a sign-in account. Nothing typed is thrown away.
+  if ($action === 'person-merge') {
+    [$type, $to] = array_pad(explode(':', (string) ($_POST['into'] ?? ''), 2), 2, '');
+    return db_update(function (&$db) use ($id, $type, $to) {
+      $find = function ($pid) use (&$db) { foreach ($db['people'] ?? [] as $i => $x) if ($x['id'] === $pid) return $i; return null; };
+      $from = $find($id);
+      $into = null; $m = null;
+      if ($type === 'p') $into = $find($to);
+      if ($type === 'm') {
+        $j = find_member($db, 'id', $to);
+        if ($j !== null) {
+          $m = $db['members'][$j];
+          $others = array_filter($db['people'] ?? [], function ($p) use ($m, $id) { return $p['id'] !== $id && $p['unit'] === ($m['unit'] ?? '') && !person_left($p); });
+          $into = record_for($m, $others);
+        }
+      }
+      if ($from === null || ($into === null && $m === null) || $into === $from) return 'Choose who this is the same person as.';
+      $a = $db['people'][$from];
+      // The account has no record of its own yet, so this entry becomes it.
+      if ($into === null) {
+        $db['people'][$from] = array_merge($a, ['unit' => (string) ($m['unit'] ?? ''), 'account' => $m['id'], 'left' => '']);
+        $_POST['unit'] = $m['unit'] ?? '';
+        return "Merged {$a['name']} with the account for {$m['name']}.";
+      }
+      $b = $db['people'][$into];
+      $extra = [];
+      foreach (['phone', 'phone2'] as $k) {
+        $v = (string) ($a[$k] ?? '');
+        $digits = function ($s) { return preg_replace('/\D/', '', (string) $s); };
+        if ($v === '' || in_array($digits($v), [$digits($b['phone'] ?? ''), $digits($b['phone2'] ?? '')], true)) continue;
+        if (($b['phone'] ?? '') === '') $b['phone'] = $v;
+        elseif (($b['phone2'] ?? '') === '') $b['phone2'] = $v;
+        else $extra[] = "Also phone $v";
+      }
+      foreach (['email', 'mailing', 'emergency', 'role', 'prefers'] as $k) {
+        $v = (string) ($a[$k] ?? '');
+        if ($v === '') continue;
+        if (($b[$k] ?? '') === '') $b[$k] = $v;
+        elseif (strcasecmp($b[$k], $v) !== 0) $extra[] = 'Also ' . strtolower(PERSON_FIELDS[$k]) . " $v";
+      }
+      if (strcasecmp($a['name'], $b['name']) !== 0) $extra[] = "Also listed as {$a['name']}";
+      $b['note'] = implode('. ', array_filter(array_merge([$b['note'], $a['note']], $extra)));
+      $b['hide'] = !empty($a['hide']) || !empty($b['hide']);
+      if ($m !== null) $b['account'] = $m['id'];
+      elseif (empty($b['account']) && !empty($a['account'])) $b['account'] = $a['account'];
+      $db['people'][$into] = $b;
+      array_splice($db['people'], $from, 1);
+      $_POST['unit'] = $b['unit'];
+      return "Merged {$a['name']} into {$b['name']}.";
+    });
   }
   if ($action === 'person-move') {
     if ($unit === '') return 'Choose the home first.';
@@ -106,6 +157,8 @@ function person_left($p) { return isset($p['left']) ? $p['left'] !== '' : (bool)
 
 // The record that belongs to an account: the same home, with the same email or first name.
 function record_for($m, $people) {
+  foreach ($people as $k => $p) if (($p['account'] ?? '') === $m['id']) return $k;
+  $people = array_filter($people, function ($p) { return empty($p['account']); });
   foreach ($people as $k => $p) if ($p['email'] !== '' && strcasecmp($p['email'], (string) $m['email']) === 0) return $k;
   $first = function ($n) { return mb_strtolower(explode(' ', trim((string) $n))[0]); };
   foreach ($people as $k => $p) if ($first($p['name']) === $first($m['name'])) return $k;
@@ -118,11 +171,23 @@ function person_tools($p, $u, $left) {
     . home_form('person-delete', ['pid' => $p['id'], 'unit' => $u], 'Delete for good', 'mini danger', 'Delete ' . $p['name'] . ' from this home’s records, including the history?') . '</div></details>';
 }
 
+// The picker for merging one entry into another person or account. $choices: value => label, keyed by home.
+function merge_form($p, $u, $choices) {
+  $o = '<option value="">Choose a person</option>';
+  uksort($choices, function ($a, $b) use ($u) { return ($b === $u) <=> ($a === $u) ?: strcmp($a, $b); });
+  foreach ($choices as $unit => $list) foreach ($list as $value => $label) if ($value !== 'p:' . $p['id']) $o .= '<option value="' . h($value) . '">' . h($label . ' · ' . ($unit === '' ? 'no home' : $unit)) . '</option>';
+  return '<details><summary>Merge</summary>' . home_form('person-merge', ['pid' => $p['id'], 'unit' => $u], 'Merge', 'mini', 'Merge ' . $p['name'] . ' into the person chosen? This entry goes away.',
+    '<label for="mg' . h($p['id']) . '">' . h($p['name']) . ' is the same person as</label><select id="mg' . h($p['id']) . '" name="into" required>' . $o . '</select>') . '</details>';
+}
+
 // $account: draws the sign-in details and controls for one account.
 function homes_html($db, $account) {
   $notes = $db['admin_notes'] ?? [];
   $accounts = array_filter($db['members'], function ($m) { return !in_array($m['status'], ['pending', 'unverified'], true); });
   $out = '<section class="admin-sec" id="homes"><h2>Homes</h2><p class="soft">People move in and out. Notes and past residents stay with the home. Only administrators can see this.</p>';
+  $choices = [];
+  foreach ($accounts as $m) $choices[in_array($m['unit'] ?? '', UNITS, true) ? $m['unit'] : '']['m:' . $m['id']] = $m['name'] . ' (sign-in account)';
+  foreach ($db['people'] ?? [] as $p) $choices[$p['unit']]['p:' . $p['id']] = $p['name'];
   foreach (array_merge(UNITS, ['']) as $u) {
     $here = []; $past = [];
     foreach ($db['people'] ?? [] as $p) if ($p['unit'] === $u) { if (person_left($p)) $past[] = $p; else $here[] = $p; }
@@ -136,16 +201,16 @@ function homes_html($db, $account) {
       $names[] = $p['name'] ?? $m['name'];
       $phone = (string) ($m['phone'] ?? '') !== '' ? $m['phone'] : ($p['phone'] ?? '');
       $body .= '<div class="home-person">' . $account($m, $p['name'] ?? $m['name'], contact_line((string) $phone, (string) $m['email']))
-        . ($p !== null ? ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, false)
+        . ($p !== null ? (($p['phone2'] ?? '') !== '' ? '<p>Other: ' . contact_line($p['phone2'], '') . '</p>' : '') . ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, false)
           : '<details><summary>Add contact details</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person">' . person_fields(['unit' => $u, 'name' => $m['name'], 'email' => $m['email'], 'phone' => $phone]) . '<button type="submit" class="btn">Save</button></form></details>') . '</div>';
     }
     $card = function ($p, $left) use ($u) {
       return '<div class="home-person"><strong>' . h($p['name']) . '</strong>' . (($p['left'] ?? '') !== '' ? ' <span class="soft">Moved out ' . h(date('M Y', strtotime($p['left']))) . '</span>' : '')
-        . '<p>' . contact_line($p['phone'], $p['email']) . '</p>' . ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, $left) . '</div>';
+        . '<p>' . contact_line($p['phone'], $p['email']) . '</p>' . (($p['phone2'] ?? '') !== '' ? '<p>Other: ' . contact_line($p['phone2'], '') . '</p>' : '') . ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, $left) . '</div>';
     };
     foreach ($here as $p) {
       $names[] = $p['name'];
-      $one = $card($p, false);
+      $one = substr($card($p, false), 0, -6) . merge_form($p, $u, $choices) . '</div>';
       if ($u === '') $one = substr($one, 0, -6) . home_form('person-move', ['pid' => $p['id']], 'Move to this home', 'mini', '', '<label class="sr-only" for="mv' . h($p['id']) . '">Home for ' . h($p['name']) . '</label><select id="mv' . h($p['id']) . '" name="unit" required>' . unit_options('', 'Choose a home') . '</select>') . '</div>';
       $body .= $one;
     }
