@@ -55,7 +55,8 @@ img,svg{max-width:100%}
 .work-title{grid-column:1/-1;margin:20px 0 0;font-size:clamp(1.75rem,6vw,2.5rem)}.work-title::before{display:none}
 .roster-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:8px 0}.roster-fields dt{color:var(--soft);font-size:.875rem}.roster-fields dd{margin:0;overflow-wrap:anywhere}
 .roster-home{grid-column:1/-1}.roster-home .form-card{margin-top:10px}.roster-home .form-card label{display:flex;flex-direction:column;gap:4px}.roster-home summary{cursor:pointer;font-weight:650}
-.home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:14px 0}
+.home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:18px;margin:14px 0}
+.bldg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bldg:not(:has(.home-tile:not([hidden]))){display:none}
 .home-tile{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);text-decoration:none;color:var(--ink)}
 .home-tile[hidden]{display:none}.home-tile strong{font-size:1.375rem}.home-tile span{color:var(--soft);font-size:.875rem;line-height:1.35;font-weight:400}
 .find-home{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}

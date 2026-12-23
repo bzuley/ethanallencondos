@@ -195,14 +195,15 @@ function homes_html($db, $account) {
   $want = (string) ($_GET['home'] ?? '');
   // The list of homes.
   if ($want !== 'none' && !in_array($want, UNITS, true)) {
-    $tiles = '';
+    $tiles = [];
     foreach (array_merge(UNITS, ['']) as $u) {
       $names = array_map(function ($x) { return $x['name']; }, array_filter(home_people($db, $u), function ($x) { return !$x['left']; }));
       $label = $u === '' ? 'No home yet' : $u;
-      $tiles .= '<a class="home-tile" data-find="' . h(mb_strtolower($label . ' ' . implode(' ', $names))) . '" href="' . h(home_url($u)) . '"><strong>' . h($label) . '</strong><span>' . h($u === '' ? count($names) . ' people' : (implode(', ', $names) ?: 'Nobody on record')) . '</span></a>';
+      // Homes that share a building (the same street number) sit together.
+      $tiles[$u === '' ? 'none' : (int) $u][] = '<a class="home-tile" data-find="' . h(mb_strtolower($label . ' ' . implode(' ', $names))) . '" href="' . h(home_url($u)) . '"><strong>' . h($label) . '</strong><span>' . h($u === '' ? count($names) . ' people' : (implode(', ', $names) ?: 'Nobody on record')) . '</span></a>';
     }
     return '<section class="admin-sec" id="homes"><label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">'
-      . '<div class="home-tiles">' . $tiles . '</div><p><a class="panel-link" href="roster">View the board roster <span aria-hidden="true">→</span></a></p></section>'
+      . '<div class="home-tiles">' . implode('', array_map(function ($t) { return '<div class="bldg">' . implode('', $t) . '</div>'; }, $tiles)) . '</div><p><a class="panel-link" href="roster">View the board roster <span aria-hidden="true">→</span></a></p></section>'
       . '<script>document.getElementById("findHome").addEventListener("input",function(e){var q=e.target.value.trim().toLowerCase();document.querySelectorAll(".home-tile").forEach(function(t){t.hidden=t.dataset.find.indexOf(q)<0})})</script>';
   }
   $u = $want === 'none' ? '' : $want;
