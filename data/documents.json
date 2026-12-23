@@ -457,16 +457,88 @@
       "summary": "Sinkhole behind 1115, Myers overcharges referred to PMA, dead tree removal, bank e-statements and account signers. 1 page.",
       "source": "Author unknown",
       "added": "2026-12-18"
+    },
+    {
+      "id": "d039",
+      "call": "EACA F.042 2611",
+      "covers": "2026-11",
+      "category": "Financial reports",
+      "title": "Reserve account bank statement, November 2026",
+      "date": "2026-11-30",
+      "file": "docs/2026-11-30-reserve-account-statement.pdf",
+      "summary": "Statement for November 1–30, 2026. Ending balance $45,309.08.",
+      "source": "M&T Bank",
+      "added": "2026-12-23"
+    },
+    {
+      "id": "d040",
+      "call": "EACA F.022 27",
+      "covers": "2027",
+      "category": "Budgets",
+      "title": "2027 adopted budget",
+      "date": "2026-11-09",
+      "file": "docs/2026-11-09-annual-meeting-minutes.pdf#page=4",
+      "summary": "Ratified at the annual meeting. $415 a month per unit. PDF page 4 of the annual meeting minutes.",
+      "source": "Annual meeting minutes, November 9, 2026",
+      "added": "2026-12-23",
+      "parent": "d017",
+      "pages": "4"
+    },
+    {
+      "id": "d041",
+      "call": "EACA F.021 27",
+      "covers": "2027",
+      "category": "Budgets",
+      "title": "2027 proposed budget",
+      "date": "2026-10",
+      "file": "docs/2026-11-09-annual-meeting-packet.pdf#page=9",
+      "summary": "The Board’s proposal, $415 a month per unit. PDF page 9 of the annual meeting packet.",
+      "source": "Annual meeting packet, November 9, 2026",
+      "added": "2026-12-23",
+      "parent": "d022",
+      "pages": "9"
+    },
+    {
+      "id": "d042",
+      "call": "EACA F.022 26",
+      "covers": "2026",
+      "category": "Budgets",
+      "title": "2026 adopted budget",
+      "date": "2025-11-24",
+      "file": "docs/2026-11-09-annual-meeting-packet.pdf#page=10",
+      "summary": "$320 a month per unit. PDF page 10 of the 2026 annual meeting packet.",
+      "source": "Annual meeting packet, November 9, 2026",
+      "added": "2026-12-23",
+      "parent": "d022",
+      "pages": "10"
+    },
+    {
+      "id": "d043",
+      "call": "UT F.026 16",
+      "covers": "2016",
+      "category": "Budgets",
+      "title": "Upper Tier projected budget, 2016 (developer estimate)",
+      "date": "2016-12",
+      "file": "docs/2016-12-16-public-offering-statement.pdf#page=93",
+      "summary": "Attachment G. PDF page 93, shared with the EACA projection.",
+      "source": "2016 Public Offering Statement",
+      "added": "2026-12-23",
+      "parent": "d003",
+      "pages": "93",
+      "related": [
+        "d010"
+      ]
     }
   ],
   "records": [
-    {"name": "Reserve bank reconciliations", "codes": "F.043", "category": "Financial reports", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06"}]},
-    {"name": "Authorization for PMA to preside over meetings", "codes": "G.043", "category": "EACA policies", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08"}]},
-    {"name": "Property management contract and amendments", "codes": "C.011 C.012", "category": "Contracts", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Operating bank statements", "codes": "F.041", "category": "Financial reports", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Reserve bank statements", "codes": "F.042", "category": "Financial reports", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Contractor agreements", "codes": "C.021 C.022 C.023", "category": "Contracts", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Contractor invoices", "codes": "F.071", "category": "Financial reports", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Tax returns", "codes": "F.081", "category": "Financial reports", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20"}]}
+    {"name": "Reserve bank reconciliations", "codes": "F.043", "category": "Financial reports", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06", "call": "EACA A.042 261206"}]},
+    {"name": "Authorization for PMA to preside over meetings", "codes": "G.043", "category": "EACA policies", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08", "call": "EACA A.042 261208", "note": "Reply received December 11, 2026, with January 2025 emails and February 2025 minutes. No written decision delegating the role was included."}]},
+    {"name": "Property management contract and amendments", "codes": "C.011 C.012", "category": "Contracts", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20", "call": "EACA A.042 261220"}]},
+    {"name": "Operating bank statements", "codes": "F.041", "category": "Financial reports", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20", "call": "EACA A.042 261220"}]},
+    {"name": "Reserve bank statements", "codes": "F.042", "category": "Financial reports", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-06", "call": "EACA A.042 261206", "note": "Asked for September 30, 2026 and the latest statements. October and November received December 7. September not yet received."}, {"by": "admin", "date": "2026-12-07", "call": "EACA A.042 261207", "note": "Asked for December 2025 (received December 7) and December 2026 (not yet issued; the manager said to ask again in early January)."}, {"by": "admin", "date": "2026-12-20", "call": "EACA A.042 261220", "note": "Asked for all months from January 2024."}]},
+    {"name": "Contractor agreements", "codes": "C.021 C.022 C.023", "category": "Contracts", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20", "call": "EACA A.042 261220"}]},
+    {"name": "Contractor invoices", "codes": "F.071", "category": "Financial reports", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20", "call": "EACA A.042 261220"}]},
+    {"name": "Tax returns", "codes": "F.081", "category": "Financial reports", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20", "call": "EACA A.042 261220"}]},
+    {"name": "Recording of the November 9, 2026 annual meeting", "codes": "M.035", "category": "Meeting minutes", "match": "recording.*november 9, 2026", "requests": [{"by": "admin", "date": "2026-12-06", "call": "EACA A.042 261206-02"}]}
   ]
 }

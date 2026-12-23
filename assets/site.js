@@ -263,7 +263,7 @@
         const gaps = m.slice(1).map((n, i) => n - m[i] > 1 ? (n - m[i] === 2 ? month(m[i] + 1) : `${month(m[i] + 1)} to ${month(n - 1)}`) : "").filter(Boolean);
         missing = [...gaps, `months before ${month(m[0])}`].join(", ");
       }
-      const asked = (r.requests || []).map((q) => `Requested by ${esc(q.by)} on ${day(q.date)} · ${q.received ? `Received ${day(q.received)}` : "Outstanding"}`).join("<br>");
+      const asked = (r.requests || []).map((q) => `Requested by ${esc(q.by)} on ${day(q.date)} · ${q.received ? `Received ${day(q.received)}` : "Outstanding"}${q.call ? ` · ${esc(q.call)}` : ""}${q.note ? `<br>${esc(q.note)}` : ""}`).join("<br>");
       return `<tr><td>${esc(r.name)}<br><span class="cite">${state}</span></td><td>${have ? `In the library: ${have}<br>` : ""}${missing ? `Not in the library: ${missing}<br>` : ""}<span class="cite">${asked}</span></td></tr>`;
     };
     const draw = () => {
