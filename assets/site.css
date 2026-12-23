@@ -57,8 +57,9 @@ img,svg{max-width:100%}
 .roster-home{grid-column:1/-1}.roster-home .form-card{margin-top:10px}.roster-home .form-card label{display:flex;flex-direction:column;gap:4px}.roster-home summary{cursor:pointer;font-weight:650}
 .home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:14px;margin:12px 0}
 .bldg{padding:4px 18px;border:1px solid var(--line);border-radius:24px;background:var(--panel)}.bldg:not(:has(.home-tile:not([hidden]))){display:none}
-.home-tile{display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center;gap:12px;min-height:56px;padding:8px 0;text-decoration:none;color:var(--ink)}
+.home-tile{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:8px 0;text-decoration:none;color:var(--ink)}
 .home-tile+.home-tile{border-top:1px solid var(--line)}
+.home-tile::after{content:"→";color:var(--soft)}
 .home-tile[hidden]{display:none}.home-tile strong{font-size:1.0625rem}.home-tile span{color:var(--soft);font-size:.875rem;line-height:1.35;font-weight:400}
 .side{margin-top:22px}.side h3{margin:0 0 8px;font-size:1.5rem}.side:not(:has(.home-tile:not([hidden]))){display:none}
 .find-home{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
