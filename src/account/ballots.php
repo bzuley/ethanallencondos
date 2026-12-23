@@ -25,9 +25,17 @@ if (isset($_GET['open'])) {
   $f = data_dir() . '/issues.json';
   $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
   $agendaItems = [];
-  if (is_board($me) && !is_limited($me)) foreach ($iss as $x)
-    if (($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']) && empty($x['resolved']))
-      $agendaItems[] = ['title' => $x['title'], 'note' => 'Added ' . date('M j', strtotime($x['created'])) . (!empty($x['name']) ? ' by ' . $x['name'] : '')];
+  if (is_board($me) && !is_limited($me)) {
+    // Support is counted in homes, the same way the Owner Forum counts it. Votes are stored under codes.
+    $key = is_file(data_dir() . '/issues.key') ? (string) file_get_contents(data_dir() . '/issues.key') : '';
+    $all = db_read()['members'];
+    foreach ($iss as $x) {
+      if (($x['goal'] ?? '') !== 'agenda' || !empty($x['reviewed']) || !empty($x['resolved'])) continue;
+      $homes = [];
+      foreach ($all as $mm) if (($mm['status'] ?? '') === 'active' && !empty($mm['unit']) && ($x['votes'][hash_hmac('sha256', $mm['id'] . '|v:' . $x['id'], $key)] ?? 0) > 0) $homes[$mm['unit']] = 1;
+      $agendaItems[] = ['title' => $x['title'], 'note' => 'Support: ' . count($homes) . ' of 19 homes · Added ' . date('M j', strtotime($x['created'])) . (!empty($x['name']) ? ' by ' . $x['name'] : '')];
+    }
+  }
   // Administrators: recommendations waiting for approval.
   $recsPending = null;
   if (!empty($me['admin']) && !is_limited($me)) {
