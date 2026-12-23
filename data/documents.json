@@ -4,7 +4,6 @@
   "documents": [
     {
       "id": "d001",
-      "creator": "Vermont Legislature",
       "call": "VT L.011 ND",
       "covers": "",
       "category": "Relevant Vermont statutes",
@@ -17,7 +16,6 @@
     },
     {
       "id": "d002",
-      "creator": "Vermont Legislature",
       "call": "VT L.011 ND-02",
       "covers": "",
       "category": "Relevant Vermont statutes",
@@ -30,7 +28,6 @@
     },
     {
       "id": "d003",
-      "extent": "93 pages",
       "call": "EACA P.011 16",
       "covers": "2016",
       "category": "Public Offering Statement",
@@ -43,7 +40,6 @@
     },
     {
       "id": "d004",
-      "extent": "42 pages",
       "call": "EACA G.010 16",
       "covers": "2016",
       "category": "Declaration",
@@ -140,7 +136,6 @@
     },
     {
       "id": "d012",
-      "extent": "4 pages",
       "call": "EACA F.023 27",
       "covers": "2027",
       "category": "Budgets",
@@ -153,8 +148,6 @@
     },
     {
       "id": "d013",
-      "extent": "2 pages",
-      "creator": "M&T Bank",
       "call": "EACA F.042 2512",
       "covers": "2025-12",
       "category": "Financial reports",
@@ -167,8 +160,6 @@
     },
     {
       "id": "d014",
-      "extent": "4 pages",
-      "creator": "M&T Bank",
       "call": "EACA F.042 2610",
       "covers": "2026-10",
       "category": "Financial reports",
@@ -181,8 +172,6 @@
     },
     {
       "id": "d015",
-      "extent": "4 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.015 260511",
       "covers": "2026-05-11",
       "category": "Meeting minutes",
@@ -195,8 +184,6 @@
     },
     {
       "id": "d016",
-      "extent": "10 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 260831",
       "covers": "2026-08-31",
       "category": "Meeting agendas",
@@ -209,8 +196,6 @@
     },
     {
       "id": "d017",
-      "extent": "4 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.011 261109",
       "covers": "2026-11-09",
       "category": "Meeting minutes",
@@ -223,8 +208,6 @@
     },
     {
       "id": "d018",
-      "extent": "13 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 260223",
       "covers": "2026-02-23",
       "category": "Meeting agendas",
@@ -237,8 +220,6 @@
     },
     {
       "id": "d019",
-      "extent": "3 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.015 260223",
       "covers": "2026-02-23",
       "category": "Meeting minutes",
@@ -251,8 +232,6 @@
     },
     {
       "id": "d020",
-      "extent": "7 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 260511",
       "covers": "2026-05-11",
       "category": "Meeting agendas",
@@ -265,8 +244,6 @@
     },
     {
       "id": "d021",
-      "extent": "5 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.015 260831",
       "covers": "2026-08-31",
       "category": "Meeting minutes",
@@ -279,8 +256,6 @@
     },
     {
       "id": "d022",
-      "extent": "10 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 261109",
       "covers": "2026-11-09",
       "category": "Meeting agendas",
@@ -293,7 +268,6 @@
     },
     {
       "id": "d023",
-      "extent": "1 page",
       "call": "UT A.031 250715",
       "creator": "Champlain Housing Trust",
       "covers": "2025-07-15",
@@ -307,8 +281,6 @@
     },
     {
       "id": "d024",
-      "extent": "5 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.011 251124",
       "covers": "2025-11-24",
       "category": "Meeting minutes",
@@ -321,8 +293,6 @@
     },
     {
       "id": "d025",
-      "extent": "6 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 251124",
       "covers": "2025-11-24",
       "category": "Meeting agendas",
@@ -335,8 +305,6 @@
     },
     {
       "id": "d026",
-      "extent": "6 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.015 250818",
       "covers": "2025-08-18",
       "category": "Meeting minutes",
@@ -349,8 +317,6 @@
     },
     {
       "id": "d027",
-      "extent": "11 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 250818",
       "covers": "2025-08-18",
       "category": "Meeting agendas",
@@ -363,8 +329,6 @@
     },
     {
       "id": "d028",
-      "extent": "6 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.015 250512",
       "covers": "2025-05-12",
       "category": "Meeting minutes",
@@ -377,8 +341,6 @@
     },
     {
       "id": "d029",
-      "extent": "9 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 250512",
       "covers": "2025-05-12",
       "category": "Meeting agendas",
@@ -391,8 +353,6 @@
     },
     {
       "id": "d030",
-      "extent": "5 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.015 250219",
       "covers": "2025-02-19",
       "category": "Meeting minutes",
@@ -405,8 +365,6 @@
     },
     {
       "id": "d031",
-      "extent": "6 pages",
-      "creator": "Property Management Associates",
       "call": "EACA M.032 250219",
       "covers": "2025-02-19",
       "category": "Meeting agendas",
@@ -419,7 +377,6 @@
     },
     {
       "id": "d032",
-      "extent": "2 pages",
       "call": "EACA M.036 240519",
       "covers": "2024-05-19",
       "category": "Homeowner meeting notes",
@@ -432,7 +389,6 @@
     },
     {
       "id": "d033",
-      "extent": "2 pages",
       "call": "EACA M.036 240630",
       "covers": "2024-06-30",
       "category": "Homeowner meeting notes",
@@ -445,7 +401,6 @@
     },
     {
       "id": "d034",
-      "extent": "2 pages",
       "call": "EACA M.036 240811",
       "covers": "2024-08-11",
       "category": "Homeowner meeting notes",
@@ -458,7 +413,6 @@
     },
     {
       "id": "d035",
-      "extent": "1 page",
       "call": "EACA M.036 240915",
       "covers": "2024-09-15",
       "category": "Homeowner meeting notes",
@@ -471,7 +425,6 @@
     },
     {
       "id": "d036",
-      "extent": "1 page",
       "call": "EACA M.036 241006",
       "covers": "2024-10-06",
       "category": "Homeowner meeting notes",
@@ -484,7 +437,6 @@
     },
     {
       "id": "d037",
-      "extent": "2 pages",
       "call": "EACA M.036 241117",
       "covers": "2024-11-17",
       "category": "Homeowner meeting notes",
@@ -497,7 +449,6 @@
     },
     {
       "id": "d038",
-      "extent": "1 page",
       "call": "EACA M.036 250112",
       "covers": "2025-01-12",
       "category": "Homeowner meeting notes",
@@ -510,8 +461,6 @@
     },
     {
       "id": "d039",
-      "extent": "4 pages",
-      "creator": "M&T Bank",
       "call": "EACA F.042 2611",
       "covers": "2026-11",
       "category": "Financial reports",
