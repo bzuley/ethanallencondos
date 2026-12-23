@@ -5,21 +5,33 @@
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 
 const NOTE_KINDS = ['Accessibility', 'Tech support', 'Other'];
+const PERSON_ROLES = ['Owner', 'Renter', 'Household member'];
+const CONTACT_PREFS = ['Phone', 'Text', 'Email', 'Mail'];
+// Every contact field on a household record, in the order they are shown.
+const PERSON_FIELDS = ['role' => 'Role', 'phone' => 'Phone', 'phone2' => 'Other phone', 'email' => 'Email', 'mailing' => 'Mailing address', 'prefers' => 'Prefers', 'emergency' => 'Emergency contact'];
 
 // Handles the forms in this section. Returns a message, or null if the action is not one of ours.
 function homes_action($action) {
-  if (!in_array($action, ['person', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-delete', 'people-import'], true)) return null;
+  if (!in_array($action, ['person', 'person-move', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-delete', 'people-import'], true)) return null;
   $unit = in_array($_POST['unit'] ?? '', UNITS, true) ? $_POST['unit'] : '';
   $id = (string) ($_POST['pid'] ?? '');
   if ($action === 'person') {
     $p = ['id' => $id ?: new_id(), 'unit' => $unit, 'name' => clean($_POST['name'] ?? '', 80), 'phone' => clean($_POST['phone'] ?? '', 40),
-      'email' => clean($_POST['email'] ?? '', 200), 'note' => clean($_POST['note'] ?? '', 500)];
+      'email' => clean($_POST['email'] ?? '', 200), 'note' => clean($_POST['note'] ?? '', 500),
+      'phone2' => clean($_POST['phone2'] ?? '', 40), 'mailing' => clean($_POST['mailing'] ?? '', 200), 'emergency' => clean($_POST['emergency'] ?? '', 200),
+      'role' => in_array($_POST['role'] ?? '', PERSON_ROLES, true) ? $_POST['role'] : '', 'prefers' => in_array($_POST['prefers'] ?? '', CONTACT_PREFS, true) ? $_POST['prefers'] : '',
+      'hide' => !empty($_POST['hide'])];
     if ($p['name'] === '') return 'Enter a name.';
     db_update(function (&$db) use ($p) {
       foreach ($db['people'] ?? [] as $i => $x) if ($x['id'] === $p['id']) { $db['people'][$i] = $p + $x; return; }
       $db['people'][] = $p;
     });
     return "Saved {$p['name']}.";
+  }
+  if ($action === 'person-move') {
+    if ($unit === '') return 'Choose the home first.';
+    db_update(function (&$db) use ($id, $unit) { foreach ($db['people'] ?? [] as $i => $x) if ($x['id'] === $id) $db['people'][$i]['unit'] = $unit; });
+    return 'Moved to ' . unit_label($unit) . '.';
   }
   // Moving out keeps the person in the home's history.
   if ($action === 'person-out' || $action === 'person-back') {
@@ -32,7 +44,7 @@ function homes_action($action) {
     $kind = in_array($_POST['kind'] ?? '', NOTE_KINDS, true) ? $_POST['kind'] : 'Other';
     $text = trim(mb_substr((string) ($_POST['text'] ?? ''), 0, 4000));
     if ($text === '') return 'Write the note first.';
-    $n = ['id' => new_id(), 'type' => $kind, 'unit' => $unit, 'person' => '', 'date' => date('Y-m-d'), 'title' => '', 'text' => $text, 'updated' => date('c')];
+    $n = ['board' => !empty($_POST['board']), 'id' => new_id(), 'type' => $kind, 'unit' => $unit, 'person' => '', 'date' => date('Y-m-d'), 'title' => '', 'text' => $text, 'updated' => date('c')];
     db_update(function (&$db) use ($n) { $db['admin_notes'][] = $n; });
     return 'Note saved.';
   }
@@ -77,8 +89,11 @@ function home_form($action, $fields, $label, $class = 'mini', $confirm = '', $ex
 
 function person_fields($p) {
   $i = function ($label, $name, $type = 'text', $max = 80) use ($p) { return '<label>' . $label . '<input type="' . $type . '" name="' . $name . '" maxlength="' . $max . '" value="' . h($p[$name] ?? '') . '"' . ($name === 'name' ? ' required' : '') . '></label>'; };
-  return $i('Name', 'name') . $i('Phone', 'phone', 'tel', 40) . $i('Email', 'email', 'email', 200) . $i('Private note', 'note', 'text', 500)
-    . '<label>Home<select name="unit">' . unit_options($p['unit'] ?? '', 'No home on record') . '</select></label>';
+  $pick = function ($label, $name, $list) use ($p) { $o = '<option value="">Not recorded</option>'; foreach ($list as $v) $o .= '<option' . (($p[$name] ?? '') === $v ? ' selected' : '') . '>' . $v . '</option>'; return '<label>' . $label . '<select name="' . $name . '">' . $o . '</select></label>'; };
+  return $i('Name', 'name') . $pick('Role', 'role', PERSON_ROLES) . $i('Phone', 'phone', 'tel', 40) . $i('Other phone', 'phone2', 'tel', 40) . $i('Email', 'email', 'email', 200)
+    . $i('Mailing address, if different', 'mailing', 'text', 200) . $pick('Prefers to be reached by', 'prefers', CONTACT_PREFS) . $i('Emergency contact name and phone', 'emergency', 'text', 200) . $i('Note (administrators only)', 'note', 'text', 500)
+    . '<label>Home<select name="unit">' . unit_options($p['unit'] ?? '', 'No home on record') . '</select></label>'
+    . '<label class="check"><input type="checkbox" name="hide" value="1"' . (!empty($p['hide']) ? ' checked' : '') . '> Hide contact details from the board</label>';
 }
 
 function contact_line($phone, $email) {
@@ -121,19 +136,25 @@ function homes_html($db, $account) {
       $names[] = $p['name'] ?? $m['name'];
       $phone = (string) ($m['phone'] ?? '') !== '' ? $m['phone'] : ($p['phone'] ?? '');
       $body .= '<div class="home-person">' . $account($m, $p['name'] ?? $m['name'], contact_line((string) $phone, (string) $m['email']))
-        . ($p !== null ? ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, false) : '') . '</div>';
+        . ($p !== null ? ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, false)
+          : '<details><summary>Add contact details</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person">' . person_fields(['unit' => $u, 'name' => $m['name'], 'email' => $m['email'], 'phone' => $phone]) . '<button type="submit" class="btn">Save</button></form></details>') . '</div>';
     }
     $card = function ($p, $left) use ($u) {
       return '<div class="home-person"><strong>' . h($p['name']) . '</strong>' . (($p['left'] ?? '') !== '' ? ' <span class="soft">Moved out ' . h(date('M Y', strtotime($p['left']))) . '</span>' : '')
         . '<p>' . contact_line($p['phone'], $p['email']) . '</p>' . ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, $left) . '</div>';
     };
-    foreach ($here as $p) { $names[] = $p['name']; $body .= $card($p, false); }
-    foreach (array_reverse($mine) as $n) $body .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$n['type'], date('M j, Y', strtotime($n['date'])), $n['person'], $n['title']]))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p>'
+    foreach ($here as $p) {
+      $names[] = $p['name'];
+      $one = $card($p, false);
+      if ($u === '') $one = substr($one, 0, -6) . home_form('person-move', ['pid' => $p['id']], 'Move to this home', 'mini', '', '<label class="sr-only" for="mv' . h($p['id']) . '">Home for ' . h($p['name']) . '</label><select id="mv' . h($p['id']) . '" name="unit" required>' . unit_options('', 'Choose a home') . '</select>') . '</div>';
+      $body .= $one;
+    }
+    foreach (array_reverse($mine) as $n) $body .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$n['type'], date('M j, Y', strtotime($n['date'])), $n['person'], $n['title'], !empty($n['board']) ? 'Board can see' : 'Admin only']))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p>'
       . home_form('home-note-delete', ['pid' => $n['id'], 'unit' => $u], 'Delete note', 'mini danger', 'Delete this note?') . '</div>';
     if ($past) $body .= '<details><summary>Past residents (' . count($past) . ')</summary>' . implode('', array_map(function ($p) use ($card) { return $card($p, true); }, $past)) . '</details>';
     $kinds = '';
     foreach (NOTE_KINDS as $k) $kinds .= '<option>' . h($k) . '</option>';
-    $body .= '<details><summary>Add a note</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="home-note"><input type="hidden" name="unit" value="' . $u . '"><label>Kind<select name="kind">' . $kinds . '</select></label><label>Note<textarea name="text" rows="4" maxlength="4000" required></textarea></label><button type="submit" class="btn">Save note</button></form></details>'
+    $body .= '<details><summary>Add a note</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="home-note"><input type="hidden" name="unit" value="' . $u . '"><label>Kind<select name="kind">' . $kinds . '</select></label><label>Note<textarea name="text" rows="4" maxlength="4000" required></textarea></label><label class="check"><input type="checkbox" name="board" value="1"> The board can see this note</label><button type="submit" class="btn">Save note</button></form></details>'
       . '<details><summary>Add a person</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person">' . person_fields(['unit' => $u]) . '<button type="submit" class="btn">Add person</button></form></details>'
       . ($u === '' ? '' : '<details><summary>Invite someone to sign in</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="add"><input type="hidden" name="unit" value="' . $u . '"><label>First name<input name="name" required maxlength="40"></label><label>Email<input name="email" type="email" required></label><label class="check"><input type="checkbox" name="admin" value="1"> Make this person an administrator</label><button type="submit" class="btn">Add and email an invitation</button></form></details>');
     $count = count($mine);

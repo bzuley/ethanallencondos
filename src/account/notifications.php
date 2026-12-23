@@ -62,6 +62,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
   // Category choices (an ordinary form).
   check_csrf();
+  if ($action === 'roster') {
+    $hide = !empty($_POST['hide_roster']);
+    db_update(function (&$db) use ($me, $hide) {
+      $i = find_member($db, 'id', $me['id']);
+      if ($i !== null) $db['members'][$i]['hide_roster'] = $hide;
+    });
+    flash('Your roster choice is saved.');
+    redirect(account_url('notifications'));
+  }
   $chosen = array_values(array_intersect(array_keys(NOTIFY_CATS), (array) ($_POST['cat'] ?? [])));
   db_update(function (&$db) use ($me, $chosen) {
     $i = find_member($db, 'id', $me['id']);
@@ -92,6 +101,12 @@ $html = flash() . '<div id="phoneOnly" hidden><section class="admin-sec"><h2>Pho
   <button class="btn" type="submit">Save choices</button>
 </form></section>
 </div>
+<section class="admin-sec" id="roster"><h2>Board roster</h2>
+<p class="soft">The EACA Board and the site administrator keep a roster of every home. You can hide your contact details from the board. Your name and home stay listed, and the administrator can still see your details.</p>
+<form class="form-card" method="post" action="notifications">' . csrf_field() . '<input type="hidden" name="action" value="roster">
+  <label class="check"><input type="checkbox" name="hide_roster" value="1"' . (!empty($me['hide_roster']) ? ' checked' : '') . '> Hide my contact details from the board</label>
+  <button class="btn" type="submit">Save</button>
+</form></section>
 <section class="admin-sec" id="pw"><h2>Password</h2>
 <form class="form-card" method="post" action="password">' . csrf_field() . '
   <input type="email" name="username" autocomplete="username" value="' . h($me['email']) . '" hidden>
@@ -175,4 +190,4 @@ $html = flash() . '<div id="phoneOnly" hidden><section class="admin-sec"><h2>Pho
 })();
 </script>';
 
-page('Settings', $html, 200, 'Your password, and notifications on your phone.');
+page('Settings', $html, 200, 'Your password, the board roster, and notifications on your phone.');

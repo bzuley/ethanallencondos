@@ -86,6 +86,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       case 'unit':
         $u = (string) ($_POST['unit'] ?? '');
         if ($u !== '' && !in_array($u, UNITS, true)) return 'Choose a unit from the list.';
+        $old = (string) ($m['unit'] ?? '');
+        $there = array_filter($db['people'] ?? [], function ($p) use ($old) { return $p['unit'] === $old && !person_left($p); });
+        $k = record_for($m, $there);
+        if ($k !== null && $u !== '') $db['people'][$k]['unit'] = $u;
         $db['members'][$i]['unit'] = $u;
         return $u === '' ? "Removed the unit from {$m['name']}’s account." : "{$m['name']} is linked to " . unit_label($u) . '.';
       case 'moveout':
@@ -167,6 +171,7 @@ $account = function ($m, $name, $contact) use ($button, $me) {
     . '<details><summary>Sign-in settings</summary><div class="acct-actions">' . str_replace('</form>', $back . '</form>', $acts) . '</div></details>';
 };
 
+$html .= '<p><a class="panel-link" href="roster">View the roster <span aria-hidden="true">→</span></a></p>';
 $html .= homes_html($db, $account);
 
 $html .= '<p class="soft">Members choose what neighbors see on their own Neighbors page. When someone leaves, use Moved out.</p>';
