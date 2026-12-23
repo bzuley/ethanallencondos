@@ -335,7 +335,7 @@
       location: e.location || "", details: [e.notes, "Listed on ethanallencondos.org"].filter(Boolean).join("\n"),
     });
   };
-  if ($("calMonths") || $("calendarList") || $("upcoming") || $("gNext") || $("nextAnnual") || $("nextMeeting")) getJSON("data/calendar.json").then(({ events, recurring }) => {
+  if ($("calMonths") || $("calendarList") || $("upcoming") || $("gNext") || $("nextAnnual") || $("nextMeeting")) getJSON("data/calendar.json").then(({ events, recurring, deadlines = [] }) => {
     const today = todayStr();
     const li = (e) => `<li><time datetime="${esc(e.date)}">${esc(fmt(e.date))}${e.time ? `<br><small>${esc(e.time)}</small>` : ""}</time><div><strong>${esc(e.title)}</strong> <small class="cite">${esc(e.type)}</small>${e.location ? `<br>${esc(e.location)}` : ""}${e.notes ? `<br><small>${esc(e.notes)}</small>` : ""}${gcal(e) ? `<a class="cal-icon ev-cal" href="${esc(gcal(e))}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></a>` : ""}</div></li>`;
     const future = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
@@ -350,12 +350,18 @@
         const first = new Date(y0, m0 - 1 + i, 1), y = first.getFullYear(), m = first.getMonth();
         const key = `${y}-${pad(m + 1)}`, days = new Date(y, m + 1, 0).getDate(), name = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
         const list = events.filter((e) => e.date.startsWith(key)).sort((a, b) => a.date.localeCompare(b.date));
+        // Deadlines set by the Bylaws or shown in records. They are not meetings, so they look different.
+        const due = deadlines.flatMap((d) => d.yearly ? (d.yearly.slice(0, 2) === pad(m + 1) ? [{ ...d, date: `${y}-${d.yearly}` }] : [])
+          : d.atAnnualMeeting ? list.filter((e) => e.type === "Annual meeting").map((e) => ({ ...d, date: e.date }))
+          : d.date.startsWith(key) ? [d] : []);
+        const dueLi = (d) => `<li class="due"><time datetime="${d.date}">${esc(fmt(d.date))}</time><div><strong>${esc(d.title)}</strong><br><small class="cite">${esc(d.tag || "Governing deadline")} · <a href="${esc(d.url)}">${esc(d.source)}</a></small></div></li>`;
+        const rows = [...list.map((e) => [e.date, li(e)]), ...due.map((d) => [d.date, dueLi(d)])].sort((a, b) => a[0].localeCompare(b[0])).map((r) => r[1]);
         let cells = "<span></span>".repeat(first.getDay());
         for (let d = 1; d <= days; d++) {
           const date = `${key}-${pad(d)}`, on = list.some((e) => e.date === date);
-          cells += `<span class="${on ? "on" : ""}${date === today ? " today" : ""}">${d}</span>`;
+          cells += `<span class="${on ? "on" : ""}${due.some((e) => e.date === date) ? " due" : ""}${date === today ? " today" : ""}">${d}</span>`;
         }
-        return `<section class="calm-month" aria-label="${name}"><h2>${name}</h2><div class="calm-grid" aria-hidden="true">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<b>${d}</b>`).join("")}${cells}</div>${list.length ? `<ul class="events" style="list-style:none;padding:0">${list.map(li).join("")}</ul>` : `<p class="calm-none">Nothing announced for this month.</p>`}</section>`;
+        return `<section class="calm-month" aria-label="${name}"><h2>${name}</h2><div class="calm-grid" aria-hidden="true">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<b>${d}</b>`).join("")}${cells}</div>${rows.length ? `<ul class="events" style="list-style:none;padding:0">${rows.join("")}</ul>` : `<p class="calm-none">Nothing announced for this month.</p>`}</section>`;
       };
       $("calMonths").innerHTML = `<div class="calm-nav"><button type="button" data-step="-1" aria-label="Previous month">←</button><button type="button" data-step="1" aria-label="Next month">→</button></div><div class="calm-track">${Array.from({ length: 12 }, (_, i) => month(i)).join("")}</div>`;
       const track = $("calMonths").querySelector(".calm-track"), [prev, next] = $("calMonths").querySelectorAll("button");

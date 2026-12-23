@@ -42,5 +42,51 @@
       "location": "Zoom"
     }
   ],
+  "deadlines": [
+  {
+    "yearly": "01-01",
+    "title": "Fiscal year begins, unless otherwise determined",
+    "source": "Bylaws § 5.1(a)",
+    "url": "declaration-bylaws.html#byl-5.1"
+  },
+  {
+    "yearly": "11-01",
+    "title": "Deadline for the EACA Board to recommend the annual budget",
+    "source": "Bylaws § 5.1(b)",
+    "url": "declaration-bylaws.html#byl-5.1"
+  },
+  {
+    "yearly": "12-01",
+    "title": "Deadline to send owners the itemized budget",
+    "source": "Bylaws § 5.1(b)",
+    "url": "declaration-bylaws.html#byl-5.1"
+  },
+  {
+    "yearly": "12-31",
+    "title": "Fiscal year ends, unless otherwise determined",
+    "source": "Bylaws § 5.1(a)",
+    "url": "declaration-bylaws.html#byl-5.1"
+  },
+  {
+    "atAnnualMeeting": true,
+    "title": "EACA Board elections",
+    "source": "Bylaws § 3.4",
+    "url": "declaration-bylaws.html#byl-3.4"
+  },
+  {
+    "yearly": "04-26",
+    "title": "Association insurance policies renew",
+    "tag": "Renewal date",
+    "source": "2026 expense detail",
+    "url": "docs/2026-11-09-annual-meeting-packet.pdf#page=8"
+  },
+  {
+    "date": "2027-11-08",
+    "title": "Nicole Clayton’s EACA Board term expires",
+    "tag": "Term expires",
+    "source": "Annual meeting minutes, November 9, 2026, p. 2",
+    "url": "docs/2026-11-09-annual-meeting-minutes.pdf#page=2"
+  }
+],
   "recurring": []
 }
