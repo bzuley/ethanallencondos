@@ -290,7 +290,7 @@
     let windows = [];
     const show = (i) => {
       const w = windows[i];
-      $("docList").innerHTML = `<section class="votes doc-group doc-view"><button type="button" class="doc-back" data-back>← All categories</button><h2>${esc(w.group)}<small>${w.count}</small></h2>${w.body}</section>`;
+      $("docList").innerHTML = `<section class="votes doc-group doc-view"><button type="button" class="doc-back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg><span>All categories</span></button><h2>${esc(w.group)}<small>${w.count}</small></h2>${w.body}</section>`;
     };
     // The open category is kept in the browser history, so the phone's back button returns to the tiles.
     const toTop = () => $("docList").scrollIntoView();

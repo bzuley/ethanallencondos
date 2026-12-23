@@ -58,7 +58,9 @@ img,svg{max-width:100%}
 .doc-tile span{color:var(--soft);font-size:.875rem}
 #docList{scroll-margin-top:80px}
 .doc-view h2{display:flex;align-items:baseline;gap:10px;margin:14px 0 0}
-.doc-back{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.doc-back{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0;border:0;background:none;color:#fff;font:inherit;font-size:.8125rem;cursor:pointer}
+.doc-back svg{width:48px;height:48px;padding:9px;box-sizing:border-box;border-radius:14px;background:rgba(255,255,255,.16);fill:none;stroke:currentColor;stroke-width:2.75;stroke-linecap:round;stroke-linejoin:round}
+.doc-back span{color:rgba(255,255,255,.72)}
 .doc-desc summary{cursor:pointer;font-size:.875rem;color:var(--soft);width:max-content;padding:2px 0}.doc-desc p{margin:6px 0 0}
 .doc-desc summary::after{content:" \25BE"}.doc-desc[open] summary::after{content:" \25B4"}.doc-desc summary::marker{content:""}.doc-desc summary::-webkit-details-marker{display:none}
 .meet-list{list-style:none;margin:0 0 20px;padding:0}.meet-list li{padding:10px 0;border-bottom:1px solid var(--line)}.meet-list p{margin:0}.meet-list strong{display:inline-block;min-width:8.5em}
