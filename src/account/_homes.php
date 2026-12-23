@@ -1,5 +1,5 @@
 <?php
-// Manage members: the administrator's private record of each home. People (with or without an
+// Manage homes: the administrator's private record of each home. People (with or without an
 // account), their contact details, and notes such as accessibility needs and tech support.
 // Saved with the member records, outside the website. Nothing here is ever shown to other members.
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
@@ -8,7 +8,7 @@ const NOTE_KINDS = ['Accessibility', 'Tech support', 'Other'];
 
 // Handles the forms in this section. Returns a message, or null if the action is not one of ours.
 function homes_action($action) {
-  if (!in_array($action, ['person', 'person-delete', 'home-note', 'home-note-delete', 'people-import'], true)) return null;
+  if (!in_array($action, ['person', 'person-out', 'person-back', 'person-delete', 'home-note', 'home-note-delete', 'people-import'], true)) return null;
   $unit = in_array($_POST['unit'] ?? '', UNITS, true) ? $_POST['unit'] : '';
   $id = (string) ($_POST['pid'] ?? '');
   if ($action === 'person') {
@@ -16,10 +16,17 @@ function homes_action($action) {
       'email' => clean($_POST['email'] ?? '', 200), 'note' => clean($_POST['note'] ?? '', 500)];
     if ($p['name'] === '') return 'Enter a name.';
     db_update(function (&$db) use ($p) {
-      foreach ($db['people'] ?? [] as $i => $x) if ($x['id'] === $p['id']) { $db['people'][$i] = $p; return; }
+      foreach ($db['people'] ?? [] as $i => $x) if ($x['id'] === $p['id']) { $db['people'][$i] = $p + $x; return; }
       $db['people'][] = $p;
     });
     return "Saved {$p['name']}.";
+  }
+  // Moving out keeps the person in the home's history.
+  if ($action === 'person-out' || $action === 'person-back') {
+    db_update(function (&$db) use ($id, $action) {
+      foreach ($db['people'] ?? [] as $i => $x) if ($x['id'] === $id) $db['people'][$i]['left'] = $action === 'person-out' ? date('Y-m-d') : '';
+    });
+    return $action === 'person-out' ? 'Moved to past residents.' : 'Moved back to current residents.';
   }
   if ($action === 'home-note') {
     $kind = in_array($_POST['kind'] ?? '', NOTE_KINDS, true) ? $_POST['kind'] : 'Other';
@@ -79,29 +86,58 @@ function contact_line($phone, $email) {
     . ($phone !== '' && $email !== '' ? ' · ' : '') . ($email !== '' ? '<a href="mailto:' . h($email) . '">' . h($email) . '</a>' : '');
 }
 
-function homes_html($db) {
-  $people = $db['people'] ?? [];
+// A person has left if they were moved out, or were recorded as a former resident before moving out was tracked.
+function person_left($p) { return isset($p['left']) ? $p['left'] !== '' : (bool) preg_match('/^Former (resident|owner)/i', $p['note']); }
+
+// The record that belongs to an account: the same home, with the same email or first name.
+function record_for($m, $people) {
+  foreach ($people as $k => $p) if ($p['email'] !== '' && strcasecmp($p['email'], (string) $m['email']) === 0) return $k;
+  $first = function ($n) { return mb_strtolower(explode(' ', trim((string) $n))[0]); };
+  foreach ($people as $k => $p) if ($first($p['name']) === $first($m['name'])) return $k;
+  return null;
+}
+
+function person_tools($p, $u, $left) {
+  return '<details><summary>Edit</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person"><input type="hidden" name="pid" value="' . h($p['id']) . '">' . person_fields($p) . '<button type="submit" class="btn">Save</button></form>'
+    . '<div class="acct-actions">' . home_form($left ? 'person-back' : 'person-out', ['pid' => $p['id'], 'unit' => $u], $left ? 'Living here again' : 'Moved out')
+    . home_form('person-delete', ['pid' => $p['id'], 'unit' => $u], 'Delete for good', 'mini danger', 'Delete ' . $p['name'] . ' from this home’s records, including the history?') . '</div></details>';
+}
+
+// $account: draws the sign-in details and controls for one account.
+function homes_html($db, $account) {
   $notes = $db['admin_notes'] ?? [];
   $accounts = array_filter($db['members'], function ($m) { return !in_array($m['status'], ['pending', 'unverified'], true); });
-  $out = '<section class="admin-sec" id="homes"><h2>Homes</h2><p class="soft">Private to administrators. Members never see this.</p>';
+  $out = '<section class="admin-sec" id="homes"><h2>Homes</h2><p class="soft">People move in and out. Notes and past residents stay with the home. Only administrators can see this.</p>';
   foreach (array_merge(UNITS, ['']) as $u) {
-    $here = array_filter($people, function ($p) use ($u) { return $p['unit'] === $u; });
+    $here = []; $past = [];
+    foreach ($db['people'] ?? [] as $p) if ($p['unit'] === $u) { if (person_left($p)) $past[] = $p; else $here[] = $p; }
     $mine = array_filter($notes, function ($n) use ($u) { return $n['unit'] === $u; });
-    $acc = $u === '' ? [] : array_filter($accounts, function ($m) use ($u) { return ($m['unit'] ?? '') === $u; });
-    $names = array_unique(array_merge(array_map(function ($p) { return $p['name']; }, $here), array_map(function ($m) { return $m['name']; }, $acc)));
-    $body = '';
-    foreach ($acc as $m) $body .= '<div class="home-person"><strong>' . h($m['name']) . '</strong> <span class="tag">Has an account</span><p>' . contact_line((string) ($m['phone'] ?? ''), (string) $m['email']) . '</p></div>';
-    foreach ($here as $p) $body .= '<div class="home-person"><strong>' . h($p['name']) . '</strong><p>' . contact_line($p['phone'], $p['email']) . '</p>' . ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '')
-      . '<details><summary>Edit</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person"><input type="hidden" name="pid" value="' . h($p['id']) . '">' . person_fields($p) . '<button type="submit" class="btn">Save</button></form>'
-      . home_form('person-delete', ['pid' => $p['id'], 'unit' => $u], 'Delete this person', 'mini danger', 'Delete ' . $p['name'] . ' from your records?') . '</details></div>';
+    $acc = array_filter($accounts, function ($m) use ($u) { return (in_array($m['unit'] ?? '', UNITS, true) ? $m['unit'] : '') === $u; });
+    $names = []; $body = '';
+    foreach ($acc as $m) {
+      $k = record_for($m, $here);
+      $p = $k === null ? null : $here[$k];
+      if ($p !== null) unset($here[$k]);
+      $names[] = $p['name'] ?? $m['name'];
+      $phone = (string) ($m['phone'] ?? '') !== '' ? $m['phone'] : ($p['phone'] ?? '');
+      $body .= '<div class="home-person">' . $account($m, $p['name'] ?? $m['name'], contact_line((string) $phone, (string) $m['email']))
+        . ($p !== null ? ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, false) : '') . '</div>';
+    }
+    $card = function ($p, $left) use ($u) {
+      return '<div class="home-person"><strong>' . h($p['name']) . '</strong>' . (($p['left'] ?? '') !== '' ? ' <span class="soft">Moved out ' . h(date('M Y', strtotime($p['left']))) . '</span>' : '')
+        . '<p>' . contact_line($p['phone'], $p['email']) . '</p>' . ($p['note'] !== '' ? '<p class="soft">' . h($p['note']) . '</p>' : '') . person_tools($p, $u, $left) . '</div>';
+    };
+    foreach ($here as $p) { $names[] = $p['name']; $body .= $card($p, false); }
     foreach (array_reverse($mine) as $n) $body .= '<div class="home-note"><p class="soft">' . h(implode(' · ', array_filter([$n['type'], date('M j, Y', strtotime($n['date'])), $n['person'], $n['title']]))) . '</p><p class="corr-text">' . nl2br(h($n['text'])) . '</p>'
       . home_form('home-note-delete', ['pid' => $n['id'], 'unit' => $u], 'Delete note', 'mini danger', 'Delete this note?') . '</div>';
+    if ($past) $body .= '<details><summary>Past residents (' . count($past) . ')</summary>' . implode('', array_map(function ($p) use ($card) { return $card($p, true); }, $past)) . '</details>';
     $kinds = '';
     foreach (NOTE_KINDS as $k) $kinds .= '<option>' . h($k) . '</option>';
     $body .= '<details><summary>Add a note</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="home-note"><input type="hidden" name="unit" value="' . $u . '"><label>Kind<select name="kind">' . $kinds . '</select></label><label>Note<textarea name="text" rows="4" maxlength="4000" required></textarea></label><button type="submit" class="btn">Save note</button></form></details>'
-      . '<details><summary>Add a person</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person">' . person_fields(['unit' => $u]) . '<button type="submit" class="btn">Add person</button></form></details>';
+      . '<details><summary>Add a person</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="person">' . person_fields(['unit' => $u]) . '<button type="submit" class="btn">Add person</button></form></details>'
+      . ($u === '' ? '' : '<details><summary>Invite someone to sign in</summary><form class="form-card" method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="add"><input type="hidden" name="unit" value="' . $u . '"><label>First name<input name="name" required maxlength="40"></label><label>Email<input name="email" type="email" required></label><label class="check"><input type="checkbox" name="admin" value="1"> Make this person an administrator</label><button type="submit" class="btn">Add and email an invitation</button></form></details>');
     $count = count($mine);
-    $out .= '<details class="home" id="home-' . ($u ?: 'none') . '"><summary><strong>' . h($u === '' ? 'No home on record' : unit_label($u)) . '</strong><span>' . h($names ? implode(', ', $names) : 'No name yet') . ($count ? ' · ' . $count . ($count === 1 ? ' note' : ' notes') : '') . '</span></summary>' . $body . '</details>';
+    $out .= '<details class="home" id="home-' . ($u ?: 'none') . '"><summary><strong>' . h($u === '' ? 'No home on record' : unit_label($u)) . '</strong><span>' . h($names ? implode(', ', $names) : 'Nobody on record') . ($count ? ' · ' . $count . ($count === 1 ? ' note' : ' notes') : '') . '</span></summary>' . $body . '</details>';
   }
   return $out . '<details class="home"><summary><strong>Add people from a list</strong><span>Upload a .csv file</span></summary><form class="form-card" method="post" action="admin" enctype="multipart/form-data">' . csrf_field()
     . '<input type="hidden" name="action" value="people-import"><label>File with the columns home, name, phone, email, note<input type="file" name="file" accept=".csv,text/csv" required></label><button type="submit" class="btn">Add these people</button></form></details></section>';

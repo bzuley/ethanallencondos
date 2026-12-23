@@ -6,7 +6,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <ul>
 <li><strong>Your account:</strong> your first name, home address, email, unit, when your account was made and when you last signed in. Your password is stored only in scrambled form, so nobody can read it.</li>
 <li><strong>Sharing with neighbors:</strong> a phone number if you add one, and which of your first name, phone number and email you chose to share. Nothing is shared until you turn it on.</li>
-<li><strong>Household records:</strong> the site administrator keeps names, contact details and notes for each home, such as accessibility needs and help given with the site. They may come from EACA records, email and the neighborhood group chat, and can include people without an account.</li>
+<li><strong>Household records:</strong> the site administrator keeps names, contact details and notes for each home, such as accessibility needs and help given with the site. They may come from EACA records, email and the neighborhood group chat, and can include people without an account and past residents.</li>
 <li><strong>Your choices:</strong> how you get ballots, the date you accepted the electronic ballot agreement, and which notifications you want.</li>
 <li><strong>Notifications:</strong> for each device where you turn them on, the address the browser gives for sending notifications and a short description of the browser.</li>
 <li><strong>Ballots:</strong> for each ballot returned, the owner’s name, unit, answers, the time and a receipt number. These also go into the ballot change log.</li>
@@ -37,7 +37,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 
 <section class="admin-sec"><h2>How long it is kept</h2>
 <ul>
-<li>Account information is kept until your account is removed. Removing it deletes your account information and turns off notifications on your devices. Ballot records and corrections you sent stay.</li>
+<li>Account information is kept until your account is removed. Removing it deletes your account information and turns off notifications on your devices. If you move out, the administrator may keep your name and contact details in the home’s history. Ballot records and corrections you sent stay.</li>
 <li>Household records are kept until the administrator deletes them. Ask, and yours will be deleted.</li>
 <li>Ballot records are kept for at least one year after the vote. · 27A V.S.A. § 3-118</li>
 <li>The ballot change log is kept, so past votes can be checked.</li>

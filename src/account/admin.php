@@ -7,6 +7,12 @@ require __DIR__ . '/_homes.php';
 
 $me = require_admin();
 
+// Return to the home that was just changed.
+function home_anchor() {
+  $u = $_POST['unit'] ?? $_POST['back'] ?? '';
+  return '#' . (in_array($u, UNITS, true) ? 'home-' . $u : 'homes');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $action = (string) ($_POST['action'] ?? '');
@@ -14,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $home = homes_action($action);
   if ($home !== null) {
     flash($home);
-    redirect(account_url('admin') . '#' . (in_array($_POST['unit'] ?? '', UNITS, true) ? 'home-' . $_POST['unit'] : 'homes'));
+    redirect(account_url('admin') . home_anchor());
   }
   $result = db_update(function (&$db) use ($action, $id, $me) {
     if ($action === 'add') {
@@ -82,24 +88,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($u !== '' && !in_array($u, UNITS, true)) return 'Choose a unit from the list.';
         $db['members'][$i]['unit'] = $u;
         return $u === '' ? "Removed the unit from {$m['name']}’s account." : "{$m['name']} is linked to " . unit_label($u) . '.';
+      case 'moveout':
+        if ($m['id'] === $me['id']) return 'You can’t move your own account out here.';
+        if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
+        $unit = (string) ($m['unit'] ?? '');
+        $here = array_filter($db['people'] ?? [], function ($p) use ($unit) { return $p['unit'] === $unit && !person_left($p); });
+        $k = record_for($m, $here);
+        if ($k === null) $db['people'][] = ['id' => new_id(), 'unit' => $unit, 'name' => $m['name'], 'phone' => (string) ($m['phone'] ?? ''), 'email' => $m['email'], 'note' => '', 'left' => date('Y-m-d')];
+        else $db['people'][$k]['left'] = date('Y-m-d');
+        // The account then goes the same way as a removed one.
       case 'remove':
         if ($m['id'] === $me['id']) return 'You can’t remove your own account.';
         if (!empty($m['admin']) && $admins <= 1) return 'There must be at least one administrator.';
         array_splice($db['members'], $i, 1);
         $db['tokens'] = array_values(array_filter($db['tokens'], function ($t) use ($m) { return $t['m'] !== $m['id']; }));
         push_update(function (&$d) use ($m) { $d['subs'] = array_values(array_filter($d['subs'], function ($x) use ($m) { return $x['m'] !== $m['id']; })); });
-        return "Removed {$m['name']}. They can no longer sign in.";
+        return $action === 'moveout' ? "{$m['name']} moved out. Their sign-in is closed and they’re listed under past residents." : "Removed {$m['name']}. They can no longer sign in.";
     }
     return 'Unknown action.';
   });
   flash($result);
-  redirect(account_url('admin'));
+  redirect(account_url('admin') . (isset($_POST['unit']) || isset($_POST['back']) ? home_anchor() : ''));
 }
 
 $db = db_read();
 $pending = array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; });
-$members = array_filter($db['members'], function ($m) { return !in_array($m['status'], ['pending', 'unverified'], true); });
-usort($members, function ($a, $b) { return strcasecmp($a['address'] . $a['name'], $b['address'] . $b['name']); });
 
 $button = function ($action, $id, $label, $class = '', $confirm = '') {
   return '<form method="post" action="admin"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
@@ -137,37 +150,27 @@ if ($reqs) {
   $html .= '</section>';
 }
 
-$html .= '<section class="admin-sec"><h2>Members <span class="count">' . count($members) . '</span></h2>';
-foreach ($members as $m) {
-  $tags = ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '') . (!empty($m['limited']) ? '<span class="tag">Restricted owner</span>' : '') . (!empty($m['ebal']) ? '<span class="tag">Ballots by ' . (($m['ballot_via'] ?? '') === 'email' ? 'email' : 'app notification') . '</span>' : '');
-  $uopts = '<option value="">No unit</option>';
+// The sign-in details and controls for one account, shown inside its home.
+$account = function ($m, $name, $contact) use ($button, $me) {
+  $tags = '<span class="tag">Signs in as ' . h(username($m)) . '</span>' . ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '') . (!empty($m['limited']) ? '<span class="tag">Restricted owner</span>' : '') . (!empty($m['ebal']) ? '<span class="tag">Ballots by ' . (($m['ballot_via'] ?? '') === 'email' ? 'email' : 'app notification') . '</span>' : '');
+  $uopts = '<option value="">No home</option>';
   foreach (UNITS as $u) $uopts .= '<option value="' . $u . '"' . (($m['unit'] ?? '') === $u ? ' selected' : '') . '>' . h(unit_label($u)) . '</option>';
-  $unitForm = '<form method="post" action="admin" class="unit-form">' . csrf_field() . '<input type="hidden" name="action" value="unit"><input type="hidden" name="id" value="' . h($m['id']) . '"><label class="sr-only" for="u' . h($m['id']) . '">Unit</label><select id="u' . h($m['id']) . '" name="unit">' . $uopts . '</select><button type="submit" class="mini">Save unit</button></form>';
+  $unitForm = '<form method="post" action="admin" class="unit-form">' . csrf_field() . '<input type="hidden" name="action" value="unit"><input type="hidden" name="id" value="' . h($m['id']) . '"><label class="sr-only" for="u' . h($m['id']) . '">Home</label><select id="u' . h($m['id']) . '" name="unit">' . $uopts . '</select><button type="submit" class="mini">Change home</button></form>';
   $acts = ($m['status'] === 'invited' ? $button('resend', $m['id'], 'Resend invitation') : '')
     . $unitForm
     . $button('board', $m['id'], empty($m['board']) ? 'Mark as EACA Board' : 'Unmark EACA Board')
     . $button('limited', $m['id'], empty($m['limited']) ? 'Make restricted owner' : 'Remove restriction')
     . $button('admin', $m['id'], empty($m['admin']) ? 'Make administrator' : 'Remove administrator')
-    . ($m['id'] === $me['id'] ? '' : $button('remove', $m['id'], 'Remove', 'danger', 'Remove ' . $m['name'] . '? They will no longer be able to sign in.'));
-  $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong><span>Username: ' . h(username($m)) . '</span>' . ($m['address'] ? '<span>' . h($m['address']) . '</span>' : '')
-    . '<span>' . h($m['email']) . '</span>' . ($tags ? '<span class="tags">' . $tags . '</span>' : '') . '</div><div class="acct-actions">' . $acts . '</div></div>';
-}
-$html .= '</section>';
+    . ($m['id'] === $me['id'] ? '' : (empty($m['unit']) ? '' : $button('moveout', $m['id'], 'Moved out', '', $m['name'] . ' moved out? Their sign-in closes and they stay in this home’s history.')) . $button('remove', $m['id'], 'Remove account', 'danger', 'Remove ' . $m['name'] . '’s account? Nothing is added to the home’s history.'));
+  $back = '<input type="hidden" name="back" value="' . h($m['unit'] ?? '') . '">';
+  return '<strong>' . h($name) . ($m['id'] === $me['id'] ? ' (you)' : '') . '</strong><p>' . $contact . '</p><span class="tags">' . $tags . '</span>'
+    . '<details><summary>Sign-in settings</summary><div class="acct-actions">' . str_replace('</form>', $back . '</form>', $acts) . '</div></details>';
+};
 
-$html .= homes_html($db);
+$html .= homes_html($db, $account);
 
-$html .= '<section class="admin-sec"><h2>Add an owner</h2>
-<form class="form-card" method="post" action="admin">' . csrf_field() . '
-  <input type="hidden" name="action" value="add">
-  <label for="name">First name</label><input id="name" name="name" required maxlength="40">
-  <label for="address">Home address</label><select id="address" name="unit">' . unit_options('', 'No home yet') . '</select>
-  <label for="email">Email</label><input id="email" name="email" type="email" required>
-  <label class="check"><input type="checkbox" name="admin" value="1"> Make this person an administrator</label>
-  <button class="btn" type="submit">Add and email an invitation</button>
-</form></section>';
-
-$html .= '<p class="soft">Member accounts and home records on this page are visible only to administrators. Members choose what neighbors see on their own Neighbors page. When a home is sold, remove the seller’s account.</p>';
+$html .= '<p class="soft">Members choose what neighbors see on their own Neighbors page. When someone leaves, use Moved out.</p>';
 
 $html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
 $html .= '<script>var t=document.getElementById(location.hash.slice(1));if(t&&t.tagName==="DETAILS"){t.open=true;t.scrollIntoView()}</script>';
-page('Manage members', $html, 200, 'Approve requests, add owners, and remove accounts.');
+page('Manage homes', $html, 200, 'Who lives in each home, with notes and history.');
