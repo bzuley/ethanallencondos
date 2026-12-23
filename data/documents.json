@@ -1,8 +1,11 @@
 {
-  "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. Leave file empty if the document is known to exist but no copy is available.",
+  "_howto": "Add one entry per document. Put PDFs in /docs. date = the document's own date (YYYY-MM-DD, or YYYY-MM, or YYYY). added = the day it was posted here. call = classification number (see data/classification.json), never reused or silently changed. Leave file empty if the document is known to exist but no copy is available.",
   "categories": ["Declaration", "Bylaws", "Rules and regulations", "EACA policies", "Meeting minutes", "Meeting agendas", "Homeowner meeting notes", "Ballot results", "Budgets", "Financial reports", "Public Offering Statement", "Contracts", "Insurance documents", "Letters and notices", "Relevant Vermont statutes"],
   "documents": [
     {
+      "id": "d001",
+      "call": "VT L.011 ND",
+      "covers": "",
       "category": "Relevant Vermont statutes",
       "title": "Vermont Common Interest Ownership Act, 27A V.S.A. (full text)",
       "date": "",
@@ -12,6 +15,9 @@
       "added": "2026-12-12"
     },
     {
+      "id": "d002",
+      "call": "VT L.011 ND-02",
+      "covers": "",
       "category": "Relevant Vermont statutes",
       "title": "Condominium Ownership Act, 27 V.S.A. chapter 15 (full text)",
       "date": "",
@@ -21,6 +27,9 @@
       "added": "2026-12-12"
     },
     {
+      "id": "d003",
+      "call": "EACA P.011 16",
+      "covers": "2016",
       "category": "Public Offering Statement",
       "title": "Public Offering Statement (2016), with attachments",
       "date": "2016-12-16",
@@ -30,6 +39,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d004",
+      "call": "EACA G.010 16",
+      "covers": "2016",
       "category": "Declaration",
       "title": "Declaration and Bylaws (2016), combined PDF",
       "date": "2016-12-12",
@@ -39,6 +51,9 @@
       "added": "2026-12-16"
     },
     {
+      "id": "d005",
+      "call": "EACA G.011 16",
+      "covers": "2016",
       "category": "Declaration",
       "title": "Declaration",
       "date": "2016-12-12",
@@ -48,6 +63,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d006",
+      "call": "EACA G.021 16",
+      "covers": "2016",
       "category": "Bylaws",
       "title": "Bylaws",
       "date": "2016-11-17",
@@ -57,6 +75,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d007",
+      "call": "UT G.011 16",
+      "covers": "2016",
       "category": "Declaration",
       "title": "Upper Tier Declaration",
       "date": "2016-01-21",
@@ -66,6 +87,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d008",
+      "call": "UT G.012 161212",
+      "covers": "2016-12-12",
       "category": "Declaration",
       "title": "First Amendment to the Upper Tier Declaration",
       "date": "2016-12-12",
@@ -75,6 +99,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d009",
+      "call": "EACA A.011 161115",
+      "covers": "2016-11-15",
       "category": "EACA policies",
       "title": "Certificate and Articles of Incorporation",
       "date": "2016-11-15",
@@ -84,6 +111,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d010",
+      "call": "EACA F.026 16",
+      "covers": "2016",
       "category": "Budgets",
       "title": "Projected budgets, 2016 (developer estimate)",
       "date": "2016-12",
@@ -93,6 +123,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d011",
+      "call": "EACA H.033 1612",
+      "covers": "2016-12",
       "category": "Contracts",
       "title": "Form of warranty deed and warranty agreement",
       "date": "2016-12",
@@ -102,6 +135,9 @@
       "added": "2026-12-14"
     },
     {
+      "id": "d012",
+      "call": "EACA F.023 27",
+      "covers": "2027",
       "category": "Budgets",
       "title": "2027 alternative budget proposal ($350 a month)",
       "date": "2026-11",
@@ -111,6 +147,9 @@
       "added": "2026-12-16"
     },
     {
+      "id": "d013",
+      "call": "EACA F.042 2512",
+      "covers": "2025-12",
       "category": "Financial reports",
       "title": "Reserve account bank statement, December 2025",
       "date": "2025-12-31",
@@ -120,6 +159,9 @@
       "added": "2026-12-16"
     },
     {
+      "id": "d014",
+      "call": "EACA F.042 2610",
+      "covers": "2026-10",
       "category": "Financial reports",
       "title": "Reserve account bank statement, October 2026",
       "date": "2026-10-31",
@@ -129,6 +171,9 @@
       "added": "2026-12-16"
     },
     {
+      "id": "d015",
+      "call": "EACA M.015 260511",
+      "covers": "2026-05-11",
       "category": "Meeting minutes",
       "title": "EACA meeting minutes, May 11, 2026",
       "date": "2026-05-11",
@@ -138,6 +183,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d016",
+      "call": "EACA M.032 260831",
+      "covers": "2026-08-31",
       "category": "Meeting agendas",
       "title": "EACA meeting packet, August 31, 2026",
       "date": "2026-08-31",
@@ -147,6 +195,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d017",
+      "call": "EACA M.011 261109",
+      "covers": "2026-11-09",
       "category": "Meeting minutes",
       "title": "Annual meeting minutes, November 9, 2026",
       "date": "2026-11-09",
@@ -156,6 +207,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d018",
+      "call": "EACA M.032 260223",
+      "covers": "2026-02-23",
       "category": "Meeting agendas",
       "title": "EACA meeting packet, February 23, 2026",
       "date": "2026-02-23",
@@ -165,6 +219,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d019",
+      "call": "EACA M.015 260223",
+      "covers": "2026-02-23",
       "category": "Meeting minutes",
       "title": "EACA meeting minutes, February 23, 2026",
       "date": "2026-02-23",
@@ -174,6 +231,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d020",
+      "call": "EACA M.032 260511",
+      "covers": "2026-05-11",
       "category": "Meeting agendas",
       "title": "EACA meeting packet, May 11, 2026",
       "date": "2026-05-11",
@@ -183,6 +243,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d021",
+      "call": "EACA M.015 260831",
+      "covers": "2026-08-31",
       "category": "Meeting minutes",
       "title": "EACA meeting minutes, August 31, 2026",
       "date": "2026-08-31",
@@ -192,6 +255,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d022",
+      "call": "EACA M.032 261109",
+      "covers": "2026-11-09",
       "category": "Meeting agendas",
       "title": "Annual meeting packet, November 9, 2026",
       "date": "2026-11-09",
@@ -201,6 +267,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d023",
+      "call": "CHT A.031 250715",
+      "covers": "2025-07-15",
       "category": "Letters and notices",
       "title": "CHT letter on use of the green space and garden water",
       "date": "2025-07-15",
@@ -210,6 +279,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d024",
+      "call": "EACA M.011 251124",
+      "covers": "2025-11-24",
       "category": "Meeting minutes",
       "title": "Annual meeting minutes, November 24, 2025",
       "date": "2025-11-24",
@@ -219,6 +291,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d025",
+      "call": "EACA M.032 251124",
+      "covers": "2025-11-24",
       "category": "Meeting agendas",
       "title": "Annual meeting packet, November 24, 2025",
       "date": "2025-11-24",
@@ -228,6 +303,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d026",
+      "call": "EACA M.015 250818",
+      "covers": "2025-08-18",
       "category": "Meeting minutes",
       "title": "EACA meeting minutes, August 18, 2025",
       "date": "2025-08-18",
@@ -237,6 +315,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d027",
+      "call": "EACA M.032 250818",
+      "covers": "2025-08-18",
       "category": "Meeting agendas",
       "title": "EACA meeting packet, August 18, 2025",
       "date": "2025-08-18",
@@ -246,6 +327,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d028",
+      "call": "EACA M.015 250512",
+      "covers": "2025-05-12",
       "category": "Meeting minutes",
       "title": "EACA meeting minutes, May 12, 2025",
       "date": "2025-05-12",
@@ -255,6 +339,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d029",
+      "call": "EACA M.032 250512",
+      "covers": "2025-05-12",
       "category": "Meeting agendas",
       "title": "EACA meeting packet, May 12, 2025",
       "date": "2025-05-12",
@@ -264,6 +351,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d030",
+      "call": "EACA M.015 250219",
+      "covers": "2025-02-19",
       "category": "Meeting minutes",
       "title": "EACA meeting minutes, February 19, 2025",
       "date": "2025-02-19",
@@ -273,6 +363,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d031",
+      "call": "EACA M.032 250219",
+      "covers": "2025-02-19",
       "category": "Meeting agendas",
       "title": "EACA meeting packet, February 19, 2025",
       "date": "2025-02-19",
@@ -282,6 +375,9 @@
       "added": "2026-12-17"
     },
     {
+      "id": "d032",
+      "call": "EACA M.036 240519",
+      "covers": "2024-05-19",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, May 19, 2024",
       "date": "2024-05-19",
@@ -291,6 +387,9 @@
       "added": "2026-12-18"
     },
     {
+      "id": "d033",
+      "call": "EACA M.036 240630",
+      "covers": "2024-06-30",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, June 30, 2024",
       "date": "2024-06-30",
@@ -300,6 +399,9 @@
       "added": "2026-12-18"
     },
     {
+      "id": "d034",
+      "call": "EACA M.036 240811",
+      "covers": "2024-08-11",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, August 11, 2024",
       "date": "2024-08-11",
@@ -309,6 +411,9 @@
       "added": "2026-12-18"
     },
     {
+      "id": "d035",
+      "call": "EACA M.036 240915",
+      "covers": "2024-09-15",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, September 15, 2024",
       "date": "2024-09-15",
@@ -318,6 +423,9 @@
       "added": "2026-12-18"
     },
     {
+      "id": "d036",
+      "call": "EACA M.036 241006",
+      "covers": "2024-10-06",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, October 6, 2024",
       "date": "2024-10-06",
@@ -327,6 +435,9 @@
       "added": "2026-12-18"
     },
     {
+      "id": "d037",
+      "call": "EACA M.036 241117",
+      "covers": "2024-11-17",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, November 17, 2024",
       "date": "2024-11-17",
@@ -336,6 +447,9 @@
       "added": "2026-12-18"
     },
     {
+      "id": "d038",
+      "call": "EACA M.036 250112",
+      "covers": "2025-01-12",
       "category": "Homeowner meeting notes",
       "title": "HOA meeting notes, January 12, 2025",
       "date": "2025-01-12",
@@ -346,13 +460,13 @@
     }
   ],
   "records": [
-    {"name": "Reserve bank reconciliations", "category": "Financial reports", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06"}]},
-    {"name": "Authorization for PMA to preside over meetings", "category": "EACA policies", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08"}]},
-    {"name": "Property management contract and amendments", "category": "Contracts", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Operating bank statements", "category": "Financial reports", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Reserve bank statements", "category": "Financial reports", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Contractor agreements", "category": "Contracts", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Contractor invoices", "category": "Financial reports", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20"}]},
-    {"name": "Tax returns", "category": "Financial reports", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20"}]}
+    {"name": "Reserve bank reconciliations", "codes": "F.043", "category": "Financial reports", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06"}]},
+    {"name": "Authorization for PMA to preside over meetings", "codes": "G.043", "category": "EACA policies", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08"}]},
+    {"name": "Property management contract and amendments", "codes": "C.011 C.012", "category": "Contracts", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Operating bank statements", "codes": "F.041", "category": "Financial reports", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Reserve bank statements", "codes": "F.042", "category": "Financial reports", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Contractor agreements", "codes": "C.021 C.022 C.023", "category": "Contracts", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Contractor invoices", "codes": "F.071", "category": "Financial reports", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Tax returns", "codes": "F.081", "category": "Financial reports", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20"}]}
   ]
 }

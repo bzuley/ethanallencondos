@@ -208,12 +208,18 @@
 
   // Document library (documents.html), and "recent additions" on the home page
   // Closed ballots are added from the member account system as soon as they close.
-  if ($("docList") || $("recentDocs") || $("latestMinutes")) Promise.all([getJSON("data/documents.json"), getJSON("../account/ballots?library=1").catch(() => ({ documents: [] }))]).then(([{ categories, documents, records }, ballots]) => {
+  if ($("docList") || $("recentDocs") || $("latestMinutes")) Promise.all([getJSON("data/documents.json"), getJSON("../account/ballots?library=1").catch(() => ({ documents: [] })), getJSON("data/classification.json").catch(() => ({ bodies: {}, classes: {}, codes: {} }))]).then(([{ categories, documents, records }, ballots, scheme]) => {
     documents = documents.concat(ballots.documents || []);
     // Dashboard: newest minutes and agenda, so these links stay current as documents are added.
     [["latestMinutes", "Meeting minutes"], ["latestAgenda", "Meeting agendas"]].forEach(([id, cat]) => {
       const el = $(id), d = documents.filter((x) => x.category === cat && x.file && x.date).sort((a, b) => b.date.localeCompare(a.date))[0];
       if (el && d) { el.href = d.file; el.querySelector("span").textContent = d.title.replace(/^(EACA meeting minutes|EACA meeting packet|Annual meeting minutes|Annual meeting packet), /, (m, k) => k.startsWith("Annual") ? "Annual meeting, " : "EACA meeting, "); }
+    });
+    // Closed ballots are filed under M.054 by the day they closed.
+    const filed = {};
+    (ballots.documents || []).filter((d) => d.category === "Ballot results" && !d.call && d.date).forEach((d) => {
+      const n = `EACA M.054 ${d.date.slice(2, 10).replace(/-/g, "")}`, k = (filed[n] = (filed[n] || 0) + 1);
+      d.call = k > 1 ? `${n}-${String(k).padStart(2, "0")}` : n;
     });
     // Restricted owners request each document file. Approved ones open as usual.
     const root = document.documentElement, limited = root.dataset.access === "limited";
@@ -231,13 +237,24 @@
     sel.innerHTML = `<option value="">All categories</option>` + categories.map((c) => `<option>${esc(c)}</option>`).join("");
     if (params.get("q")) box.value = params.get("q");
     if (params.get("cat")) sel.value = params.get("cat");
+    // Classification: the two digits after the letter name a series, such as F.02 for budgets.
+    const codeOf = (d) => (d.call || "").split(" ")[1] || "";
+    const about = (d) => { const c = scheme.codes[codeOf(d)]; return c ? `${d.call} ${c.label} ${c.series} ${scheme.classes[codeOf(d)[0]]} ${scheme.bodies[d.call.split(" ")[0]] || ""} ${d.covers || ""} ${d.creator || ""}` : ""; };
+    const series = [...new Set(Object.keys(scheme.codes).map((k) => k.slice(0, 4)))];
+    const ser = $("docSeries");
+    const used = series.filter((p) => documents.some((d) => codeOf(d).startsWith(p)));
+    ser.innerHTML = `<option value="">All series</option>` + used.map((p) => `<option value="${p}">${p} ${esc(scheme.codes[`${p}0`].series)}</option>`).join("");
+    if (params.get("series")) ser.value = params.get("series");
+    $("callGuide").innerHTML = `<p>A call number such as <strong>EACA F.021 27</strong> means a proposed budget for EACA’s 2027 fiscal year. EACA is the association, F is finance, 02 is the budget series, 1 is a proposed budget and 27 is the year. Years show as 27, months as 2610 and days as 261109. ND means undated.</p>
+      <p>${Object.entries(scheme.bodies).map(([k, v]) => `<strong>${esc(k)}</strong> ${esc(v)}`).join(" · ")}</p>
+      <p>The list shows how records are filed. It does not mean every record exists.</p>${Object.entries(scheme.classes).map(([letter, name]) => `<h3>${esc(letter)} · ${esc(name)}</h3><div class="scroll"><table><tbody>${Object.entries(scheme.codes).filter(([k]) => k[0] === letter).map(([k, v]) => `<tr><td>${k}</td><td>${v.general ? `<strong>${esc(v.label)}, general</strong>` : esc(v.label)}</td></tr>`).join("")}</tbody></table></div>`).join("")}`;
     // A record row says what the library holds for it, and every request made for it.
     const month = (m) => new Date(Date.UTC(Math.floor(m / 12), m % 12, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
     const day = (x) => new Date(`${x}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
     const recordRow = (r) => {
       const re = new RegExp(r.match, "i");
       const held = documents.filter((x) => x.file && re.test(x.title)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      const state = !held.length ? "Not available" : r.complete ? "Available" : "Partially available";
+      const state = !held.length ? "Not in library" : r.complete ? "Available" : "Partially available";
       const name = (x) => !x.date ? x.title : r.monthly ? month(+x.date.slice(0, 4) * 12 + +x.date.slice(5, 7) - 1) : x.date.slice(0, 4);
       const have = held.map(name).join(", ");
       let missing = "";
@@ -250,7 +267,7 @@
       return `<tr><td>${esc(r.name)}<br><span class="cite">${state}</span></td><td>${have ? `In the library: ${have}<br>` : ""}${missing ? `Not in the library: ${missing}<br>` : ""}<span class="cite">${asked}</span></td></tr>`;
     };
     const draw = () => {
-      const q = box.value.trim().toLowerCase(), c = sel.value;
+      const q = box.value.trim().toLowerCase(), c = sel.value, sr = ser.value;
       // Six groups, ordered from higher authority to lower. Anything unlisted goes under Letters and notices.
       const GROUPS = [["Vermont law", ["Relevant Vermont statutes"]],
         ["Governing documents", ["Declaration", "Bylaws", "Rules and regulations", "EACA policies"]],
@@ -265,22 +282,22 @@
         let count = 0, hit = false;
         const body = cats.filter((cat) => !c || cat === c).map((cat) => {
           // Chronological within each category, newest first; undated items last.
-          const items = documents.filter((d) => d.category === cat && (!q || `${d.title} ${d.summary || ""} ${d.date || ""}`.toLowerCase().includes(q)))
+          const items = documents.filter((d) => d.category === cat && (!sr || codeOf(d).startsWith(sr)) && (!q || `${d.title} ${d.summary || ""} ${d.date || ""} ${about(d)}`.toLowerCase().includes(q)))
             .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-          const wanted = (records || []).filter((r) => r.category === cat && (!q || r.name.toLowerCase().includes(q)));
-          if (q && !items.length && !wanted.length) return "";
+          const wanted = (records || []).filter((r) => r.category === cat && (!sr || (r.codes || "").split(" ").some((k) => k.startsWith(sr))) && (!q || `${r.name} ${r.codes || ""}`.toLowerCase().includes(q)));
+          if ((q || sr) && !items.length && !wanted.length) return "";
           count += items.length;
           if (location.hash === `#${slug(cat)}`) hit = true;
           const head = cats.length > 1 ? `<h3>${esc(cat)}</h3>` : "";
-          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
+          return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.source ? ` · ${esc(d.source)}` : ""}${d.call ? ` · ${esc(d.call)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
         }).join("");
         if (!body) return "";
-        const open = q || c || hit ? " open" : "";
+        const open = q || c || sr || hit ? " open" : "";
         return `<section><details class="votes doc-cat doc-group"${open}><summary><h2>${esc(group)}<small>${count}</small></h2></summary>${body}</details></section>`;
       }).join("");
       $("docList").innerHTML = html || "<p>No documents match that search.</p>";
     };
-    box.addEventListener("input", draw); sel.addEventListener("change", draw); draw();
+    box.addEventListener("input", draw); sel.addEventListener("change", draw); ser.addEventListener("change", draw); draw();
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
 

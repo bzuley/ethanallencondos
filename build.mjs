@@ -195,7 +195,7 @@ for (const f of readdirSync("src/portal").filter((f) => f.endsWith(".html")).sor
 // Documents are searchable too.
 const docs = JSON.parse(readFileSync("data/documents.json", "utf8"));
 for (const d of docs.documents) {
-  index.push({ url: `documents?q=${encodeURIComponent(d.title)}`, title: `Document: ${d.title}`, text: `${d.category} ${d.date || ""} ${d.summary || ""}` });
+  index.push({ url: `documents?q=${encodeURIComponent(d.title)}`, title: `Document: ${d.title}`, text: `${d.call || ""} ${d.category} ${d.date || ""} ${d.summary || ""}` });
 }
 
 writeFileSync(`${OUT}/portal/search-index.json`, JSON.stringify(index));
