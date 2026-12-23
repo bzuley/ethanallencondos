@@ -549,7 +549,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg>';
     const GOALS = { discuss: "Discussion", advice: "Advice wanted", agenda: "Agenda item", special: "Special meeting" };
     const specialNote = '<p class="goal-note">Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. <a href="participation#concerns">How to call a special meeting</a></p>';
-    let state = { issues: [], csrf: "" }, onlyAgenda = new URLSearchParams(location.search).get("show") === "agenda", showIgnored = false, sort = "top", open = new Set(), more = new Set();
+    let state = { issues: [], csrf: "" }, onlyAgenda = new URLSearchParams(location.search).get("show") === "agenda", showIgnored = false, sort = "top", open = new Set(), more = new Set(), managing = new Set();
     const msg = document.getElementById("issueMsg");
     const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
     const call = (data) => {
@@ -561,20 +561,28 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
       const hidden = state.issues.filter((x) => x.ignored).length;
       const toggle = hidden ? `<p class="ignored-toggle"><button type="button" class="link-btn" data-showign>${showIgnored ? "Hide ignored issues" : `Show ${hidden} ignored issue${hidden === 1 ? "" : "s"}`}</button></p>` : "";
       const banner = onlyAgenda ? `<p class="agenda-banner">Showing agenda requests${state.board ? ", not yet reviewed first" : ""}. <button type="button" class="link-btn" data-all>Show all issues</button></p>` : "";
-      const items = state.issues.filter((x) => (showIgnored || !x.ignored) && (!onlyAgenda || x.goal === "agenda") && !!x.resolved === (sort === "resolved")).sort((a, b) => (onlyAgenda ? !!a.reviewed - !!b.reviewed : 0) || (sort === "resolved" ? b.resolved.localeCompare(a.resolved) : sort === "new" ? b.created.localeCompare(a.created) : (b.up - b.down) - (a.up - a.down) || b.up - a.up));
+      const items = state.issues.filter((x) => (showIgnored || !x.ignored) && (!onlyAgenda || x.goal === "agenda") && !!x.resolved === (sort === "closed")).sort((a, b) => (onlyAgenda ? !!a.reviewed - !!b.reviewed : 0) || (sort === "closed" ? b.resolved.localeCompare(a.resolved) : sort === "new" ? b.created.localeCompare(a.created) : (b.up - b.down) - (a.up - a.down) || b.up - a.up));
       if (!items.length) { list.innerHTML = banner + (onlyAgenda ? '<p class="issue-empty">No agenda requests right now.</p>' : state.issues.length ? '<p class="issue-empty">No issues to show.</p>' : '<p class="issue-empty">No issues yet. Be the first to raise one.</p>') + toggle; return; }
       list.innerHTML = banner + items.map((x) => `<article class="issue${x.ignored ? " is-ignored" : ""}" data-id="${esc(x.id)}">
-        <div class="issue-main"><span class="goal-tag goal-${esc(x.goal)}">${esc(GOALS[x.goal] || GOALS.discuss)}</span><h3>${esc(x.title)}</h3><div class="issue-body">${para(x.body)}</div><button type="button" class="link-btn read-more" data-more hidden>${more.has(x.id) ? "Show less" : "Read more"}</button>
+        <div class="issue-main"><span class="goal-tag goal-${esc(x.goal)}">${esc(GOALS[x.goal] || GOALS.discuss)}</span><h3>${esc(x.title)}</h3><p class="issue-meta"><strong>${esc(state.statuses[x.status])}</strong> · Opened ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""} · Last activity ${date(x.active)}${x.goal === "discuss" ? "" : ` · Household support: ${x.homes} of 19 homes`}</p>${x.summary ? `<div class="issue-body-note"><p><strong>${x.status === "closed" ? "Closed without resolution" : "How it was resolved"}:</strong></p>${para(x.summary)}</div>` : ""}<div class="issue-body">${para(x.body)}</div><button type="button" class="link-btn read-more" data-more hidden>${more.has(x.id) ? "Show less" : "Read more"}</button>
         ${x.goal === "special" ? specialNote : ""}
-        <p class="issue-meta">Posted ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""}${x.escalated ? ` · escalated ${date(x.escalated)}` : ""}${x.resolved ? ` · resolved ${date(x.resolved)}` : ""}${x.canResolve ? ` · <button type="button" class="link-btn" data-res>${x.resolved ? "Reopen" : "Mark resolved"}</button>` : ""}${x.reviewed ? ` · reviewed by the EACA Board ${date(x.reviewed)}` : ""}${state.board && x.goal === "agenda" ? ` · <button type="button" class="link-btn" data-rev>${x.reviewed ? "Undo reviewed" : "Mark reviewed"}</button>` : ""}${x.mine && x.goal !== "special" ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
+        ${x.files.length ? `<p class="issue-meta">Attachments: ${x.files.map((f) => `<a href="${API}?file=${esc(f.id)}" target="_blank" rel="noopener">${esc(f.name)}</a>${x.canManage ? ` <button type="button" class="link-btn" data-unfile="${esc(f.id)}">Remove</button>` : ""}`).join(" · ")}</p>` : ""}
+        <p class="issue-meta issue-acts">${x.escalated ? `Escalated ${date(x.escalated)}` : ""}${x.reviewed ? ` · reviewed by the EACA Board ${date(x.reviewed)}` : ""}${state.board && x.goal === "agenda" ? ` · <button type="button" class="link-btn" data-rev>${x.reviewed ? "Undo reviewed" : "Mark reviewed"}</button>` : ""}${x.mine && x.goal !== "special" && !x.resolved ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
 ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
           <button type="button" class="thumb up${x.vote === 1 ? " on" : ""}" data-v="1" aria-pressed="${x.vote === 1}" aria-label="Thumbs up, ${x.up}">${up}<span>${x.up}</span></button>
           <button type="button" class="thumb down${x.vote === -1 ? " on" : ""}" data-v="-1" aria-pressed="${x.vote === -1}" aria-label="Thumbs down, ${x.down}">${down}<span>${x.down}</span></button>
         </div>`}
+        ${x.updates.length ? `<div class="issue-comments"><p class="issue-meta"><strong>Progress</strong></p><ul>${x.updates.map((u) => `<li><div>${para(u.text)}</div><p class="issue-meta">${esc(u.name)} · ${date(u.created)}</p></li>`).join("")}</ul></div>` : ""}
+        ${x.canManage ? `<details class="issue-comments" data-manage${managing.has(x.id) ? " open" : ""}><summary>Update this issue</summary>
+          <form class="issue-form detail-form" data-act="status"><label>Status<select name="status">${Object.entries(state.statuses).map(([k, l]) => `<option value="${k}"${k === x.status ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label><label>Resolution summary, needed to close<textarea name="text" rows="3" maxlength="1000">${esc(x.summary)}</textarea></label><p class="issue-meta">A status doesn’t send anything to the EACA Board.</p><button type="submit" class="btn">Save status</button></form>
+          <form class="issue-form detail-form" data-act="progress"><label>Progress update<textarea name="text" rows="3" maxlength="1000" required></textarea></label><button type="submit" class="btn">Add update</button></form>
+          <form class="issue-form detail-form" data-act="attach"><label>Photo or PDF, up to 6 MB<input type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><p class="issue-meta">All members can open it. Leave out other people’s private information.</p><button type="submit" class="btn">Attach</button></form>
+        </details>` : ""}
         <details class="issue-comments"${open.has(x.id) ? " open" : ""}><summary>${x.comments.length} comment${x.comments.length === 1 ? "" : "s"}</summary>
           <ul>${x.comments.map((c) => `<li><div>${para(c.text)}</div><p class="issue-meta">${c.mine ? "You" : c.name ? esc(c.name) : "Anonymous"} · ${date(c.created)}${c.mine ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Delete</button>` : (state.admin ? ` · <button type="button" class="link-btn" data-delc="${esc(c.id)}">Remove</button>` : "")}</p></li>`).join("")}</ul>
           <form class="comment-form"><label class="sr" for="c-${esc(x.id)}">Add a comment</label><textarea id="c-${esc(x.id)}" rows="2" maxlength="1000" required placeholder="Add a comment"></textarea><button type="submit" class="btn">Comment</button></form>
         </details></article>`).join("") + toggle;
+      list.querySelectorAll(".issue-acts").forEach((p) => { const t = p.firstChild; if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/^\s*·\s*/, ""); });
       list.querySelectorAll(".issue").forEach((a) => { const b = a.querySelector(".issue-body"); if (b.scrollHeight > parseFloat(getComputedStyle(b).lineHeight) * 4.5) { a.querySelector("[data-more]").hidden = false; if (!more.has(a.dataset.id)) b.classList.add("clamp"); } });
     };
     const load = (p) => p.then((j) => { state = j; render(); }).catch((e) => { list.innerHTML = `<p class="missing">${esc(e.message)}</p>`; });
@@ -605,7 +613,8 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
       if (e.target.closest("[data-more]")) { more.has(id) ? more.delete(id) : more.add(id); render(); return; }
       const t = e.target.closest(".thumb");
       if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
-      if (e.target.closest("[data-res]")) { load(call({ action: "resolve", id, v: x.resolved ? 0 : 1 })); return; }
+      const uf = e.target.closest("[data-unfile]");
+      if (uf) { if (confirm("Remove this attachment?")) load(call({ action: "unattach", id, fid: uf.dataset.unfile })); return; }
       if (e.target.closest("[data-rev]")) { load(call({ action: "review", id, v: x.reviewed ? 0 : 1 })); return; }
       if (e.target.closest("[data-ign]")) { load(call({ action: "ignore", id, v: x.ignored ? 0 : 1 })); return; }
       if (e.target.closest("[data-esc]") && confirm("Escalate this issue to a request for a special meeting? It will be marked Special meeting for everyone.")) { load(call({ action: "escalate", id })); return; }
@@ -613,9 +622,18 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
       const dc = e.target.closest("[data-delc]");
       if (dc && confirm("Delete this comment?")) { open.add(id); load(call({ action: "delete", id, cid: dc.dataset.delc })); }
     });
-    list.addEventListener("toggle", (e) => { const art = e.target.closest(".issue"); if (art) e.target.open ? open.add(art.dataset.id) : open.delete(art.dataset.id); }, true);
+    list.addEventListener("toggle", (e) => { const art = e.target.closest(".issue"); const set = e.target.matches("[data-manage]") ? managing : open; if (art) e.target.open ? set.add(art.dataset.id) : set.delete(art.dataset.id); }, true);
     list.addEventListener("submit", (e) => {
       e.preventDefault(); const art = e.target.closest(".issue"); const ta = e.target.querySelector("textarea");
+      const act = e.target.dataset.act;
+      if (act) {
+        // Status, progress and attachments. Sent as form data so files can go with them.
+        const body = new FormData(e.target);
+        body.append("action", act); body.append("id", art.dataset.id); body.append("csrf", state.csrf);
+        managing.add(art.dataset.id);
+        fetch(API, { method: "POST", body, credentials: "same-origin" }).then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || "Something went wrong."); state = j; render(); })).catch((err) => alert(err.message));
+        return;
+      }
       open.add(art.dataset.id);
       call({ action: "comment", id: art.dataset.id, text: ta.value }).then((j) => { state = j; render(); }).catch((err) => alert(err.message));
     });
