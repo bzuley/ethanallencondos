@@ -134,7 +134,7 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaPending, recsPending, surveys = [], committees = [], adminTodo = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaItems = [], recsPending, surveys = [], committees = [], adminTodo = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
     const documents = listed.concat(added);
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
     let seen = [];
@@ -151,7 +151,7 @@
       ["Messages", committees.map((c) => [c.url, esc(c.name), `${c.n} new message${c.n === 1 ? "" : "s"}`, null, c.n])],
       ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category) + (d.date ? " · " + esc(new Date(d.date + (d.date.length === 7 ? "-01" : "") + "T12:00").toLocaleDateString("en-US", d.date.length === 7 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" })) : ""), null, 1, "doc:" + d.file])],
       ["Admin to do", adminTodo.map((x) => ["../account/admin-todo", esc(x.type), esc(x.note)])],
-      ["EACA Board review", agendaPending > 0 ? [["issues?show=agenda", "Agenda requests", `In the Owner Forum waiting for EACA Board review`, null, agendaPending]] : []],
+      ["EACA Board review", agendaItems.map((x) => ["issues?show=agenda", esc(x.title), "Agenda item · " + esc(x.note)])],
       ["Approvals", recsPending > 0 ? [["directory#recommendations", "Recommendations", "Waiting for your approval", null, recsPending]] : []],
       ["Account setup", [
         !pushOn && isPhone && ["../account/notifications", "Turn on notifications", "Get urgent notices and meeting reminders on this phone"],
@@ -548,7 +548,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
     const up = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></svg>';
     const down = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></svg>';
     const GOALS = { discuss: "Discussion", advice: "Advice wanted", agenda: "Agenda item", special: "Special meeting" };
-    const specialNote = '<p class="goal-note">Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. <a href="participation#concerns">How to call a special meeting</a></p>';
+    const specialNote = '<p class="goal-note">Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. A thumbs up says you’re willing. Once 4 homes are, they see each other’s first names and unit numbers. <a href="participation#concerns">How to call a special meeting</a></p>';
     let state = { issues: [], csrf: "" }, onlyAgenda = new URLSearchParams(location.search).get("show") === "agenda", showIgnored = false, sort = "top", open = new Set(), more = new Set(), managing = new Set();
     const msg = document.getElementById("issueMsg");
     const say = (t, bad) => { msg.textContent = t; msg.className = "issue-msg" + (bad ? " bad" : ""); };
@@ -565,7 +565,7 @@ document.querySelectorAll(".review blockquote").forEach((q) => {
       if (!items.length) { list.innerHTML = banner + (onlyAgenda ? '<p class="issue-empty">No agenda requests right now.</p>' : state.issues.length ? '<p class="issue-empty">No issues to show.</p>' : '<p class="issue-empty">No issues yet. Be the first to raise one.</p>') + toggle; return; }
       list.innerHTML = banner + items.map((x) => `<article class="issue${x.ignored ? " is-ignored" : ""}" data-id="${esc(x.id)}">
         <div class="issue-main"><span class="goal-tag goal-${esc(x.goal)}">${esc(GOALS[x.goal] || GOALS.discuss)}</span><h3>${esc(x.title)}</h3><p class="issue-meta"><strong>${esc(state.statuses[x.status])}</strong> · Opened ${date(x.created)}${x.mine ? " by you" : x.name ? ` by ${esc(x.name)}` : ""} · Last activity ${date(x.active)}${x.goal === "discuss" ? "" : ` · Household support: ${x.homes} of 19 homes`}</p>${x.summary ? `<div class="issue-body-note"><p><strong>${x.status === "closed" ? "Closed without resolution" : "How it was resolved"}:</strong></p>${para(x.summary)}</div>` : ""}<div class="issue-body">${para(x.body)}</div><button type="button" class="link-btn read-more" data-more hidden>${more.has(x.id) ? "Show less" : "Read more"}</button>
-        ${x.goal === "special" ? specialNote : ""}
+        ${x.goal === "special" ? specialNote + (x.backers.length ? `<p class="goal-note"><strong>Willing to call it:</strong> ${x.backers.map(esc).join(", ")}</p>` : "") : ""}
         ${x.files.length ? `<p class="issue-meta">Attachments: ${x.files.map((f) => `<a href="${API}?file=${esc(f.id)}" target="_blank" rel="noopener">${esc(f.name)}</a>${x.canManage ? ` <button type="button" class="link-btn" data-unfile="${esc(f.id)}">Remove</button>` : ""}`).join(" · ")}</p>` : ""}
         <p class="issue-meta issue-acts">${x.escalated ? `Escalated ${date(x.escalated)}` : ""}${x.reviewed ? ` · reviewed by the EACA Board ${date(x.reviewed)}` : ""}${state.board && x.goal === "agenda" ? ` · <button type="button" class="link-btn" data-rev>${x.reviewed ? "Undo reviewed" : "Mark reviewed"}</button>` : ""}${x.mine && x.goal !== "special" && !x.resolved ? ` · <button type="button" class="link-btn" data-esc>Escalate to a special meeting</button>` : ""}${x.mine ? "" : ` · <button type="button" class="link-btn" data-ign>${x.ignored ? "Stop ignoring" : "Ignore"}</button>`}${x.canDelete ? ` · <button type="button" class="link-btn" data-del>Delete</button>` : ""}</p></div>
 ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
@@ -594,8 +594,8 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
     const HINTS = {
       discuss: "A conversation among owners. Posts here aren’t sent to the EACA Board.",
       advice: "Ask other owners for ideas or experience.",
-      agenda: "The EACA Board will be notified of your request to add this issue to the agenda. No response is guaranteed. Owners may raise issues at owners’ meetings even if they aren’t on the agenda.",
-      special: "Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting.",
+      agenda: "EACA Board members will be notified on their dashboard of your request to add this issue to the agenda. No response is guaranteed. Owners may raise issues at owners’ meetings even if they aren’t on the agenda.",
+      special: "Support here isn’t a request. Owners of at least 4 of the 19 homes can require the Secretary to call a special meeting. Once 4 homes give a thumbs up, they see each other’s first names and unit numbers.",
     };
     const goalSel = document.getElementById("issueGoal"), goalHint = document.getElementById("goalHint");
     const showHint = () => { goalHint.textContent = HINTS[goalSel.value] || ""; goalHint.className = "goal-hint goal-hint-" + goalSel.value; };
@@ -612,7 +612,13 @@ ${x.goal === "discuss" ? "" : `        <div class="issue-votes">
       const art = e.target.closest(".issue"); if (!art) return; const id = art.dataset.id; const x = state.issues.find((i) => i.id === id);
       if (e.target.closest("[data-more]")) { more.has(id) ? more.delete(id) : more.add(id); render(); return; }
       const t = e.target.closest(".thumb");
-      if (t) { const v = Number(t.dataset.v); load(call({ action: "vote", id, v: x.vote === v ? 0 : v })); return; }
+      if (t) {
+        const v = Number(t.dataset.v);
+        // On a special meeting request, a thumbs up offers your name to the other supporters.
+        const join = x.goal === "special" && v === 1 && !x.backing;
+        if (join && !confirm("Are you willing to help call a special meeting? Once 4 homes are, each sees the others’ first names and unit numbers.")) return;
+        load(call({ action: "vote", id, v: !join && x.vote === v ? 0 : v, ...(v === 1 ? { share: 1 } : {}) })); return;
+      }
       const uf = e.target.closest("[data-unfile]");
       if (uf) { if (confirm("Remove this attachment?")) load(call({ action: "unattach", id, fid: uf.dataset.unfile })); return; }
       if (e.target.closest("[data-rev]")) { load(call({ action: "review", id, v: x.reviewed ? 0 : 1 })); return; }

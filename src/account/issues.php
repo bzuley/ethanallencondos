@@ -96,6 +96,14 @@ function homes_up($x, $members) {
   return count($homes);
 }
 
+// Homes willing to call a special meeting: thumbs up given after being told names are shared.
+function backers($x, $members) {
+  $ids = array_values($x['backers'] ?? []);
+  $list = [];
+  foreach ($members as $mm) if (in_array($mm['id'], $ids, true) && ($mm['status'] ?? '') === 'active' && !empty($mm['unit'])) $list[$mm['id']] = ['unit' => $mm['unit'], 'name' => display_name($mm)];
+  return $list;
+}
+
 function file_dir() {
   $d = data_dir() . '/issue-files';
   if (!is_dir($d)) @mkdir($d, 0700, true);
@@ -144,8 +152,12 @@ function view($d, $m) {
       $comments[] = ['id' => $c['id'], 'text' => $c['text'], 'created' => $c['created'], 'name' => $c['name'] ?? null, 'mine' => $c['by'] === who($m, 'c:' . $c['id'])];
     }
     $mine = $x['by'] === who($m, 'i:' . $x['id']);
+    $back = ($x['goal'] ?? '') === 'special' ? backers($x, $members) : [];
+    $willing = count(array_unique(array_column($back, 'unit')));
     $list[] = ['id' => $x['id'], 'title' => $x['title'], 'body' => $x['body'], 'created' => $x['created'], 'name' => $x['name'] ?? null, 'goal' => $x['goal'] ?? 'discuss', 'escalated' => $x['escalated'] ?? null, 'reviewed' => $x['reviewed'] ?? null, 'resolved' => $x['resolved'] ?? null,
       'canManage' => $mine || $admin,
+      // Names go only to people who are themselves on the list, once 4 homes are.
+      'backing' => isset($back[$m['id']]), 'backers' => $willing >= 4 && isset($back[$m['id']]) ? array_column($back, 'name') : [],
       'status' => status_of($x), 'active' => last_activity($x), 'homes' => homes_up($x, $members), 'summary' => $x['summary'] ?? '',
       'updates' => $x['updates'] ?? [],
       'files' => array_map(function ($f) { return ['id' => $f['id'], 'name' => $f['name']]; }, $x['files'] ?? []),
@@ -260,11 +272,14 @@ if ($action === 'create') {
 } elseif ($action === 'vote') {
   $v = (int) ($_POST['v'] ?? 0);
   if (!in_array($v, [-1, 0, 1], true)) out(['error' => 'Invalid vote.'], 422);
-  $ok = iss_update(function (&$d) use ($m, $id, $v) {
+  $share = !empty($_POST['share']);
+  $ok = iss_update(function (&$d) use ($m, $id, $v, $share) {
     $i = find_issue($d, $id);
     if ($i === null || ($d['issues'][$i]['goal'] ?? 'discuss') === 'discuss') return false;
     $k = who($m, 'v:' . $id);
     if ($v === 0) unset($d['issues'][$i]['votes'][$k]); else $d['issues'][$i]['votes'][$k] = $v;
+    if ($v === 1 && $share && ($d['issues'][$i]['goal'] ?? '') === 'special') $d['issues'][$i]['backers'][$k] = $m['id'];
+    else unset($d['issues'][$i]['backers'][$k]);
     return true;
   });
   if (!$ok) out(['error' => 'Discussion posts don’t take votes.'], 404);

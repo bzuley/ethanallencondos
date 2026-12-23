@@ -22,12 +22,12 @@ if (isset($_GET['open'])) {
     $list[] = ['title' => (!empty($b['test']) ? '[Test] ' : '') . $b['title'], 'deadline' => fmt_time($b['deadline']), 'url' => account_url('ballots?id=' . $b['id']), 'voted' => (bool) $voted];
   }
   // EACA Board members: agenda requests in the Owner Forum not yet marked reviewed.
-  $agendaPending = null;
-  if (is_board($me) && !is_limited($me)) {
-    $f = data_dir() . '/issues.json';
-    $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
-    $agendaPending = count(array_filter($iss, function ($x) { return ($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']) && empty($x['resolved']); }));
-  }
+  $f = data_dir() . '/issues.json';
+  $iss = is_file($f) ? (json_decode((string) file_get_contents($f), true)['issues'] ?? []) : [];
+  $agendaItems = [];
+  if (is_board($me) && !is_limited($me)) foreach ($iss as $x)
+    if (($x['goal'] ?? '') === 'agenda' && empty($x['reviewed']) && empty($x['resolved']))
+      $agendaItems[] = ['title' => $x['title'], 'note' => 'Added ' . date('M j', strtotime($x['created'])) . (!empty($x['name']) ? ' by ' . $x['name'] : '')];
   // Administrators: recommendations waiting for approval.
   $recsPending = null;
   if (!empty($me['admin']) && !is_limited($me)) {
@@ -52,9 +52,20 @@ if (isset($_GET['open'])) {
     if (is_limited($me) && !in_array($e['cat'], LIMITED_CATS, true)) continue;
     $notices[] = ['id' => $e['id'], 'title' => $e['title'], 'body' => $e['body'], 'url' => $e['url'], 'when' => date('M j', strtotime($e['t']))];
   }
+  // Special meeting: once 4 homes are willing, each of them is told who the others are.
+  if (!is_limited($me)) {
+    $members = db_read()['members'];
+    foreach ($iss as $x) {
+      if (($x['goal'] ?? '') !== 'special' || !empty($x['resolved']) || !in_array($me['id'], $x['backers'] ?? [], true) || in_array('sm' . $x['id'], $me['acked'] ?? [], true)) continue;
+      $names = []; $homes = [];
+      foreach ($members as $mm) if (in_array($mm['id'], $x['backers'], true) && ($mm['status'] ?? '') === 'active' && !empty($mm['unit'])) { $names[] = display_name($mm); $homes[$mm['unit']] = 1; }
+      if (count($homes) >= 4) array_unshift($notices, ['id' => 'sm' . $x['id'], 'title' => count($homes) . ' homes are willing to call a special meeting: ' . $x['title'],
+        'body' => 'Willing: ' . implode(', ', $names) . '. To require the meeting, ask the EACA Secretary to call it.', 'url' => portal_url('issues.html'), 'when' => 'Owner Forum']);
+    }
+  }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaPending' => $agendaPending, 'recsPending' => $recsPending, 'adminTodo' => $adminTodo, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaItems' => $agendaItems, 'recsPending' => $recsPending, 'adminTodo' => $adminTodo, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 
