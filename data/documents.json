@@ -268,13 +268,14 @@
     },
     {
       "id": "d023",
-      "call": "CHT A.031 250715",
+      "call": "UT A.031 250715",
+      "creator": "Champlain Housing Trust",
       "covers": "2025-07-15",
       "category": "Letters and notices",
       "title": "CHT letter on use of the green space and garden water",
       "date": "2025-07-15",
       "file": "docs/2025-07-15-cht-open-space-use-letter.pdf",
-      "summary": "From CHT, which owns the open space on Burlington Road (Upper Tier Unit 1), including the gardens and playground. No pools of any kind. The garden spigot is for garden use only. 1 page.",
+      "summary": "From CHT, which owns the open space on Burlington Road (Upper Tier Unit 1), including the gardens and playground. No pools of any kind. The garden spigot is for garden use only. 1 page. Call number corrected from CHT A.031 250715.",
       "source": "Champlain Housing Trust",
       "added": "2026-12-17"
     },
