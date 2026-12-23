@@ -51,6 +51,7 @@ img,svg{max-width:100%}
 :root[data-theme=dark] .cal-icon{background:rgba(255,255,255,.1)}
 .cal-icon:hover{transform:translateY(-1px)}
 .dl-row{display:flex;align-items:center;gap:12px}
+.meet-list{list-style:none;margin:0 0 20px;padding:0}.meet-list li{padding:10px 0;border-bottom:1px solid var(--line)}.meet-list p{margin:0}.meet-list strong{display:inline-block;min-width:8.5em}
 
 /* App bar */
 .appbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;padding:10px clamp(12px,3vw,24px);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}

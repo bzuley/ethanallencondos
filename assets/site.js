@@ -263,6 +263,20 @@
       const asked = (r.requests || []).map((q) => `Requested by ${esc(q.by)} on ${day(q.date)} · ${q.received ? `Received ${day(q.received)}` : "Outstanding"}${q.call ? ` · ${esc(q.call)}` : ""}${q.note ? `<br>${esc(q.note)}` : ""}`).join("<br>");
       return `<tr><td>${esc(r.name)}<br><span class="cite">${state}</span></td><td>${have ? `In the library: ${have}<br>` : ""}${missing ? `Not in the library: ${missing}<br>` : ""}<span class="cite">${asked}</span></td></tr>`;
     };
+    // Meetings are listed by type of meeting, then by date, with one row for each meeting.
+    const MEETING_DOCS = { "Meeting minutes": "Minutes", "Meeting agendas": "Packet", "Homeowner meeting notes": "Notes" };
+    const MEETING_TYPES = ["Annual meetings", "Association meetings", "Homeowner meetings"];
+    const meetingType = (d) => d.category === "Homeowner meeting notes" ? MEETING_TYPES[2] : /^annual meeting/i.test(d.title) ? MEETING_TYPES[0] : MEETING_TYPES[1];
+    const meetingList = (items) => MEETING_TYPES.map((type) => {
+      const dates = {};
+      items.filter((d) => meetingType(d) === type).forEach((d) => (dates[d.date] = dates[d.date] || []).push(d));
+      const rows = Object.keys(dates).sort().reverse().map((date) => {
+        const found = dates[date].sort((a, b) => Object.keys(MEETING_DOCS).indexOf(a.category) - Object.keys(MEETING_DOCS).indexOf(b.category));
+        const topics = (found[0].summary || "").replace(/\s*\b\d+ pages?\./, "");
+        return `<li><p><strong>${esc(fmt(date))}</strong> ${found.map((d) => link({ ...d, title: MEETING_DOCS[d.category] })).join(" · ")}</p><p class="cite">${esc(topics)}</p></li>`;
+      }).join("");
+      return rows ? `<h3>${type}</h3><ul class="meet-list">${rows}</ul>` : "";
+    }).join("");
     const draw = () => {
       const q = box.value.trim().toLowerCase(), c = sel.value, sr = ser.value;
       // Six groups, ordered from higher authority to lower. Anything unlisted goes under Letters and notices.
@@ -277,7 +291,9 @@
       const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const html = GROUPS.map(([group, cats]) => {
         let count = 0, hit = false;
-        const body = cats.filter((cat) => !c || cat === c).map((cat) => {
+        const shown = cats.filter((cat) => !c || cat === c);
+        const meetings = [], missing = [];
+        let body = shown.map((cat) => {
           // Chronological within each category, newest first; undated items last.
           const items = documents.filter((d) => d.category === cat && (!sr || codeOf(d).startsWith(sr)) && (!q || `${d.title} ${d.summary || ""} ${d.date || ""} ${about(d)}`.toLowerCase().includes(q)))
             .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
@@ -285,9 +301,12 @@
           if ((q || sr) && !items.length && !wanted.length) return "";
           count += items.length;
           if (location.hash === `#${slug(cat)}`) hit = true;
+          if (MEETING_DOCS[cat]) { meetings.push(...items); missing.push(...wanted); return `<span id="${slug(cat)}"></span>`; }
           const head = cats.length > 1 ? `<h3>${esc(cat)}</h3>` : "";
           return `<div id="${slug(cat)}" class="doc-sub">${head}${items.length || wanted.length ? `<div class="scroll"><table><thead><tr><th>Document</th><th>Notes</th></tr></thead><tbody>${items.map((d) => `<tr><td>${link(d)}<br><span class="cite">${esc(d.date ? fmt(d.date) : "Undated")}${d.call ? ` · ${esc(d.call)}` : ""}</span></td><td>${statutes(esc(d.summary || ""))}</td></tr>`).join("")}${wanted.map(recordRow).join("")}</tbody></table></div>` : `<p class="missing">None yet.</p>`}</div>`;
         }).join("");
+        if (meetings.length || missing.length) body = meetingList(meetings) + body + (missing.length ? `<h3>Not in library</h3><div class="scroll"><table><tbody>${missing.map(recordRow).join("")}</tbody></table></div>` : "");
+        else if (shown.every((cat) => MEETING_DOCS[cat])) body = "";
         if (!body) return "";
         const open = q || c || sr || hit ? " open" : "";
         return `<section><details class="votes doc-cat doc-group"${open}><summary><h2>${esc(group)}<small>${count}</small></h2></summary>${body}</details></section>`;
