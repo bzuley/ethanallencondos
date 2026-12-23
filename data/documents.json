@@ -344,5 +344,15 @@
       "source": "Author unknown",
       "added": "2026-12-18"
     }
+  ],
+  "records": [
+    {"name": "Reserve bank reconciliations", "match": "reconciliation", "requests": [{"by": "admin", "date": "2026-12-06"}]},
+    {"name": "Authorization for PMA to preside over meetings", "match": "authori[sz]ation.*presid", "requests": [{"by": "admin", "date": "2026-12-08"}]},
+    {"name": "Property management contract and amendments", "match": "(property )?management (contract|agreement)", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Operating bank statements", "match": "operating (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Reserve bank statements", "match": "reserve (account )?bank statement", "monthly": true, "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Contractor agreements", "match": "contractor agreement", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Contractor invoices", "match": "invoice", "requests": [{"by": "admin", "date": "2026-12-20"}]},
+    {"name": "Tax returns", "match": "tax return", "requests": [{"by": "admin", "date": "2026-12-20"}]}
   ]
 }
