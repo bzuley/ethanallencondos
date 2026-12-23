@@ -277,6 +277,29 @@
       }).join("");
       return rows ? `<h3>${type}</h3><ul class="meet-list">${rows}</ul>` : "";
     }).join("");
+    // Categories show as icon tiles. A tile opens its list in a window on the same page.
+    const icon = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    const ICONS = {
+      "Vermont law": icon('<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>'),
+      "Governing documents": icon('<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13v-4M8 7h7"/>'),
+      "Meetings": icon('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 5.5M18 14.5a6 6 0 0 1 3 5.5"/>'),
+      "Money": icon('<path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>'),
+      "Purchase and property": icon('<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>'),
+      "Letters and notices": icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+    };
+    const win = document.createElement("dialog");
+    win.className = "votes doc-group doc-window";
+    document.body.appendChild(win);
+    let windows = [];
+    const show = (i) => {
+      const w = windows[i];
+      win.setAttribute("aria-label", w.group);
+      win.innerHTML = `<div class="win-bar"><h2>${esc(w.group)}<small>${w.count}</small></h2><button type="button" data-close aria-label="Close">×</button></div><div class="win-body">${w.body}</div>`;
+      win.showModal();
+      win.querySelector(".win-body").scrollTop = 0;
+    };
+    $("docList").addEventListener("click", (e) => { const t = e.target.closest("[data-win]"); if (t) show(+t.dataset.win); });
+    win.addEventListener("click", (e) => { if (e.target === win || e.target.closest("[data-close]")) win.close(); });
     const draw = () => {
       const q = box.value.trim().toLowerCase(), c = sel.value, sr = ser.value;
       // Six groups, ordered from higher authority to lower. Anything unlisted goes under Letters and notices.
@@ -289,6 +312,8 @@
       const known = GROUPS.flatMap((g) => g[1]);
       GROUPS[5] = [GROUPS[5][0], ["Letters and notices", ...categories.filter((x) => !known.includes(x))]];
       const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      windows = [];
+      let target = -1;
       const html = GROUPS.map(([group, cats]) => {
         let count = 0, hit = false;
         const shown = cats.filter((cat) => !c || cat === c);
@@ -308,12 +333,19 @@
         if (meetings.length || missing.length) body = meetingList(meetings) + body + (missing.length ? `<h3>Not in library</h3><div class="scroll"><table><tbody>${missing.map(recordRow).join("")}</tbody></table></div>` : "");
         else if (shown.every((cat) => MEETING_DOCS[cat])) body = "";
         if (!body) return "";
-        const open = q || c || sr || hit ? " open" : "";
-        return `<section><details class="votes doc-cat doc-group"${open}><summary><h2>${esc(group)}<small>${count}</small></h2></summary>${body}</details></section>`;
+        // A search or filter shows its results on the page. Otherwise the group is a tile.
+        if (q || c || sr) return `<section><details class="votes doc-cat doc-group" open><summary><h2>${esc(group)}<small>${count}</small></h2></summary>${body}</details></section>`;
+        if (hit) target = windows.length;
+        windows.push({ group, count, body });
+        return `<button type="button" class="doc-tile" data-win="${windows.length - 1}" aria-haspopup="dialog">${ICONS[group]}<strong>${esc(group)}</strong><span>${count}</span></button>`;
       }).join("");
-      $("docList").innerHTML = html || "<p>No documents match that search.</p>";
+      $("docList").innerHTML = !html ? "<p>No documents match that search.</p>" : q || c || sr ? html : `<div class="doc-tiles">${html}</div>`;
+      return target;
     };
-    box.addEventListener("input", draw); sel.addEventListener("change", draw); ser.addEventListener("change", draw); draw();
+    box.addEventListener("input", draw); sel.addEventListener("change", draw); ser.addEventListener("change", draw);
+    const target = draw();
+    // A link to one category opens its window at that category.
+    if (target >= 0) show(target);
     if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }).catch(() => { fail($("docList"), "The document list"); fail($("recentDocs"), "Recent documents"); });
 

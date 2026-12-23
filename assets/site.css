@@ -51,6 +51,18 @@ img,svg{max-width:100%}
 :root[data-theme=dark] .cal-icon{background:rgba(255,255,255,.1)}
 .cal-icon:hover{transform:translateY(-1px)}
 .dl-row{display:flex;align-items:center;gap:12px}
+.doc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0 24px}
+.doc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px;padding:16px 10px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);font:inherit;line-height:1.25;text-align:center;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.doc-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.doc-tile svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.doc-tile span{color:var(--soft);font-size:.875rem}
+.doc-window[open]{display:flex;flex-direction:column}
+dialog.doc-window.votes{width:min(760px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 40px);box-sizing:border-box;margin:auto;padding:0;border:1px solid rgba(255,255,255,.2);overflow:hidden}
+.doc-window::backdrop{background:rgba(0,0,0,.6)}
+.win-bar{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.18)}
+.win-bar h2{flex:1;display:flex;align-items:baseline;gap:10px;margin:0;font-size:1.75rem}
+.win-bar button{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.win-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 20px}
 .doc-desc summary{cursor:pointer;font-size:.875rem;color:var(--soft);width:max-content;padding:2px 0}.doc-desc p{margin:6px 0 0}
 .doc-desc summary::after{content:" \25BE"}.doc-desc[open] summary::after{content:" \25B4"}.doc-desc summary::marker{content:""}.doc-desc summary::-webkit-details-marker{display:none}
 .meet-list{list-style:none;margin:0 0 20px;padding:0}.meet-list li{padding:10px 0;border-bottom:1px solid var(--line)}.meet-list p{margin:0}.meet-list strong{display:inline-block;min-width:8.5em}
