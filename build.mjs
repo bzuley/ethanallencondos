@@ -2,6 +2,7 @@
 // src/pages holds the public front page; src/portal holds the member portal, built into portal/.
 // Each page starts with a comment holding its title and description:
 //   <!-- title: Finances | description: Budgets, fees and reserves -->
+// Informational pages also carry "| reviewed: December 2026". Change it only after reviewing the page.
 // No dependencies: run with `node build.mjs`.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from "node:fs";
@@ -120,9 +121,9 @@ const KEY = [
 ];
 const render = (dir, file, portal) => {
   const raw = readFileSync(`${dir}/${file}`, "utf8");
-  const m = raw.match(/^<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*-->/);
+  const m = raw.match(/^<!--\s*title:\s*(.*?)\s*\|\s*description:\s*(.*?)\s*(?:\|\s*reviewed:\s*(.*?)\s*)?-->/);
   if (!m) throw new Error(`${dir}/${file}: missing title/description comment`);
-  const [, title, description] = m;
+  const [, title, description, reviewed] = m;
   let body = linkStatutes(raw.slice(m[0].length));
   body = body.replace("<!--TOPICS-->", () => both(topicTiles));
   // One source-label key on every page. It lists only the labels the page uses,
@@ -155,7 +156,7 @@ const render = (dir, file, portal) => {
   // Portal pages open with a full-width header: the title and lede over a softened photo.
   if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="pageCount"[^>]*><\/p>)?)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";
-    return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>`;
+    return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>${reviewed ? `\n<p class="cite">Last reviewed ${reviewed}</p>` : ""}`;
   });
   // Drawer menu: Home and Member portal, then the portal's pages under a label.
   const pre = portal ? "" : "portal/";
