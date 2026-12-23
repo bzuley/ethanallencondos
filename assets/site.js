@@ -245,9 +245,6 @@
     const used = series.filter((p) => documents.some((d) => codeOf(d).startsWith(p)));
     ser.innerHTML = `<option value="">All series</option>` + used.map((p) => `<option value="${p}">${p} ${esc(scheme.codes[`${p}0`].series)}</option>`).join("");
     if (params.get("series")) ser.value = params.get("series");
-    $("callGuide").innerHTML = `<p>A call number such as <strong>EACA F.021 27</strong> means a proposed budget for EACA’s 2027 fiscal year. EACA is the association, F is finance, 02 is the budget series, 1 is a proposed budget and 27 is the year. Years show as 27, months as 2610 and days as 261109. ND means undated.</p>
-      <p>${Object.entries(scheme.bodies).map(([k, v]) => `<strong>${esc(k)}</strong> ${esc(v)}`).join(" · ")}</p>
-      <p>The list shows how records are filed. It does not mean every record exists.</p>${Object.entries(scheme.classes).map(([letter, name]) => `<h3>${esc(letter)} · ${esc(name)}</h3><div class="scroll"><table><tbody>${Object.entries(scheme.codes).filter(([k]) => k[0] === letter).map(([k, v]) => `<tr><td>${k}</td><td>${v.general ? `<strong>${esc(v.label)}, general</strong>` : esc(v.label)}</td></tr>`).join("")}</tbody></table></div>`).join("")}`;
     // A record row says what the library holds for it, and every request made for it.
     const month = (m) => new Date(Date.UTC(Math.floor(m / 12), m % 12, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
     const day = (x) => new Date(`${x}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
