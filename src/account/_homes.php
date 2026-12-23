@@ -190,6 +190,17 @@ function unit_map() {
   return '<figure class="unit-map"><img src="../assets/img/unit-map.webp" width="837" height="1880" loading="lazy" alt="Map of Ethan Allen Avenue between Burlington Road and Winooski Road. Three-bedroom homes: 1002A and 1002B (built 1939), 1003A to 1003D (1922), 1004A and 1004B (1938), and 1110 (1895). Two-bedroom homes: 1111A and 1111B (1908), 1112A and 1112B (1898), 1113A and 1113B (1900), 1114A and 1114B (1894), 1115A and 1115B (1894). Buildings 1005 to 1007 are CHT (1939). Exteriors are brick, except 1003, which is wood."></figure>';
 }
 
+// Buildings in outlined boxes, under the side of Ethan Allen Avenue they stand on.
+// $tiles: street number (or 'none') => that building's tiles.
+function home_sides($tiles) {
+  $box = function ($t) { return '<div class="bldg">' . implode('', $t) . '</div>'; };
+  $out = '';
+  foreach (['South side' => [1002, 1003, 1004], 'North side' => [1110, 1111, 1112, 1113, 1114, 1115]] as $side => $numbers) {
+    $out .= '<div class="side"><h3>' . $side . '</h3><div class="home-tiles">' . implode('', array_map(function ($n) use ($tiles, $box) { return $box($tiles[$n]); }, $numbers)) . '</div></div>';
+  }
+  return $out . '<div class="home-tiles">' . $box($tiles['none']) . '</div>';
+}
+
 // $account: draws the sign-in details and controls for one account.
 function homes_html($db, $account) {
   $want = (string) ($_GET['home'] ?? '');
@@ -203,7 +214,7 @@ function homes_html($db, $account) {
       $tiles[$u === '' ? 'none' : (int) $u][] = '<a class="home-tile" data-find="' . h(mb_strtolower($label . ' ' . implode(' ', $names))) . '" href="' . h(home_url($u)) . '"><strong>' . h($label) . '</strong><span>' . h($u === '' ? count($names) . ' people' : (implode(', ', $names) ?: 'Nobody on record')) . '</span></a>';
     }
     return '<section class="admin-sec" id="homes"><label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">'
-      . '<div class="home-tiles">' . implode('', array_map(function ($t) { return '<div class="bldg">' . implode('', $t) . '</div>'; }, $tiles)) . '</div><p><a class="panel-link" href="roster">View the board roster <span aria-hidden="true">→</span></a></p></section>'
+      . home_sides($tiles) . '<p><a class="panel-link" href="roster">View the board roster <span aria-hidden="true">→</span></a></p></section>'
       . '<script>document.getElementById("findHome").addEventListener("input",function(e){var q=e.target.value.trim().toLowerCase();document.querySelectorAll(".home-tile").forEach(function(t){t.hidden=t.dataset.find.indexOf(q)<0})})</script>';
   }
   $u = $want === 'none' ? '' : $want;
