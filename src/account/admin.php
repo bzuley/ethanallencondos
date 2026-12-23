@@ -3,6 +3,7 @@
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
 require_once __DIR__ . '/_push.php';
+require __DIR__ . '/_homes.php';
 
 $me = require_admin();
 
@@ -10,6 +11,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $action = (string) ($_POST['action'] ?? '');
   $id = (string) ($_POST['id'] ?? '');
+  $home = homes_action($action);
+  if ($home !== null) {
+    flash($home);
+    redirect(account_url('admin') . '#' . (in_array($_POST['unit'] ?? '', UNITS, true) ? 'home-' . $_POST['unit'] : 'homes'));
+  }
   $result = db_update(function (&$db) use ($action, $id, $me) {
     if ($action === 'add') {
       $name = clean($_POST['name'] ?? '', 40);
@@ -148,6 +154,8 @@ foreach ($members as $m) {
 }
 $html .= '</section>';
 
+$html .= homes_html($db);
+
 $html .= '<section class="admin-sec"><h2>Add an owner</h2>
 <form class="form-card" method="post" action="admin">' . csrf_field() . '
   <input type="hidden" name="action" value="add">
@@ -158,7 +166,8 @@ $html .= '<section class="admin-sec"><h2>Add an owner</h2>
   <button class="btn" type="submit">Add and email an invitation</button>
 </form></section>';
 
-$html .= '<p class="soft">Member names, addresses, and emails are visible only on this page, to administrators. When a home is sold, remove the seller’s account.</p>';
+$html .= '<p class="soft">Member accounts and home records on this page are visible only to administrators. Members choose what neighbors see on their own Neighbors page. When a home is sold, remove the seller’s account.</p>';
 
 $html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
+$html .= '<script>var t=document.getElementById(location.hash.slice(1));if(t&&t.tagName==="DETAILS"){t.open=true;t.scrollIntoView()}</script>';
 page('Manage members', $html, 200, 'Approve requests, add owners, and remove accounts.');

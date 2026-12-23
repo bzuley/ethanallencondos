@@ -5,6 +5,8 @@ require __DIR__ . '/_lib.php';
 $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <ul>
 <li><strong>Your account:</strong> your first name, home address, email, unit, when your account was made and when you last signed in. Your password is stored only in scrambled form, so nobody can read it.</li>
+<li><strong>Sharing with neighbors:</strong> a phone number if you add one, and which of your first name, phone number and email you chose to share. Nothing is shared until you turn it on.</li>
+<li><strong>Household records:</strong> the site administrator keeps names, contact details and notes for each home, such as accessibility needs and help given with the site. They may come from EACA records, email and the neighborhood group chat, and can include people without an account.</li>
 <li><strong>Your choices:</strong> how you get ballots, the date you accepted the electronic ballot agreement, and which notifications you want.</li>
 <li><strong>Notifications:</strong> for each device where you turn them on, the address the browser gives for sending notifications and a short description of the browser.</li>
 <li><strong>Ballots:</strong> for each ballot returned, the owner’s name, unit, answers, the time and a receipt number. These also go into the ballot change log.</li>
@@ -20,10 +22,10 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 
 <section class="admin-sec"><h2>Who can see it</h2>
 <ul>
-<li><strong>The site administrator</strong> can see account information, ballot records, the email voter list and corrections.</li>
+<li><strong>The site administrator</strong> can see account information, household records, ballot records, the email voter list and corrections.</li>
 <li><strong>EACA Board members</strong> can see ballot records, the email voter list, the ballot change log, every committee’s messages and documents, and survey results, which have no names.</li>
 <li><strong>Committee members</strong> can see their committee’s messages and documents. Every signed-in member can see each committee’s name, purpose and members.</li>
-<li><strong>Other members</strong> see only your first name and unit number, on your posts, comments and committees. They can’t see the rest of your information. Ballot results show totals, not names.</li>
+<li><strong>Other members</strong> see your first name and unit number on your posts, comments and committees, plus whatever you choose to share on the Neighbors page. They can’t see the rest of your information. Ballot results show totals, not names.</li>
 <li><strong>Owners</strong> may ask to inspect ballot records, because they are EACA records. · 27A V.S.A. § 3-118</li>
 </ul></section>
 
@@ -36,6 +38,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <section class="admin-sec"><h2>How long it is kept</h2>
 <ul>
 <li>Account information is kept until your account is removed. Removing it deletes your account information and turns off notifications on your devices. Ballot records and corrections you sent stay.</li>
+<li>Household records are kept until the administrator deletes them. Ask, and yours will be deleted.</li>
 <li>Ballot records are kept for at least one year after the vote. · 27A V.S.A. § 3-118</li>
 <li>The ballot change log is kept, so past votes can be checked.</li>
 <li>Committee messages and documents are kept until the person who added them or an EACA Board member removes them, or the committee is removed.</li>
