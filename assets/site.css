@@ -32,8 +32,8 @@ html{font-size:calc(100% * var(--scale,1))}
 button,input,select,textarea{font-family:inherit}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 "Plus Jakarta Sans",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
+a{color:inherit;text-decoration:none}
+:where(main p,main li,main td,main dd,.account-body) a{font-weight:650}
 :focus-visible{outline:3px solid #f0b429;outline-offset:2px;border-radius:6px}
 h1,h2,h3{line-height:1.12;margin:0 0 .5em;letter-spacing:-.02em}
 h1{font-size:clamp(2.125rem,6vw,3.625rem);font-weight:800}
@@ -454,7 +454,6 @@ body.sec-index main{padding-top:0}
 .key-docs a{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:12px 4px;text-decoration:none;border-radius:12px}
 .key-docs a::after{content:"→";grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--c-ink);font-weight:700;transition:transform .2s}
 .key-docs a:hover::after{transform:translateX(4px)}
-.key-docs a:hover strong{text-decoration:underline;text-underline-offset:3px}
 .key-docs strong{font-weight:650}
 .key-docs span{font-size:0.9062rem;color:var(--soft);line-height:1.45}
 /* Inner pages: the same full-width header, shorter, tinted with the section's colour */
@@ -467,8 +466,8 @@ body.portal main,body.account main{padding-top:0}
 .hero-page .cite{color:color-mix(in srgb,var(--ink) 65%,transparent)}
 @media (max-width:700px){.hero-page{min-height:0;padding:110px 0 28px}}
 /* Links to Vermont statutes */
-a.statute{white-space:nowrap;color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:3px}
-a.statute:hover{color:var(--c-ink);text-decoration-style:solid;text-decoration-color:currentColor}
+a.statute{white-space:nowrap;color:inherit}
+a.statute:hover{color:var(--c-ink)}
 
 .cta-card{margin-top:clamp(28px,4vw,44px)}
 .cta-card+.cite{margin-top:10px}
@@ -636,8 +635,7 @@ body.public section#announcements > h2::before{counter-increment:none;content:""
 .review-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:.75rem;letter-spacing:.02em}
 .tag-owner,.tag-board,.tag-none{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--soft)}
 .review blockquote.clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.read-more{border:0;background:none;padding:0;margin:0 0 4px;font:inherit;font-size:.875rem;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.read-more:hover{text-decoration:underline}
+.read-more{border:0;background:none;padding:0;margin:0 0 4px;font:inherit;font-size:.875rem;font-weight:700;color:inherit;cursor:pointer}
 .callout-quote{margin:14px 0;padding:12px 18px;border-left:3px solid var(--tone);background:color-mix(in srgb,var(--tone) 6%,transparent);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:1.25rem;line-height:1.4}
 .callout-quote .cite{font-family:"Plus Jakarta Sans",ui-sans-serif,sans-serif;font-size:.8125rem}
 #management .callout{margin:8px 0 24px}
@@ -742,10 +740,10 @@ body{font-weight:500}
 .issue-comments li p{margin:0}
 .comment-form{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
 .comment-form textarea{flex:1}
-.link-btn{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.link-btn{border:0;background:none;padding:0;font:inherit;font-weight:650;color:inherit;cursor:pointer}
 .issue-empty{color:var(--soft)}
 @media (max-width:520px){.issue{grid-template-columns:1fr}.issue-votes{flex-direction:row}.comment-form{flex-direction:column;align-items:stretch}}
-#contacts a:not(.btn),#site a{color:var(--accent);font-weight:600;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+#contacts a:not(.btn),#site a{color:var(--accent);font-weight:600}
 
 #contacts a:not(.btn)[href^="tel:"],#contacts a:not(.btn)[href^="mailto:"],#contacts a:not(.btn)[target],#site a[href^="mailto:"]{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;margin:2px 0}
 #contacts a:not(.btn)[href^="tel:"]::before,#contacts a:not(.btn)[href^="mailto:"]::before,#contacts a:not(.btn)[target]::before,#site a[href^="mailto:"]::before{content:"";flex:none;width:20px;height:20px;background:var(--ink);-webkit-mask:var(--ico) center/20px no-repeat;mask:var(--ico) center/20px no-repeat}
@@ -1039,7 +1037,7 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 .chat-text{overflow-wrap:anywhere;line-height:1.5}
 .chat-form{margin-top:10px}
 .inline-form{display:inline}
-.inline-form button{display:inline;width:auto;min-height:0;margin:0;padding:0;font:inherit;color:inherit;text-decoration:underline;background:none;border:0;box-shadow:none}
+.inline-form button{display:inline;width:auto;min-height:0;margin:0;padding:0;font:inherit;color:inherit;font-weight:650;background:none;border:0;box-shadow:none}
 .pick-members{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0 0;max-height:260px;overflow-y:auto}
 .pick-members legend{font-weight:650;font-size:.9375rem;padding:0 6px}
 /* Surveys */
@@ -1182,7 +1180,7 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .doc-group .doc-sub{margin-top:14px;scroll-margin-top:90px}
 
 /* Contacts: the meeting-type cards from the Take part page */
-#contacts .mt-card a:not(.btn){color:var(--ink);text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+#contacts .mt-card a:not(.btn){color:var(--ink)}
 :root[data-theme] #contacts .mt-card:not(.eaca-card){background:color-mix(in srgb,var(--t) 5%,var(--bg))}
 :root #contacts .mt-card:not(.eaca-card){border:1px solid color-mix(in srgb,var(--t) 35%,transparent)}
 :root #contacts .mt-card .btn{background:transparent;border:1.5px solid var(--ink);color:var(--ink);box-shadow:none}
