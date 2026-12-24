@@ -59,6 +59,7 @@ img,svg{max-width:100%}
 .home-tile+.home-tile{border-top:1px solid var(--line)}
 .home-tile::after{content:"→";color:var(--soft)}
 .home-tile[hidden]{display:none}.home-tile strong{font-size:1.0625rem}.home-tile span{color:var(--soft);font-size:.875rem;line-height:1.35;font-weight:400}
+.home-tile .shared,.person-row .shared,.hint .shared{color:var(--ink)}.home-note .corr-text.soft{color:var(--soft)}
 .side{margin-top:22px}.side h3{margin:0 0 8px;font-size:1.5rem}.side:not(:has(.home-tile:not([hidden]))){display:none}
 .find-home{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .person-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--panel);text-decoration:none}
