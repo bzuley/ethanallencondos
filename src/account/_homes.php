@@ -234,8 +234,8 @@ function home_people($db, $u) {
 }
 
 // A closed eye is private; an open eye is something neighbors can see.
-const EYE_CLOSED = '<svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Private" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Private</title><path d="M2 9c2.5 4 6 6 10 6s7.5-2 10-6M5 13l-2 3M12 15v3.5M19 13l2 3"/></svg>';
-const EYE_OPEN = '<svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Neighbors can see" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Neighbors can see</title><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_CLOSED = '<svg viewBox="0 -4.5 24 24" width="16" height="16" role="img" aria-label="Private" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Private</title><path d="M2 9c2.5 4 6 6 10 6s7.5-2 10-6M5 13l-2 3M12 15v3.5M19 13l2 3"/></svg>';
+const EYE_OPEN = '<svg viewBox="0 -4.5 24 24" width="16" height="16" role="img" aria-label="Neighbors can see" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Neighbors can see</title><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
 // Has this member chosen to show neighbors this value?
 function is_shared($m, $field, $value = '') {
