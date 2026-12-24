@@ -129,6 +129,12 @@ body.menu-open{overflow:hidden}
 .nav-glide{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:linear-gradient(100deg,rgba(63,158,128,.5) 0%,rgba(72,112,176,.32) 60%,rgba(255,255,255,.1) 100%);border:1px solid rgba(255,255,255,.14);pointer-events:none;opacity:0}
 .drawer{-webkit-tap-highlight-color:transparent}
 .drawer :is(#siteNav a,summary,.acct-item){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* While sliding, the dimming clears and the menu thins so the page switching behind it shows. */
+body.sliding .scrim{opacity:.25;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.sliding .drawer{-webkit-backdrop-filter:blur(7px) saturate(1.5) brightness(.7);backdrop-filter:blur(7px) saturate(1.5) brightness(.7)}
+.page-peek{animation:peek .22s ease both}@keyframes peek{from{opacity:.2}}
+/* A page already seen behind the menu doesn't play its entrance again. */
+.no-enter :is(.hero .eyebrow,.hero h1,.hero-row){animation:none}
 .nav-glide.held{transition:transform .09s linear,width .2s ease,height .2s ease}
 .nav-glide.on{opacity:1}
 .nav-glide.move{transition:transform .42s cubic-bezier(.3,1.3,.5,1),width .3s ease,height .3s ease,opacity .2s}

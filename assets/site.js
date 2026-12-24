@@ -48,15 +48,74 @@
     drawer.addEventListener("pointerover", (e) => { const el = e.pointerType === "mouse" && e.target.closest(ITEMS); if (el && el !== pillAt) glideTo(el); });
     drawer.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") glideTo(current()); });
     drawer.addEventListener("focusin", (e) => { if (e.target.matches(ITEMS) && e.target.matches(":focus-visible")) glideTo(e.target); });
+    const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // The page behind the menu switches to the item the pill is on. It is a picture of that page (its HTML, no scripts);
+    // the real page loads once the choice is made.
+    const pages = new Map(), own = document.querySelector("main"), ownClass = document.body.className;
+    let shown = null, shownFor = "", ask = 0, ownY = 0, going = false;
+    const samePage = (href) => new URL(href).pathname === location.pathname;
+    const getPage = (href) => {
+      const key = href.split("#")[0];
+      if (!pages.has(key)) pages.set(key, fetch(key, { credentials: "same-origin" }).then(async (r) => {
+        const doc = r.ok && new DOMParser().parseFromString(await r.text(), "text/html"), main = doc && doc.querySelector("main");
+        // The sign-in page has no menu, so a page without one isn't the page asked for.
+        if (!main || !doc.getElementById("drawer")) return null;
+        main.querySelectorAll("script").forEach((n) => n.remove());
+        ["src", "srcset"].forEach((k) => main.querySelectorAll(`[${k}]`).forEach((n) => { const v = n.getAttribute(k); if (!v.includes(",")) n.setAttribute(k, new URL(v, r.url).href); }));
+        const phone = main.querySelector("#phoneOnly"); if (phone) phone.hidden = !/iPhone|iPod|Android.*Mobile/.test(navigator.userAgent);
+        return { main, cls: doc.body.className };
+      }).catch(() => null));
+      return pages.get(key);
+    };
+    const setClass = (cls) => { document.body.className = [cls, ...["menu-open", "sliding"].filter((c) => document.body.classList.contains(c))].join(" "); };
+    const showOwn = () => {
+      ask++;
+      if (!shown) return;
+      shown.remove(); shown = null; shownFor = "";
+      own.style.display = ""; setClass(ownClass);
+      document.documentElement.classList.remove("no-enter");
+      scrollTo({ top: ownY, behavior: "instant" });
+    };
+    // Resolves to true when the page is on screen behind the menu.
+    const show = async (el) => {
+      if (!own || !el?.href || el.target || new URL(el.href).origin !== location.origin || samePage(el.href)) { showOwn(); return !!el?.href && samePage(el.href); }
+      if (shownFor === el.href) return true;
+      const mine = ++ask, page = await getPage(el.href);
+      if (mine !== ask) return false;
+      if (!page) { showOwn(); return false; }
+      if (!shown) ownY = scrollY;
+      shown?.remove();
+      shown = document.importNode(page.main, true);
+      shown.classList.add("page-peek"); shown.inert = true; shownFor = el.href;
+      document.documentElement.classList.add("no-enter");
+      own.style.display = "none"; own.after(shown); setClass(page.cls);
+      const to = el.hash && shown.querySelector("#" + CSS.escape(el.hash.slice(1)));
+      if (to) to.scrollIntoView({ behavior: "instant" }); else scrollTo({ top: 0, behavior: "instant" });
+      return true;
+    };
+    // Opens an item: the page switches behind the menu, then the menu slides away to show it. A tap gives the pill time to arrive first.
+    const go = async (el, pause) => {
+      going = true;
+      document.body.classList.add("sliding");
+      glideTo(el);
+      const [ready] = await Promise.all([Promise.race([show(el), wait(600)]), wait(pause)]);
+      if (ready) {
+        setMenu(false);
+        try { sessionStorage.setItem("slid", "1"); } catch (e) {}
+        await wait(300);
+      }
+      location.href = el.href;
+      if (samePage(el.href)) { going = false; document.body.classList.remove("sliding"); }
+    };
     drawer.addEventListener("click", (e) => {
       const el = e.target.closest(ITEMS);
       if (!el) return;
-      const gliding = el !== pillAt;
+      if (going) { e.preventDefault(); return; }
       glideTo(el);
-      // Let the pill arrive before a tapped link opens. Links that open elsewhere, and reduced motion, go at once.
-      if (!gliding || !el.href || el.target || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Links that open elsewhere, and reduced motion, go at once.
+      if (!el.href || el.target || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || still()) return;
       e.preventDefault();
-      setTimeout(() => { location.href = el.href; }, 240);
+      go(el, 240);
     });
     // Press and slide: the pill follows the finger, and letting go opens the item it is on. A drag starts at once on the
     // pill, or after a short hold on any other item, so ordinary swipes still scroll the menu. Sign out is never a target.
@@ -70,13 +129,18 @@
       const mid = (n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2; };
       const near = all.reduce((a, n) => Math.abs(mid(n) - press.y) < Math.abs(mid(a) - press.y) ? n : a);
       const [x, , w, h] = spot(near).split(","), y = Math.min(Math.max(press.y, mid(all[0])), mid(all[all.length - 1])) - d.top + drawer.scrollTop - h / 2;
+      if (near !== pillAt) {
+        // Switch the page once the pill has rested on an item for a moment, not for every item it passes quickly.
+        clearTimeout(press.peek);
+        press.peek = setTimeout(() => show(near), 90);
+      }
       pillAt = near;
       pillPos = spot(near);
       pill.className = "nav-glide on held";
       pill.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px`;
       press.frame = requestAnimationFrame(slide);
     };
-    const hold = () => { if (press && !press.on) { press.on = true; slide(); } };
+    const hold = () => { if (press && !press.on) { press.on = true; if (!still()) document.body.classList.add("sliding"); slide(); if (pillAt !== press.rest) show(pillAt); } };
     const letGo = (open) => {
       const p = press;
       press = null;
@@ -84,15 +148,19 @@
       clearTimeout(p.timer);
       if (!p.on) return;
       cancelAnimationFrame(p.frame);
+      clearTimeout(p.peek);
       const el = open ? pillAt : p.rest;
+      // Letting go where the pill was resting changes nothing. A page opens at once; a topic opens in the menu.
+      if (open && el !== p.rest && el.href && !el.target && !still()) { go(el, 0); return; }
       glideTo(el);
-      // Letting go where the pill was resting changes nothing.
-      if (open && el !== p.rest) setTimeout(() => el.click(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
+      showOwn();
+      document.body.classList.remove("sliding");
+      if (open && el !== p.rest) setTimeout(() => el.click(), still() ? 0 : 200);
     };
     drawer.addEventListener("touchstart", (e) => {
       const el = e.touches.length === 1 && e.target.closest(ITEMS);
       if (press) letGo(false);
-      if (!el || el.matches(".signout")) return;
+      if (going || !el || el.matches(".signout")) return;
       const t = e.touches[0];
       press = { rest: pillAt, onPill: el === pillAt, x0: t.clientX, y0: t.clientY, y: t.clientY, on: false };
       if (!press.onPill) press.timer = setTimeout(hold, 220);
@@ -121,7 +189,7 @@
     });
     drawer.querySelectorAll("#siteNav, .account-panel").forEach((n) => follow.observe(n));
     // Coming back with the Back button returns the pill to this page's item.
-    addEventListener("pageshow", (e) => { if (e.persisted) glideTo(current(), false); });
+    addEventListener("pageshow", (e) => { if (e.persisted) { going = false; showOwn(); document.body.classList.remove("sliding"); setMenu(false); glideTo(current(), false); } });
   }
   const setMenu = (open) => {
     document.body.classList.toggle("menu-open", open);
