@@ -296,14 +296,15 @@ function home_sides($tiles) {
   foreach (['South side Ethan Allen' => [1002, 1003, 1004], 'North side Ethan Allen' => [1110, 1111, 1112, 1113, 1114, 1115]] as $side => $numbers) {
     $out .= '<div class="side"><h3>' . $side . '</h3><div class="home-tiles">' . implode('', array_map(function ($n) use ($tiles, $box) { return $box($tiles[$n]); }, $numbers)) . '</div></div>';
   }
-  return $out . '<div class="home-tiles">' . $box($tiles['none']) . '</div>';
+  return $out . ($tiles['none'] ? '<div class="home-tiles">' . $box($tiles['none']) . '</div>' : '');
 }
 
 function about_field($family) {
   return '<label>About<select name="about"><option value="house">The house (stays with the address)</option>' . ($family ? '<option value="family">The family (moves with them)</option>' : '') . '</select></label>';
 }
 
-function homes_html($db, $me) {
+// $top: what sits between the search box and the list.
+function homes_html($db, $me, $top = '') {
   $staff = is_staff($me);
   $want = (string) ($_GET['home'] ?? '');
   // The list of homes.
@@ -321,11 +322,12 @@ function homes_html($db, $me) {
         $names = array_values(array_filter(array_map(function ($x) { return $x['name']; }, $shared)));
         $sub = $names ? h(implode(', ', $names)) : ($shared ? 'Contact shared' : 'Nothing shared');
       }
+      if ($u === '' && !$names) continue;
       // Homes that share a building (the same street number) sit together.
       $tiles[$u === '' ? 'none' : (int) $u][] = '<a class="home-tile" data-find="' . h(mb_strtolower($label . ' ' . implode(' ', $names))) . '" href="' . h(home_url($u)) . '"><strong>' . h($label) . '</strong><span>' . $sub . '</span></a>';
     }
-    return '<section class="admin-sec" id="homes">' . ($staff ? '<p class="hint">Gray is private: only administrators and the EACA Board see it. <span class="shared">Brighter text is what neighbors can see.</span></p>' : '')
-      . '<label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">'
+    return '<section class="admin-sec" id="homes"><label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">' . $top
+      . ($staff ? '<p class="hint">Gray is private: only administrators and the EACA Board see it. <span class="shared">Brighter text is what neighbors can see.</span></p>' : '')
       . home_sides($tiles) . '</section>'
       . '<script>document.getElementById("findHome").addEventListener("input",function(e){var q=e.target.value.trim().toLowerCase();document.querySelectorAll(".home-tile").forEach(function(t){t.hidden=t.dataset.find.indexOf(q)<0})})</script>';
   }
