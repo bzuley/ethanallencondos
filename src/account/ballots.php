@@ -205,6 +205,7 @@ if ($id !== '') {
     $html .= '<p class="soft">Closed ' . h(fmt_time($b['closed'])) . '. Ballot records are kept for at least one year, and owners may ask to inspect them (27A V.S.A. § 3-118).</p>';
   }
   $html .= '<p><a href="ballots">All ballots</a></p></section>';
+  if ($b['status'] === 'open') $html = '<p class="soft">Open until ' . h(fmt_time($b['deadline'])) . ' Eastern</p>' . $html;
   page($b['title'], $html, 200, $b['status'] === 'open' ? 'Open until ' . h(fmt_time($b['deadline'])) . ' Eastern' : 'Closed');
   exit;
 }

@@ -294,6 +294,7 @@ if ($id !== '') {
   $log = '';
   foreach ($b['log'] as $e) $log .= '<li>' . h(fmt_time($e['t'])) . ' · ' . h($e['e']) . '</li>';
   $html .= ($acts ? '<div class="acct-actions">' . $acts . '</div>' : '') . '<h2>History</h2><ul class="ballot-log">' . $log . '</ul><p><a href="ballot-admin">All ballots</a></p></section>';
+  $html = '<p class="soft">' . ucfirst($b['status']) . ($official ? '' : ' · Test') . '</p>' . $html;
   page($b['title'], $html, 200, ucfirst($b['status']) . ($official ? '' : ' · Test'));
   exit;
 }

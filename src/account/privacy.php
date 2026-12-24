@@ -24,7 +24,6 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <ul>
 <li><strong>The site administrator</strong> can see account information, all household records, ballot records, the email voter list and corrections.</li>
 <li><strong>EACA Board members</strong> can see ballot records, the email voter list, the ballot change log, every committee’s messages and documents, and survey results, which have no names.</li>
-<li><strong>EACA Board members</strong> can see the home roster: names and contact details by home, and notes marked for the board. You can hide your contact details from the board in Settings.</li>
 <li><strong>Committee members</strong> can see their committee’s messages and documents. Every signed-in member can see each committee’s name, purpose and members.</li>
 <li><strong>Other members</strong> see your first name and unit number on your posts, comments and committees, plus whatever you choose to share on the Neighbors page. They can’t see the rest of your information. Ballot results show totals, not names.</li>
 <li><strong>Owners</strong> may ask to inspect ballot records, because they are EACA records. · 27A V.S.A. § 3-118</li>
