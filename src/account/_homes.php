@@ -289,7 +289,7 @@ function requests_html($db) {
   $button = 'acct_button';
   $html = '';
   if ($pending) {
-    $html .= '<section class="admin-sec"><h2>Account requests</h2>';
+    $html .= '<section class="admin-sec" id="requests"><h2>Account requests</h2>';
     foreach ($pending as $m) {
       $same = [];
       foreach ($db['members'] as $x) {

@@ -1,6 +1,7 @@
 <?php
 // Confirms a new account request's email, then sends the request to the administrators.
 require __DIR__ . '/_lib.php';
+require_once __DIR__ . '/_push.php';
 
 $raw = (string) ($_GET['t'] ?? '');
 $m = db_update(function (&$db) use ($raw) {
@@ -17,5 +18,6 @@ if (!$m) {
   exit;
 }
 mail_admins('Member portal request: ' . $m['name'],
-  "A new member portal account was requested. The email address was confirmed.\n\nName: {$m['name']}\nHome address: {$m['address']}\nEmail: {$m['email']}\n\nApprove or decline it here:\n" . abs_url(account_url('admin')));
+  "A new member portal account was requested. The email address was confirmed.\n\nName: {$m['name']}\nHome address: {$m['address']}\nEmail: {$m['email']}\n\nApprove or decline it here:\n" . abs_url(account_url('neighbors#requests')));
+push_admins('New account request', $m['name'] . ', ' . $m['address'] . '. Tap to approve or decline.', account_url('neighbors#requests'));
 page('Email confirmed', '<p>Thank you. Your email is confirmed and your request was sent. The site administrator will check it against the list of owners. You’ll get an email once your account is ready.</p><p><a href="login">Back to sign-in</a></p>');

@@ -135,6 +135,13 @@ function push_send_one($sub, $payload, $ttl = 86400) {
   return $code;
 }
 
+// Sends to every administrator who turned on notifications on a device. A failure never stops the page.
+function push_admins($title, $body, $url) {
+  foreach (db_read()['members'] as $m) if (!empty($m['admin']) && $m['status'] === 'active') {
+    try { push_send('admin', $title, $body, $url, $m['id']); } catch (Throwable $e) {}
+  }
+}
+
 // Sends to every device of every active member who chose $cat (or to one member only).
 // Devices the push service reports as gone are removed. Returns [devices reached, members reached].
 function push_send($cat, $title, $body, $url, $onlyMember = null, $logExtra = []) {
