@@ -44,15 +44,16 @@
     pill.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px`;
   };
   if (drawer) {
+    let going = false; // a page is being opened
     const current = () => drawer.querySelector('[aria-current="page"]');
-    drawer.addEventListener("pointerover", (e) => { const el = e.pointerType === "mouse" && e.target.closest(ITEMS); if (el && el !== pillAt) glideTo(el); });
-    drawer.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") glideTo(current()); });
+    drawer.addEventListener("pointerover", (e) => { const el = !going && e.pointerType === "mouse" && e.target.closest(ITEMS); if (el && el !== pillAt) glideTo(el); });
+    drawer.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !going) glideTo(current()); });
     drawer.addEventListener("focusin", (e) => { if (e.target.matches(ITEMS) && e.target.matches(":focus-visible")) glideTo(e.target); });
     const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // The page behind the menu switches to the item the pill is on. It is a picture of that page (its HTML, no scripts);
     // the real page loads once the choice is made.
     const pages = new Map(), own = document.querySelector("main"), ownClass = document.body.className;
-    let shown = null, shownFor = "", ask = 0, ownY = 0, going = false;
+    let shown = null, shownFor = "", ask = 0, ownY = 0;
     const samePage = (href) => new URL(href).pathname === location.pathname;
     const getPage = (href) => {
       const key = href.split("#")[0];
