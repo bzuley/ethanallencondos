@@ -242,7 +242,7 @@ function unit_map() {
 function home_sides($tiles) {
   $box = function ($t) { return '<div class="bldg">' . implode('', $t) . '</div>'; };
   $out = '';
-  foreach (['South side' => [1002, 1003, 1004], 'North side' => [1110, 1111, 1112, 1113, 1114, 1115]] as $side => $numbers) {
+  foreach (['South side Ethan Allen' => [1002, 1003, 1004], 'North side Ethan Allen' => [1110, 1111, 1112, 1113, 1114, 1115]] as $side => $numbers) {
     $out .= '<div class="side"><h3>' . $side . '</h3><div class="home-tiles">' . implode('', array_map(function ($n) use ($tiles, $box) { return $box($tiles[$n]); }, $numbers)) . '</div></div>';
   }
   return $out . '<div class="home-tiles">' . $box($tiles['none']) . '</div>';
