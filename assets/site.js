@@ -611,9 +611,18 @@
       $("calMonths").innerHTML = `<div class="calm-nav"><button type="button" data-step="-1" aria-label="Previous month">←</button><button type="button" data-step="1" aria-label="Next month">→</button></div><div class="calm-track">${Array.from({ length: 12 }, (_, i) => month(i)).join("")}</div>`;
       const track = $("calMonths").querySelector(".calm-track"), [prev, next] = $("calMonths").querySelectorAll("button");
       const at = () => Math.round(track.scrollLeft / track.clientWidth);
-      const mark = () => { prev.disabled = at() <= 0; next.disabled = at() >= 11; };
+      // The strip is as tall as the month showing, so a short month leaves no gap. Between two months it blends their heights.
+      const fit = () => {
+        const x = Math.min(Math.max(track.scrollLeft / track.clientWidth, 0), 11) || 0, i = Math.floor(x);
+        const h = (n) => track.children[Math.min(n, 11)].getBoundingClientRect().height;
+        track.style.height = `${Math.ceil(h(i) + (h(i + 1) - h(i)) * (x - i))}px`;
+      };
+      const mark = () => { prev.disabled = at() <= 0; next.disabled = at() >= 11; fit(); };
       [prev, next].forEach((b) => b.addEventListener("click", () => track.scrollTo({ left: (at() + Number(b.dataset.step)) * track.clientWidth, behavior: "smooth" })));
       track.addEventListener("scroll", mark, { passive: true }); mark();
+      // Refit when the text size or screen width changes, or fonts finish loading.
+      const sized = new ResizeObserver(fit);
+      [...track.children].forEach((n) => sized.observe(n));
     }
     if ($("calendarList")) {
     const typeSel = $("calType");

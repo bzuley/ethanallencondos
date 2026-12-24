@@ -1172,7 +1172,7 @@ html[data-access=limited] .toc a[href="#recommendations"]{display:none}
 .calm-nav{display:flex;justify-content:space-between;margin-bottom:6px}
 .calm-nav button{width:48px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:1.25rem;cursor:pointer}
 .calm-nav button:disabled{opacity:.35;cursor:default}
-.calm-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.calm-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 .calm-track::-webkit-scrollbar{display:none}
 .calm .calm-month{flex:0 0 100%;min-width:0;scroll-snap-align:start;margin:0;box-sizing:border-box;animation:none}
 .calm .calm-month h2{margin:0 0 10px;text-align:center}
