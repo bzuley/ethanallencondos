@@ -227,6 +227,21 @@ function safe_next($n) {
   return ($n !== '' && strlen($n) < 300 && preg_match('#^[A-Za-z0-9._\-/?=&%+]+$#', $n) && strpos($n, '..') === false && strpos($n, '//') === false) ? $n : '';
 }
 
+// One icon for each page in the signed-in menu, used in the menu and beside the page title.
+const PAGE_ICONS = [
+  'committees' => '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14.5a5 5 0 0 1 6.5 4.8"/>',
+  'add-document' => '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
+  'neighbors' => '<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>',
+  'ballots' => '<path d="M4 21h16M6 17V9h12v8M9 9V4h6v5M10 13l1.5 1.5L14 12"/>',
+  'notifications' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  'surveys' => '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  'send-notice' => '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+];
+function page_icon($page, $size) {
+  $page = $page === 'ballot-admin' ? 'ballots' : $page;
+  return isset(PAGE_ICONS[$page]) ? '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . PAGE_ICONS[$page] . '</svg>' : '';
+}
+
 // $heading: optional HTML for the h1 (e.g. a two-tone title with <em>), otherwise the escaped title.
 // $photo false: a working screen with a small title and no picture, so the content shows at once.
 function page($title, $content, $status = 200, $lede = '', $heading = null, $photo = true) {
@@ -235,7 +250,7 @@ function page($title, $content, $status = 200, $lede = '', $heading = null, $pho
   // Signed-in members get the same menu as the portal. Sign-in pages have none.
   $member = current_member();
   // Signed-in pages, and working screens ($photo false), have a small title and no photo header.
-  $band = $member || !$photo ? '<h1 class="work-title">' . h($title) . '</h1>'
+  $band = $member || !$photo ? '<h1 class="work-title">' . page_icon(basename($_SERVER['SCRIPT_FILENAME'] ?? '', '.php'), 24) . '<span>' . h($title) . '</span></h1>'
     : '<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/chickadees-snow-800.webp"><img src="../assets/img/chickadees-snow-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text"><h1>' . ($heading ?? h($title)) . '</h1>' . ($lede ? '<p class="lede">' . $lede . '</p>' : '') . '</div></header>';
   $shell = file_get_contents(__DIR__ . ($member && is_file(__DIR__ . '/_shell-member.html') ? '/_shell-member.html' : '/_shell.html'));
   if ($member) $shell = preg_replace('#<a class="nav-signout".*?</a>#s', '', str_replace('<!--account-->', account_panel($member), $shell));
@@ -252,19 +267,17 @@ function account_panel($member) {
   $lim = is_limited($member);
   $showCom = $board;
   if (!$showCom && !$lim) foreach (com_read()['committees'] as $c) if (com_member($c, $member)) { $showCom = true; break; }
-  $item = function ($page, $label, $icon) {
-    return '<a class="acct-item" href="' . h(account_url($page)) . '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . $icon . '</svg>' . $label . '</a>';
-  };
+  $item = function ($page, $label) { return '<a class="acct-item" href="' . h(account_url($page)) . '">' . page_icon($page, 18) . $label . '</a>'; };
   $admin = !empty($member['admin']);
-  $committees = $item('committees', 'Committees', '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14.5a5 5 0 0 1 6.5 4.8"/>');
-  $addDoc = $item('add-document', 'Add a document', '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>');
+  $committees = $item('committees', 'Committees');
+  $addDoc = $item('add-document', 'Add a document');
   // Everyone’s links, then the Board’s, then the administrator’s. Sign out is always last.
-  $mine = ($lim ? '' : $item('neighbors', 'Neighbors', '<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>'))
-    . $item('ballots', 'Ballots', '<path d="M4 21h16M6 17V9h12v8M9 9V4h6v5M10 13l1.5 1.5L14 12"/>')
+  $mine = ($lim ? '' : $item('neighbors', 'Neighbors'))
+    . $item('ballots', 'Ballots')
     . ($showCom && !$board ? $committees : '')
-    . $item('notifications', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
-  $forBoard = $board ? $committees . $item('surveys', 'Surveys', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>') . $addDoc : '';
-  $forAdmin = $admin ? $item('send-notice', 'Send a notice', '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>') . ($board || $lim ? '' : $addDoc) : '';
+    . $item('notifications', 'Settings');
+  $forBoard = $board ? $committees . $item('surveys', 'Surveys') . $addDoc : '';
+  $forAdmin = $admin ? $item('send-notice', 'Send a notice') . ($board || $lim ? '' : $addDoc) : '';
   return '<div class="drawer-foot account-panel"><p class="acct-who">Signed in as <strong>' . h(display_name($member)) . '</strong></p>' . $mine
     . ($forBoard ? '<p class="acct-who">EACA Board</p>' . $forBoard : '')
     . ($forAdmin ? '<p class="acct-who">Administrator</p>' . $forAdmin : '')
