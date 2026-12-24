@@ -55,7 +55,12 @@ img,svg{max-width:100%}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unit-map img{filter:brightness(.68) saturate(.85)}}
 :root[data-theme=dark] .unit-map img{filter:brightness(.68) saturate(.85)}
 /* Signed-in page titles: plain, with the usual divider under them across the page. */
-.work-title{display:flex;align-items:center;gap:10px;margin:0 calc(50% - 50vw) 20px;padding:14px max(clamp(16px,3vw,24px),calc(50vw - var(--max)/2 + clamp(16px,3vw,24px)));border-bottom:1px solid var(--line);font-size:clamp(1.5rem,5vw,2rem)}.work-title svg{flex:none}.work-title::before{display:none}
+/* The icon and title line up with the menu button and site name in the app bar above, so the columns match .appbar and .icon-btn. */
+main:has(>.work-title){max-width:none;padding-left:0;padding-right:0}
+.work-title+.account-body{max-width:var(--max);margin:0 auto;padding:0 clamp(16px,3vw,24px)}
+.work-title{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;column-gap:10px;margin:0 0 20px;padding:14px clamp(12px,3vw,24px);border-bottom:1px solid var(--line);font-size:clamp(1.5rem,5vw,2rem)}
+.work-title svg{justify-self:center}.work-title span{grid-column:2}@media (max-width:480px){.work-title{column-gap:6px}}
+.work-title::before{display:none}
 /* Section headings match the "South side" headings on Neighbors, so only the page title is in the serif font. */
 .work-title+.account-body h2{font-family:inherit;font-size:1.375rem;font-weight:700;line-height:1.12;letter-spacing:-.02em}
 /* The first section sits close under the title. */
