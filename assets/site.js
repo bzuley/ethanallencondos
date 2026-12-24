@@ -58,9 +58,64 @@
       e.preventDefault();
       setTimeout(() => { location.href = el.href; }, 240);
     });
+    // Press and slide: the pill follows the finger, and letting go opens the item it is on. A drag starts at once on the
+    // pill, or after a short hold on any other item, so ordinary swipes still scroll the menu. Sign out is never a target.
+    let press = null;
+    const targets = () => [...drawer.querySelectorAll(ITEMS)].filter((n) => !n.matches(".signout") && n.offsetHeight && !(n.closest("details:not([open])") && !n.matches("summary")));
+    const slide = () => {
+      if (!press?.on) return;
+      const d = drawer.getBoundingClientRect(), all = targets();
+      const edge = press.y < d.top + 56 ? -6 : press.y > innerHeight - 56 ? 6 : 0;
+      if (edge) drawer.scrollTop += edge;
+      const mid = (n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2; };
+      const near = all.reduce((a, n) => Math.abs(mid(n) - press.y) < Math.abs(mid(a) - press.y) ? n : a);
+      const [x, , w, h] = spot(near).split(","), y = Math.min(Math.max(press.y, mid(all[0])), mid(all[all.length - 1])) - d.top + drawer.scrollTop - h / 2;
+      pillAt = near;
+      pillPos = spot(near);
+      pill.className = "nav-glide on held";
+      pill.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px`;
+      press.frame = requestAnimationFrame(slide);
+    };
+    const hold = () => { if (press && !press.on) { press.on = true; slide(); } };
+    const letGo = (open) => {
+      const p = press;
+      press = null;
+      if (!p) return;
+      clearTimeout(p.timer);
+      if (!p.on) return;
+      cancelAnimationFrame(p.frame);
+      const el = open ? pillAt : p.rest;
+      glideTo(el);
+      // Letting go where the pill was resting changes nothing.
+      if (open && el !== p.rest) setTimeout(() => el.click(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200);
+    };
+    drawer.addEventListener("touchstart", (e) => {
+      const el = e.touches.length === 1 && e.target.closest(ITEMS);
+      if (press) letGo(false);
+      if (!el || el.matches(".signout")) return;
+      const t = e.touches[0];
+      press = { rest: pillAt, onPill: el === pillAt, x0: t.clientX, y0: t.clientY, y: t.clientY, on: false };
+      if (!press.onPill) press.timer = setTimeout(hold, 220);
+    }, { passive: true });
+    drawer.addEventListener("touchmove", (e) => {
+      if (!press) return;
+      const t = e.touches[0];
+      press.y = t.clientY;
+      press.out = t.clientX > drawer.getBoundingClientRect().right + 24;
+      if (!press.on) {
+        if (Math.hypot(t.clientX - press.x0, t.clientY - press.y0) < 6) return;
+        if (!press.onPill) { letGo(false); return; }
+        hold();
+      }
+      e.preventDefault();
+    }, { passive: false });
+    // Sliding off the menu before letting go cancels.
+    drawer.addEventListener("touchend", (e) => { if (press?.on) e.preventDefault(); letGo(!press?.out); });
+    drawer.addEventListener("touchcancel", () => letGo(false));
+    drawer.addEventListener("contextmenu", (e) => { if (press) e.preventDefault(); });
     // Opening a topic or changing the text size moves items, so the pill follows its item.
     const follow = new ResizeObserver(() => {
-      if (!pillAt || !document.body.classList.contains("menu-open")) return;
+      if (!pillAt || press?.on || !document.body.classList.contains("menu-open")) return;
       const shut = pillAt.closest("details:not([open])") && !pillAt.matches("summary");
       if (shut || spot(pillAt) !== pillPos) glideTo(pillAt, false);
     });
