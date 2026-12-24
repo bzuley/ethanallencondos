@@ -233,7 +233,9 @@ function home_people($db, $u) {
   return $out;
 }
 
-const PRIVATE_TAG = '<b class="tag">Private</b>';
+// A closed eye is private; an open eye is something neighbors can see.
+const EYE_CLOSED = '<svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Private" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Private</title><path d="M2 9c2.5 4 6 6 10 6s7.5-2 10-6M5 13l-2 3M12 15v3.5M19 13l2 3"/></svg>';
+const EYE_OPEN = '<svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="Neighbors can see" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Neighbors can see</title><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 
 // Has this member chosen to show neighbors this value?
 function is_shared($m, $field, $value = '') {
@@ -267,8 +269,8 @@ function person_row($u, $x) {
   $email = (string) ($x['m']['email'] ?? '') ?: (string) ($x['p']['email'] ?? '');
   $m = $x['m'];
   $lines = '';
-  foreach (['phone' => $phone, 'email' => $email] as $field => $v) if ($v !== '') $lines .= '<small>' . h($v) . ' ' . (is_shared($m, $field, $v) ? '' : PRIVATE_TAG) . '</small>';
-  return '<a class="person-row" href="' . h(home_url($u, $x['key'])) . '"><span><strong>' . h($x['name']) . '</strong>' . (is_shared($m, 'name') ? '' : '<small>' . PRIVATE_TAG . '</small>') . ($lines ?: '<small>No contact details</small>') . '</span><span aria-hidden="true">›</span></a>';
+  foreach (['phone' => $phone, 'email' => $email] as $field => $v) if ($v !== '') $lines .= '<small>' . h($v) . ' ' . (is_shared($m, $field, $v) ? EYE_OPEN : EYE_CLOSED) . '</small>';
+  return '<a class="person-row" href="' . h(home_url($u, $x['key'])) . '"><span><strong>' . h($x['name']) . ' ' . (is_shared($m, 'name') ? EYE_OPEN : EYE_CLOSED) . '</strong>' . ($lines ?: '<small>No contact details</small>') . '</span><span aria-hidden="true">›</span></a>';
 }
 
 // What this home’s members chose to share.
@@ -314,7 +316,7 @@ function homes_html($db, $me) {
       if ($staff) {
         foreach (home_people($db, $u) as $x) if (!$x['left']) { if (is_shared($x['m'], 'name')) $open[] = $x['name']; else $closed[] = $x['name']; }
         $names = array_merge($open, $closed);
-        $sub = $u === '' ? count($names) . ' people' : (!$names ? 'Nobody on record' : h(implode(', ', $open)) . ($open && $closed ? ' · ' : '') . ($closed ? h(implode(', ', $closed)) . ' ' . PRIVATE_TAG : ''));
+        $sub = $u === '' ? count($names) . ' people' : (!$names ? 'Nobody on record' : ($open ? h(implode(', ', $open)) . ' ' . EYE_OPEN : '') . ($open && $closed ? ' · ' : '') . ($closed ? h(implode(', ', $closed)) . ' ' . EYE_CLOSED : ''));
       } else {
         $shared = shared_at($db, $u);
         $names = array_values(array_filter(array_map(function ($x) { return $x['name']; }, $shared)));
@@ -323,7 +325,7 @@ function homes_html($db, $me) {
       // Homes that share a building (the same street number) sit together.
       $tiles[$u === '' ? 'none' : (int) $u][] = '<a class="home-tile" data-find="' . h(mb_strtolower($label . ' ' . implode(' ', $names))) . '" href="' . h(home_url($u)) . '"><strong>' . h($label) . '</strong><span>' . $sub . '</span></a>';
     }
-    return '<section class="admin-sec" id="homes">' . ($staff ? '<p class="hint">' . PRIVATE_TAG . ' Only administrators and the EACA Board see these.</p>' : '')
+    return '<section class="admin-sec" id="homes">' . ($staff ? '<p class="hint">' . EYE_CLOSED . ' Private: only administrators and the EACA Board. ' . EYE_OPEN . ' Neighbors can see.</p>' : '')
       . '<label class="sr" for="findHome">Find a person or home</label><input id="findHome" class="find-home" type="search" placeholder="Find a person or home">'
       . home_sides($tiles) . '</section>'
       . '<script>document.getElementById("findHome").addEventListener("input",function(e){var q=e.target.value.trim().toLowerCase();document.querySelectorAll(".home-tile").forEach(function(t){t.hidden=t.dataset.find.indexOf(q)<0})})</script>';
@@ -348,7 +350,7 @@ function homes_html($db, $me) {
     $m = $x['m'] ?? null;
     $p = $x['p'] ?? ['unit' => $u, 'name' => $m['name'] ?? '', 'email' => $m['email'] ?? '', 'phone' => $m['phone'] ?? '', 'note' => ''];
     $gone = $x && $x['left'];
-    $out = '<section class="admin-sec">' . back_link(home_url($u), $title) . '<h2>' . h($x['name'] ?? 'Add a person') . ' ' . PRIVATE_TAG . '</h2><p class="hint">Only administrators and the EACA Board see this form.' . ($m !== null && !empty($m['share']) ? ' Neighbors see their ' . h(implode(', ', (array) $m['share'])) . ', which they chose to share.' : ' Neighbors see nothing from it.') . '</p><form class="form-card person-form" method="post" action="neighbors">' . csrf_field()
+    $out = '<section class="admin-sec">' . back_link(home_url($u), $title) . '<h2>' . h($x['name'] ?? 'Add a person') . ' ' . EYE_CLOSED . '</h2><p class="hint">Only administrators and the EACA Board see this form.' . ($m !== null && !empty($m['share']) ? ' Neighbors see their ' . h(implode(', ', (array) $m['share'])) . ', which they chose to share.' : ' Neighbors see nothing from it.') . '</p><form class="form-card person-form" method="post" action="neighbors">' . csrf_field()
       . '<input type="hidden" name="action" value="person"><input type="hidden" name="pid" value="' . h($p['id'] ?? '') . '"><input type="hidden" name="account" value="' . h($m['id'] ?? '') . '">' . person_fields($p);
     // Someone who signs in moves out with the button under Sign-in, which also closes the account.
     if ($m === null && $who !== 'new') $out .= '<input type="hidden" name="has_gone" value="1"><label class="check"><input type="checkbox" name="gone" value="1"' . ($gone ? ' checked' : '') . '> No longer lives here</label><label>Moved out on <span class="opt">(optional)</span><input type="date" name="left" value="' . h($p['left'] ?? '') . '"></label>';
@@ -381,10 +383,10 @@ function homes_html($db, $me) {
   $family = array_filter($notes, function ($n) use ($now) { return family_note($n, $now); });
   $former = array_filter($notes, function ($n) use ($now, $before) { return family_note($n, $before) && !family_note($n, $now); });
   $house = array_filter($notes, function ($n) use ($u) { return house_note($n, $u); });
-  if ($past) $out .= '<details><summary>Past residents (' . count($past) . ') ' . PRIVATE_TAG . '</summary>' . implode('', array_map(function ($x) use ($u) { return person_row($u, $x); }, $past)) . $show($former) . '</details>';
+  if ($past) $out .= '<details><summary>Past residents (' . count($past) . ') ' . EYE_CLOSED . '</summary>' . implode('', array_map(function ($x) use ($u) { return person_row($u, $x); }, $past)) . $show($former) . '</details>';
   $out .= '</section>';
-  if ($family) $out .= '<section class="admin-sec"><h2>Family notes ' . PRIVATE_TAG . '</h2><p class="hint">These move with the family.</p>' . $show($family) . '</section>';
-  if ($house) $out .= '<section class="admin-sec"><h2>House notes ' . PRIVATE_TAG . '</h2><p class="hint">These stay with the address.</p>' . $show($house) . '</section>';
+  if ($family) $out .= '<section class="admin-sec"><h2>Family notes ' . EYE_CLOSED . '</h2><p class="hint">These move with the family.</p>' . $show($family) . '</section>';
+  if ($house) $out .= '<section class="admin-sec"><h2>House notes ' . EYE_CLOSED . '</h2><p class="hint">These stay with the address.</p>' . $show($house) . '</section>';
   $kinds = '';
   foreach (NOTE_KINDS as $k) $kinds .= '<option>' . h($k) . '</option>';
   $out .= '<section class="admin-sec"><h2>Add a note</h2><form class="form-card person-form" method="post" action="neighbors">' . csrf_field() . '<input type="hidden" name="action" value="home-note"><input type="hidden" name="unit" value="' . $u . '">' . about_field($now && $u !== '') . '<label>New note<textarea name="text" rows="3" maxlength="4000" required></textarea></label><label>Kind<select name="kind">' . $kinds . '</select></label><button type="submit" class="btn">Save note</button></form></section>';
