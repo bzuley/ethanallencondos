@@ -1,5 +1,5 @@
 <?php
-// Administrator page: approve or decline account requests, add owners, manage members.
+// Administrator page: account and document requests, and the actions on sign-in accounts.
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
 require_once __DIR__ . '/_push.php';
@@ -17,11 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
   $action = (string) ($_POST['action'] ?? '');
   $id = (string) ($_POST['id'] ?? '');
-  $home = homes_action($action);
-  if ($home !== null) {
-    flash($home);
-    redirect(account_url('admin') . home_anchor());
-  }
   $result = db_update(function (&$db) use ($action, $id, $me) {
     if ($action === 'add') {
       $name = clean($_POST['name'] ?? '', 40);
@@ -112,36 +107,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     return 'Unknown action.';
   });
   flash($result);
-  redirect(account_url('admin') . (isset($_POST['unit']) || isset($_POST['back']) ? home_anchor() : ''));
+  redirect(account_url(isset($_POST['unit']) || isset($_POST['back']) ? 'neighbors' . home_anchor() : 'admin'));
 }
+
+// Household screens live on the Neighbors page.
+if (isset($_GET['home'])) redirect(account_url('neighbors') . '?home=' . (in_array($_GET['home'], UNITS, true) ? $_GET['home'] : 'none'));
 
 $db = db_read();
 $pending = array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; });
 
-$button = function ($action, $id, $label, $class = '', $confirm = '') {
-  return '<form method="post" action="admin"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field()
-    . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="id" value="' . h($id) . '">'
-    . '<button type="submit" class="mini ' . $class . '">' . $label . '</button></form>';
-};
-
+$button = 'acct_button';
 $html = flash();
-
-// The sign-in details and controls for one account, shown inside its home.
-$account = function ($m, $name, $contact) use ($button, $me) {
-  $tags = '<span class="tag">Signs in as ' . h(username($m)) . '</span>' . ($m['status'] === 'invited' ? '<span class="tag wait">Invited, no password yet</span>' : '') . (!empty($m['admin']) ? '<span class="tag">Administrator</span>' : '') . (!empty($m['board']) ? '<span class="tag">EACA Board</span>' : '') . (!empty($m['limited']) ? '<span class="tag">Restricted owner</span>' : '') . (!empty($m['ebal']) ? '<span class="tag">Ballots by ' . (($m['ballot_via'] ?? '') === 'email' ? 'email' : 'app notification') . '</span>' : '');
-  $acts = ($m['status'] === 'invited' ? $button('resend', $m['id'], 'Resend invitation') : '')
-    . $button('board', $m['id'], empty($m['board']) ? 'Mark as EACA Board' : 'Unmark EACA Board')
-    . $button('limited', $m['id'], empty($m['limited']) ? 'Make restricted owner' : 'Remove restriction')
-    . $button('admin', $m['id'], empty($m['admin']) ? 'Make administrator' : 'Remove administrator')
-    . ($m['id'] === $me['id'] ? '' : (empty($m['unit']) ? '' : $button('moveout', $m['id'], 'Moved out', '', $m['name'] . ' moved out? Their sign-in closes and they stay in this home’s history.')) . $button('remove', $m['id'], 'Remove account', 'danger', 'Remove ' . $m['name'] . '’s account? Nothing is added to the home’s history.'));
-  $back = '<input type="hidden" name="back" value="' . h($m['unit'] ?? '') . '">';
-  return '<span class="tags">' . $tags . '</span><div class="acct-actions">' . str_replace('</form>', $back . '</form>', $acts) . '</div>';
-};
-
-if (isset($_GET['home'])) {
-  page('Manage homes', $html . homes_html($db, $account), 200, '', null, false);
-  exit;
-}
 
 if ($pending) {
   $html .= '<section class="admin-sec"><h2>Account requests</h2>';
@@ -172,10 +148,7 @@ if ($reqs) {
   $html .= '</section>';
 }
 
-$html .= homes_html($db, $account);
-
-$html .= '<p class="soft">Members choose what neighbors see on their own Neighbors page. When someone leaves, use Moved out.</p>';
-
+if (!$pending && !$reqs) $html .= '<p class="hint">No requests waiting.</p>';
+$html .= '<p><a class="panel-link" href="neighbors">Households <span aria-hidden="true">→</span></a></p>';
 $html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
-$html .= unit_map();
-page('Manage homes', $html, 200, '', null, false);
+page('Accounts', $html, 200);
