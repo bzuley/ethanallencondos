@@ -54,8 +54,8 @@ img,svg{max-width:100%}
 .unit-map{grid-column:1/-1;margin:24px auto;max-width:440px}.unit-map img{display:block;width:100%;height:auto;border-radius:18px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unit-map img{filter:brightness(.68) saturate(.85)}}
 :root[data-theme=dark] .unit-map img{filter:brightness(.68) saturate(.85)}
-/* Signed-in page titles: plain, with a thin gradient line under them across the page. */
-.work-title{display:flex;align-items:center;gap:10px;margin:0 calc(50% - 50vw) 20px;padding:14px max(clamp(16px,3vw,24px),calc(50vw - var(--max)/2 + clamp(16px,3vw,24px)));background:linear-gradient(90deg,#1f6f5c 0%,#2c4f86 60%,#5a4479 100%) bottom/100% 2px no-repeat;font-size:clamp(1.5rem,5vw,2rem)}.work-title svg{flex:none}.work-title::before{display:none}
+/* Signed-in page titles: plain, with a fine line under them that fades from green to the usual divider. */
+.work-title{display:flex;align-items:center;gap:10px;margin:0 calc(50% - 50vw) 20px;padding:14px max(clamp(16px,3vw,24px),calc(50vw - var(--max)/2 + clamp(16px,3vw,24px)));background:linear-gradient(90deg,#1f6f5c 0%,var(--line) 70%) bottom/100% 1px no-repeat;font-size:clamp(1.5rem,5vw,2rem)}.work-title svg{flex:none}.work-title::before{display:none}
 /* The first section sits close under the title. */
 .work-title+.account-body>:is(section:first-child,.form-msg+section,[hidden]+section),.work-title+.account-body>div:first-child>section:first-child{margin-top:0}
 .home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:14px;margin:12px 0}
