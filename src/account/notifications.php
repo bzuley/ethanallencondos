@@ -175,4 +175,5 @@ $html = flash() . '<div id="phoneOnly" hidden><section class="admin-sec"><h2>Pho
 })();
 </script>';
 
+if (!empty($me['admin'])) $html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
 page('Settings', $html, 200, 'Your password and notifications on your phone.');

@@ -134,7 +134,7 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaItems = [], recsPending, surveys = [], committees = [], adminTodo = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaItems = [], recsPending, surveys = [], committees = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
     const documents = listed.concat(added);
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
     let seen = [];
@@ -150,7 +150,6 @@
       ["Surveys", surveys.map((x) => [x.url, esc(x.title), `Closes ${esc(x.deadline)}. Answers are counted without names.`])],
       ["Messages", committees.map((c) => [c.url, esc(c.name), `${c.n} new message${c.n === 1 ? "" : "s"}`, null, c.n])],
       ["New documents", newDocs.map((d) => [esc(d.file), esc(d.title), esc(d.category) + (d.date ? " · " + esc(new Date(d.date + (d.date.length === 7 ? "-01" : "") + "T12:00").toLocaleDateString("en-US", d.date.length === 7 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" })) : ""), null, 1, "doc:" + d.file])],
-      ["Admin to do", adminTodo.map((x) => ["../account/admin-todo", esc(x.type), esc(x.note)])],
       ["EACA Board review", agendaItems.map((x) => ["issues?show=agenda", esc(x.title), "Agenda item · " + esc(x.note)])],
       ["Approvals", recsPending > 0 ? [["directory#recommendations", "Recommendations", "Waiting for your approval", null, recsPending]] : []],
       ["Account setup", [
