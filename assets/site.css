@@ -54,9 +54,9 @@ img,svg{max-width:100%}
 .unit-map{grid-column:1/-1;margin:24px auto;max-width:440px}.unit-map img{display:block;width:100%;height:auto;border-radius:18px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .unit-map img{filter:brightness(.68) saturate(.85)}}
 :root[data-theme=dark] .unit-map img{filter:brightness(.68) saturate(.85)}
-/* Signed-in page titles: a full-width bar under the nav, with its own gradient. */
-.work-title{margin:0 calc(50% - 50vw) 20px;padding:14px max(clamp(16px,3vw,24px),calc(50vw - var(--max)/2 + clamp(16px,3vw,24px)));background:linear-gradient(90deg,#123d30 0%,#1c5a58 38%,#2b4a7a 72%,#4d3a68 100%);color:#fff;font-size:clamp(1.5rem,5vw,2rem)}.work-title::before{display:none}
-/* The first section sits close under the bar. */
+/* Signed-in page titles: plain, with a thin gradient line under them across the page. */
+.work-title{margin:0 calc(50% - 50vw) 20px;padding:14px max(clamp(16px,3vw,24px),calc(50vw - var(--max)/2 + clamp(16px,3vw,24px)));background:linear-gradient(90deg,#1f6f5c 0%,#2c4f86 60%,#5a4479 100%) bottom/100% 2px no-repeat;font-size:clamp(1.5rem,5vw,2rem)}.work-title::before{display:none}
+/* The first section sits close under the title. */
 .work-title+.account-body>:is(section:first-child,.form-msg+section,[hidden]+section),.work-title+.account-body>div:first-child>section:first-child{margin-top:0}
 .home-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:14px;margin:12px 0}
 .bldg{padding:4px 18px;border:1px solid var(--line);border-radius:24px;background:var(--panel)}.bldg:not(:has(.home-tile:not([hidden]))){display:none}
