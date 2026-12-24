@@ -267,7 +267,9 @@ function account_panel($member) {
   $lim = is_limited($member);
   $showCom = $board;
   if (!$showCom && !$lim) foreach (com_read()['committees'] as $c) if (com_member($c, $member)) { $showCom = true; break; }
-  $item = function ($page, $label) { return '<a class="acct-item" href="' . h(account_url($page)) . '">' . page_icon($page, 18) . $label . '</a>'; };
+  $here = basename($_SERVER['SCRIPT_FILENAME'] ?? '', '.php');
+  $here = $here === 'ballot-admin' ? 'ballots' : $here;
+  $item = function ($page, $label) use ($here) { return '<a class="acct-item" href="' . h(account_url($page)) . '"' . ($page === $here ? ' aria-current="page"' : '') . '>' . page_icon($page, 18) . $label . '</a>'; };
   $admin = !empty($member['admin']);
   $committees = $item('committees', 'Committees');
   $addDoc = $item('add-document', 'Add a document');

@@ -22,12 +22,58 @@
   // Slide-out menu (drawer) from the left.
   const btn = $("menuBtn"), drawer = $("drawer"), scrim = $("scrim");
   if (drawer) drawer.inert = true;
+  // The menu's selector is one pill that glides between items. It rests on the current page.
+  const pill = document.createElement("span"), ITEMS = "#siteNav a, #siteNav summary, .acct-item";
+  let pillAt = null, pillPos = "";
+  pill.className = "nav-glide";
+  drawer?.append(pill);
+  const spot = (el) => {
+    const r = el.getBoundingClientRect(), d = drawer.getBoundingClientRect();
+    return [r.left - d.left, r.top - d.top + drawer.scrollTop, r.width, r.height].map(Math.round).join();
+  };
+  const glideTo = (el, move = true) => {
+    // A page inside a closed topic is shown by its topic.
+    const topic = el?.closest("details:not([open])");
+    if (topic) el = topic.querySelector("summary");
+    pillAt = el || null;
+    pill.classList.toggle("move", move && pill.classList.contains("on"));
+    pill.classList.toggle("on", !!el);
+    if (!el) { pillPos = ""; return; }
+    pillPos = spot(el);
+    const [x, y, w, h] = pillPos.split(",");
+    pill.style.cssText = `transform:translate(${x}px,${y}px);width:${w}px;height:${h}px`;
+  };
+  if (drawer) {
+    const current = () => drawer.querySelector('[aria-current="page"]');
+    drawer.addEventListener("pointerover", (e) => { const el = e.pointerType === "mouse" && e.target.closest(ITEMS); if (el && el !== pillAt) glideTo(el); });
+    drawer.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") glideTo(current()); });
+    drawer.addEventListener("focusin", (e) => { if (e.target.matches(ITEMS) && e.target.matches(":focus-visible")) glideTo(e.target); });
+    drawer.addEventListener("click", (e) => {
+      const el = e.target.closest(ITEMS);
+      if (!el) return;
+      const gliding = el !== pillAt;
+      glideTo(el);
+      // Let the pill arrive before a tapped link opens. Links that open elsewhere, and reduced motion, go at once.
+      if (!gliding || !el.href || el.target || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      setTimeout(() => { location.href = el.href; }, 240);
+    });
+    // Opening a topic or changing the text size moves items, so the pill follows its item.
+    const follow = new ResizeObserver(() => {
+      if (!pillAt || !document.body.classList.contains("menu-open")) return;
+      const shut = pillAt.closest("details:not([open])") && !pillAt.matches("summary");
+      if (shut || spot(pillAt) !== pillPos) glideTo(pillAt, false);
+    });
+    drawer.querySelectorAll("#siteNav, .account-panel").forEach((n) => follow.observe(n));
+    // Coming back with the Back button returns the pill to this page's item.
+    addEventListener("pageshow", (e) => { if (e.persisted) glideTo(current(), false); });
+  }
   const setMenu = (open) => {
     document.body.classList.toggle("menu-open", open);
     drawer.inert = !open;
     drawer.setAttribute("aria-hidden", String(!open));
     btn.setAttribute("aria-expanded", String(open));
-    if (open) (drawer.querySelector('[aria-current="page"]') || drawer.querySelector("a")).focus({ preventScroll: true });
+    if (open) { const cur = drawer.querySelector('[aria-current="page"]'); (cur || drawer.querySelector("a")).focus({ preventScroll: true }); cur?.scrollIntoView({ block: "nearest", behavior: "instant" }); glideTo(cur, false); }
     else btn.focus({ preventScroll: true });
   };
   btn?.addEventListener("click", () => setMenu(true));

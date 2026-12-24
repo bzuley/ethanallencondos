@@ -124,10 +124,14 @@ body.menu-open{overflow:hidden}
 .drawer .search:focus-within{border-color:rgba(255,255,255,.35)}
 #siteNav{display:flex;flex-direction:column;gap:2px}
 #siteNav a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:12px;text-decoration:none;font-size:0.9375rem;font-weight:550;color:rgba(230,238,233,.88)}
-#siteNav a:hover{background:rgba(255,255,255,.08);color:#fff}
-#siteNav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+#siteNav a:hover,#siteNav a[aria-current=page]{color:#fff}
+/* The menu's selector: one glassy pill that glides to the item you point at or tap (placed by site.js). */
+.nav-glide{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:linear-gradient(100deg,rgba(63,158,128,.5) 0%,rgba(72,112,176,.32) 60%,rgba(255,255,255,.1) 100%);border:1px solid rgba(255,255,255,.14);pointer-events:none;opacity:0}
+.drawer{-webkit-tap-highlight-color:transparent}
+.nav-glide.on{opacity:1}
+.nav-glide.move{transition:transform .42s cubic-bezier(.3,1.3,.5,1),width .3s ease,height .3s ease,opacity .2s}
 .nav-label{margin:14px 12px 4px;font-size:0.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(230,238,233,.5)}
-.drawer-foot{margin:auto 0 0;padding:14px 12px 6px;font-size:0.8125rem;line-height:1.5;color:rgba(230,238,233,.6);border-top:1px solid rgba(255,255,255,.08)}
+.drawer-foot{margin:auto 0 0;padding:14px 12px 6px;font-size:0.8125rem;line-height:1.5;color:rgba(230,238,233,.75);border-top:1px solid rgba(255,255,255,.08)}
 .drawer-foot a{color:#fff}
 
 /* Display preferences (text size, theme) */
@@ -776,9 +780,8 @@ body{font-weight:500}
 #contacts a[href^="mailto:"],#site a[href^="mailto:"]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22m3%207%209%206%209-6%22/%3E%3C/svg%3E")}
 #contacts a[target]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M3%2012h18M12%203a14%2014%200%200%201%200%2018M12%203a14%2014%200%200%200%200%2018%22/%3E%3C/svg%3E")}
 
-.account-panel .acct-who{margin:0 0 8px;padding:0 4px}
+.account-panel .acct-who{margin:0 0 8px;padding:0 4px}.account-panel .acct-item+.acct-who{margin-top:16px}
 .account-panel .acct-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:12px;font:inherit;font-size:1rem;color:#fff;text-decoration:none;background:none;border:0;cursor:pointer;text-align:left;min-height:0}
-.account-panel .acct-item:hover{background:rgba(255,255,255,.08)}
 .account-panel .acct-item svg{flex:none;opacity:.8}
 .account-panel form{margin:0}
 
@@ -787,7 +790,8 @@ body{font-weight:500}
 .issue-body p:last-child{margin-bottom:0}
 .read-more{display:block;margin:2px 0 6px;font-weight:700;color:inherit}
 .read-more[hidden]{display:none}
-.drawer{background:linear-gradient(170deg,rgba(11,21,17,.84) 0%,rgba(16,42,31,.84) 45%,rgba(26,36,68,.84) 100%);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+/* The menu fades from nearly solid on the left to see-through on the right. The page behind is dimmed so the text stays readable. */
+.drawer{background:linear-gradient(110deg,rgba(11,21,17,.86) 0%,rgba(16,42,31,.74) 50%,rgba(26,36,68,.6) 100%);-webkit-backdrop-filter:blur(20px) saturate(1.5) brightness(.8);backdrop-filter:blur(20px) saturate(1.5) brightness(.8)}
 .photo-panel{position:relative;isolation:isolate;overflow:hidden;margin:clamp(28px,4vw,44px) 0;padding:clamp(40px,8vw,88px) clamp(22px,4vw,44px);border-radius:24px;color:#fff;background:#1a2a1f var(--photo) center/cover no-repeat;box-shadow:0 30px 60px -30px rgba(15,26,20,.55)}
 .photo-panel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,20,12,.78) 0%,rgba(8,20,12,.45) 55%,rgba(8,20,12,.1) 100%)}
 .photo-panel h2{color:#fff;margin-top:0}
@@ -1105,7 +1109,6 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 /* Menu: the same five topics, each opening to show its pages */
 #siteNav summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:12px;font-weight:650;color:rgba(230,238,233,.95);cursor:pointer;list-style:none}
 #siteNav summary::-webkit-details-marker{display:none}
-#siteNav summary:hover{background:rgba(255,255,255,.08)}
 #siteNav summary svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #siteNav summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);opacity:.6}
 #siteNav details[open] summary::after{transform:rotate(225deg)}
