@@ -283,6 +283,42 @@ function shared_at($db, $u) {
   return $out;
 }
 
+// Account and document requests waiting for the administrator. Empty when there are none.
+function requests_html($db) {
+  $pending = array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; });
+  $button = 'acct_button';
+  $html = '';
+  if ($pending) {
+    $html .= '<section class="admin-sec"><h2>Account requests</h2>';
+    foreach ($pending as $m) {
+      $same = [];
+      foreach ($db['members'] as $x) {
+        if ($x['id'] === $m['id'] || $x['status'] === 'unverified') continue;
+        if ($x['email'] === $m['email']) $same['email'] = 'Same email as ' . display_name($x);
+        if (($x['unit'] ?? $x['req_unit'] ?? '') === ($m['req_unit'] ?? '') && strcasecmp(explode(' ', trim($x['name']))[0], explode(' ', trim($m['name']))[0]) === 0) $same['name'] = 'Same name and home as another account';
+      }
+      $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . '</strong><span>' . h($m['address']) . '</span><span>' . h($m['email']) . '</span>'
+        . implode('', array_map(function ($t) { return '<span class="tag wait">' . h($t) . '</span>'; }, $same))
+        . ($m['note'] ? '<span class="note">“' . h($m['note']) . '”</span>' : '') . '<span class="when">Requested ' . h(date('M j, Y', strtotime($m['created']))) . '</span></div>'
+        . '<div class="acct-actions">' . $button('approve', $m['id'], 'Approve', 'primary') . $button('decline', $m['id'], 'Decline', '', 'Decline this request? No email is sent.') . '</div></div>';
+    }
+    $html .= '</section>';
+  }
+
+  $reqs = $db['doc_requests'] ?? [];
+  if ($reqs) {
+    $html .= '<section class="admin-sec" id="doc-requests"><h2>Document requests <span class="count">' . count($reqs) . '</span></h2>';
+    foreach ($reqs as $r) {
+      $j = find_member($db, 'id', $r['m']);
+      $rb = function ($action, $label, $class = '') use ($r) { return '<form method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="rid" value="' . h($r['id']) . '"><button type="submit" class="mini ' . $class . '">' . $label . '</button></form>'; };
+      $html .= '<div class="acct-row"><div><strong>' . h($r['title']) . '</strong><span>' . h($j === null ? 'Removed account' : $db['members'][$j]['name']) . '</span><span class="when">Requested ' . h(date('M j, Y', $r['t'])) . '</span></div>'
+        . '<div class="acct-actions">' . $rb('grant', 'Approve', 'primary') . $rb('deny', 'Decline') . '</div></div>';
+    }
+    $html .= '</section>';
+  }
+  return $html;
+}
+
 // The map of the homes, for reference under the list.
 function unit_map() {
   return '<figure class="unit-map"><img src="../assets/img/unit-map.webp" width="837" height="1880" loading="lazy" alt="Map of Ethan Allen Avenue between Burlington Road and Winooski Road. Three-bedroom homes: 1002A and 1002B (built 1939), 1003A to 1003D (1922), 1004A and 1004B (1938), and 1110 (1895). Two-bedroom homes: 1111A and 1111B (1908), 1112A and 1112B (1898), 1113A and 1113B (1900), 1114A and 1114B (1894), 1115A and 1115B (1894). Buildings 1005 to 1007 are CHT (1939). Exteriors are brick, except 1003, which is wood."></figure>';

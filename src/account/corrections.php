@@ -152,7 +152,7 @@ $all = array_reverse(db_read()['corrections'] ?? []);
 $mine = array_filter($all, function ($c) use ($me) { return $c['m'] === $me['id']; });
 
 $html = flash() . ($error ? msg(h($error), 'error') : '')
-  . '<section class="admin-sec" id="send"><h2>Send a correction</h2>
+  . '<section class="admin-sec" id="send">
 <form class="form-card" method="post" action="corrections" enctype="multipart/form-data" id="corrForm">' . csrf_field() . '
 <input type="hidden" name="action" value="send">
 <label for="page">Page or section <span class="opt">(optional)</span></label>

@@ -38,9 +38,8 @@ $db = db_read();
 $html = flash();
 if (isset($_GET['home'])) $html .= homes_html($db, $me);
 else {
-  $waiting = count(array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; }));
-  $top = !empty($me['admin']) && $waiting ? '<p><a class="panel-link" href="admin">Account requests (' . $waiting . ') <span aria-hidden="true">→</span></a></p>' : '';
-  $top .= '<details><summary>Your profile and what you share</summary>
+  if (!empty($me['admin'])) $html .= requests_html($db);
+  $top = '<details><summary>Your profile and what you share</summary>
 <p class="soft">Neighbors see only what you tick. Administrators and the EACA Board also keep private household records.</p>
 <form class="form-card" method="post" action="neighbors">' . csrf_field() . '
 <label for="phone">Your phone number <span class="opt">(optional)</span></label><input type="tel" id="phone" name="phone" maxlength="40" autocomplete="tel" value="' . h($me['phone'] ?? '') . '">

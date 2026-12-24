@@ -113,7 +113,7 @@ $opts = '';
 foreach ($cats as $c) $opts .= '<option>' . h($c) . '</option>';
 $html = flash()
   . ($rows['pending'] ? '<section class="admin-sec"><h2>Waiting for approval</h2>' . $rows['pending'] . '</section>' : '')
-  . '<section class="admin-sec"><h2>Add a document</h2>
+  . '<section class="admin-sec">
 <p class="soft">Check the file first. Leave out anything with a homeowner’s private information, such as account balances, phone numbers or email addresses.</p>
 <form class="form-card" method="post" action="add-document" enctype="multipart/form-data">' . csrf_field() . '<input type="hidden" name="action" value="add">
   <label for="doc">File, up to 10 MB</label><input type="file" id="doc" name="doc" required accept=".pdf,.doc,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.txt,.csv">

@@ -237,9 +237,10 @@ $about = '<section class="admin-sec" id="about"><h2>Votes without a meeting</h2>
   . '<p><span class="label law">Vermont law</span> <span class="label doc">EACA documents</span> EACA can hold a vote by ballot instead of at a meeting. Every owner entitled to vote gets a paper or electronic ballot. Each ballot lists the proposed actions, how many responses are needed, the percent needed to pass, and the deadline, which is at least 3 days after the ballot is delivered. Each unit has one vote. <span class="cite">27A V.S.A. § 3-110(d) · Bylaws § 2.12</span></p>'
   . '<p>These ballots are not for votes taken at a meeting. To vote at a meeting you can’t attend, ask for an absentee ballot at least 3 days before the meeting, or give someone your proxy. <span class="cite">27A V.S.A. § 3-110(b)(4), (c)</span></p>'
   . '<p><a class="panel-link" href="' . h(portal_url('participation.html#voting')) . '">How to vote when you can’t attend <span aria-hidden="true">→</span></a></p></section>';
-$html = flash() . $about . $optin
-  . '<section class="admin-sec"><h2>Open ballots</h2>' . ($open ?: '<p class="soft">No ballots are open.</p>') . '</section>'
-  . '<section class="admin-sec"><h2>Closed ballots</h2>' . ($closed ?: '<p class="soft">None yet.</p>') . '</section>'
-  . ($manager ? '<p><a class="panel-link" href="ballot-admin">Manage ballots <span aria-hidden="true">→</span></a></p>' : '')
-  ;
+$html = flash()
+  . '<section class="admin-sec">' . ($open ?: '<p class="soft">No ballots are open.</p>')
+  . ($manager ? '<p><a class="panel-link" href="ballot-admin">Manage ballots <span aria-hidden="true">→</span></a></p>' : '') . '</section>'
+  . $optin
+  . ($closed ? '<section class="admin-sec"><h2>Closed ballots</h2>' . $closed . '</section>' : '')
+  . $about;
 page('Ballots', $html, 200, 'Vote on EACA matters without a meeting.');

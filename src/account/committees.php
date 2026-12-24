@@ -225,12 +225,13 @@ foreach ($d['committees'] as $c) {
   $list .= '<div class="acct-row"><div><strong><a href="committees?id=' . h($c['id']) . '">' . h($c['name']) . '</a></strong>' . ($c['purpose'] !== '' ? '<span>' . h($c['purpose']) . '</span>' : '') . '<span class="when">Members: ' . ($names ? h(implode(', ', $names)) : 'none yet') . '</span></div>'
     . ($n ? '<span class="tag">' . $n . ' new</span>' : (com_member($c, $me) ? '<span class="tag">Member</span>' : '')) . '</div>';
 }
-$html = flash() . '<section class="admin-sec"><h2>Committees</h2>' . ($list ?: '<p class="soft">No committees yet.</p>') . '</section>';
+$html = flash() . '<section class="admin-sec">' . ($list ?: '<p class="soft">No committees yet.</p>');
 if ($board) {
-  $html .= '<section class="admin-sec" id="new"><h2>New committee</h2><form class="form-card" method="post" action="committees">' . csrf_field() . '<input type="hidden" name="action" value="create">
+  $html .= add_form('New committee', !$list, '<form class="form-card" method="post" action="committees">' . csrf_field() . '<input type="hidden" name="action" value="create">
 <label for="cname">Name</label><input id="cname" name="name" maxlength="80" required>
 <label for="cpurpose">Purpose</label><textarea id="cpurpose" name="purpose" rows="2" maxlength="400"></textarea>' . $picker([]) . '
 <p class="hint">Members get an email with a link to the committee. Only members and EACA Board members can see its conversation and documents.</p>
-<button class="btn" type="submit">Create committee</button></form></section>';
+<button class="btn" type="submit">Create committee</button></form>');
 }
+$html .= '</section>';
 page('Committees', $html, 200, 'Committees of EACA owners, set up by the EACA Board. Each has its own conversation and documents.');

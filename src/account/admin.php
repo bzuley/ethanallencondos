@@ -1,5 +1,5 @@
 <?php
-// Administrator page: account and document requests, and the actions on sign-in accounts.
+// Administrator actions: account and document requests, and sign-in accounts. The forms are on the Neighbors page.
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/_ballots.php';
 require_once __DIR__ . '/_push.php';
@@ -107,48 +107,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     return 'Unknown action.';
   });
   flash($result);
-  redirect(account_url(isset($_POST['unit']) || isset($_POST['back']) ? 'neighbors' . home_anchor() : 'admin'));
+  redirect(account_url('neighbors') . (isset($_POST['unit']) || isset($_POST['back']) ? home_anchor() : ''));
 }
 
-// Household screens live on the Neighbors page.
-if (isset($_GET['home'])) redirect(account_url('neighbors') . '?home=' . (in_array($_GET['home'], UNITS, true) ? $_GET['home'] : 'none'));
-
-$db = db_read();
-$pending = array_filter($db['members'], function ($m) { return $m['status'] === 'pending'; });
-
-$button = 'acct_button';
-$html = flash();
-
-if ($pending) {
-  $html .= '<section class="admin-sec"><h2>Account requests</h2>';
-  foreach ($pending as $m) {
-    $same = [];
-    foreach ($db['members'] as $x) {
-      if ($x['id'] === $m['id'] || $x['status'] === 'unverified') continue;
-      if ($x['email'] === $m['email']) $same['email'] = 'Same email as ' . display_name($x);
-      if (($x['unit'] ?? $x['req_unit'] ?? '') === ($m['req_unit'] ?? '') && strcasecmp(explode(' ', trim($x['name']))[0], explode(' ', trim($m['name']))[0]) === 0) $same['name'] = 'Same name and home as another account';
-    }
-    $html .= '<div class="acct-row"><div><strong>' . h($m['name']) . '</strong><span>' . h($m['address']) . '</span><span>' . h($m['email']) . '</span>'
-      . implode('', array_map(function ($t) { return '<span class="tag wait">' . h($t) . '</span>'; }, $same))
-      . ($m['note'] ? '<span class="note">“' . h($m['note']) . '”</span>' : '') . '<span class="when">Requested ' . h(date('M j, Y', strtotime($m['created']))) . '</span></div>'
-      . '<div class="acct-actions">' . $button('approve', $m['id'], 'Approve', 'primary') . $button('decline', $m['id'], 'Decline', '', 'Decline this request? No email is sent.') . '</div></div>';
-  }
-  $html .= '</section>';
-}
-
-$reqs = $db['doc_requests'] ?? [];
-if ($reqs) {
-  $html .= '<section class="admin-sec" id="doc-requests"><h2>Document requests <span class="count">' . count($reqs) . '</span></h2>';
-  foreach ($reqs as $r) {
-    $j = find_member($db, 'id', $r['m']);
-    $rb = function ($action, $label, $class = '') use ($r) { return '<form method="post" action="admin">' . csrf_field() . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="rid" value="' . h($r['id']) . '"><button type="submit" class="mini ' . $class . '">' . $label . '</button></form>'; };
-    $html .= '<div class="acct-row"><div><strong>' . h($r['title']) . '</strong><span>' . h($j === null ? 'Removed account' : $db['members'][$j]['name']) . '</span><span class="when">Requested ' . h(date('M j, Y', $r['t'])) . '</span></div>'
-      . '<div class="acct-actions">' . $rb('grant', 'Approve', 'primary') . $rb('deny', 'Decline') . '</div></div>';
-  }
-  $html .= '</section>';
-}
-
-if (!$pending && !$reqs) $html .= '<p class="hint">No requests waiting.</p>';
-$html .= '<p><a class="panel-link" href="neighbors">Households <span aria-hidden="true">→</span></a></p>';
-$html .= '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
-page('Accounts', $html, 200);
+// Requests and households are both on the Neighbors page. Older links and emails still point here.
+redirect(account_url('neighbors') . (isset($_GET['home']) ? '?home=' . (in_array($_GET['home'], UNITS, true) ? $_GET['home'] : 'none') : ''));

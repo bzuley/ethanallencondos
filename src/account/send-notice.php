@@ -66,7 +66,7 @@ foreach (array_slice($push['log'], 0, 10) as $e) {
   $log .= '<div class="acct-row"><div><strong>' . h($e['title']) . '</strong><span>' . h(NOTIFY_CATS[$e['cat']][0] ?? $e['cat']) . ' · ' . h(date('M j, Y, g:i A', strtotime($e['t']))) . '</span><span>Sent to ' . (int) $e['members'] . ' member' . ((int) $e['members'] === 1 ? '' : 's') . '</span></div></div>';
 }
 
-$html = flash() . '<section class="admin-sec"><h2>New notice</h2>
+$html = flash() . '<section class="admin-sec">
 <form class="form-card" method="post" action="send-notice">' . csrf_field() . '
   <label for="cat">Kind of notice</label><select id="cat" name="cat" required>' . $opts . '</select>
   <label for="title">Title</label><input id="title" name="title" required maxlength="60" placeholder="e.g., Meeting Monday at 6 PM">

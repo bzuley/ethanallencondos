@@ -52,11 +52,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $type = (string) ($_POST['qk'][$k] ?? 'one');
       if ($text === '' || !isset(QTYPES[$type])) continue;
       $opts = $type === 'text' ? [] : array_values(array_unique(array_filter(array_map(function ($o) { return clean($o, 120); }, preg_split('/\R/', (string) ($_POST['qo'][$k] ?? ''))), 'strlen')));
-      if ($type !== 'text' && count($opts) < 2) { flash('Question ' . ($k + 1) . ' needs at least two choices, one per line.'); redirect(account_url('surveys#new')); }
+      if ($type !== 'text' && count($opts) < 2) { flash('Question ' . ($k + 1) . ' needs at least two choices, one per line.'); redirect(account_url('surveys?new=1#new')); }
       $qs[] = ['id' => new_id(), 'text' => $text, 'type' => $type, 'options' => $opts];
     }
-    if ($title === '' || !$qs) { flash('Add a title and at least one question.'); redirect(account_url('surveys#new')); }
-    if (!$deadline || $deadline <= time()) { flash('Choose a closing date in the future.'); redirect(account_url('surveys#new')); }
+    if ($title === '' || !$qs) { flash('Add a title and at least one question.'); redirect(account_url('surveys?new=1#new')); }
+    if (!$deadline || $deadline <= time()) { flash('Choose a closing date in the future.'); redirect(account_url('surveys?new=1#new')); }
     $sid = srv_update(function (&$d) use ($title, $intro, $deadline, $qs, $me) {
       $sid = new_id();
       $d['surveys'][] = ['id' => $sid, 'title' => $title, 'intro' => $intro, 'deadline' => $deadline, 'questions' => $qs, 'status' => 'draft', 'created' => time(), 'by' => $me['name'], 'answers' => [], 'responded' => []];
@@ -151,7 +151,7 @@ foreach (array_reverse($d['surveys']) as $s) {
   $tag = $s['status'] === 'open' ? (srv_answered($s, $me) ? '<span class="tag">Answered</span>' : '<span class="tag wait">Answer</span>') : '';
   $rows .= '<div class="acct-row"><div><strong><a href="surveys?id=' . h($s['id']) . '">' . h($s['title']) . '</a></strong><span class="when">' . h($state($s)) . '</span></div>' . $tag . '</div>';
 }
-$html = flash() . '<section class="admin-sec"><h2>Surveys</h2>' . ($rows ?: '<p class="soft">No surveys yet.</p>') . '</section>';
+$html = flash() . '<section class="admin-sec">' . ($rows ?: '<p class="soft">No surveys yet.</p>');
 if ($board) {
   $qs = '';
   for ($k = 0; $k < QMAX; $k++) {
@@ -162,10 +162,11 @@ if ($board) {
       . '<label for="qo' . $k . '">Choices <span class="opt">(one per line, not needed for a written answer)</span></label><textarea id="qo' . $k . '" name="qo[' . $k . ']" rows="3"></textarea>';
     $qs .= $k === 0 ? '<div class="survey-qe">' . $block . '</div>' : '<details class="survey-qe"><summary>Add question ' . ($k + 1) . '</summary>' . $block . '</details>';
   }
-  $html .= '<section class="admin-sec" id="new"><h2>New survey</h2><form class="form-card" method="post" action="surveys">' . csrf_field() . '<input type="hidden" name="action" value="create">
+  $html .= add_form('New survey', !$rows, '<form class="form-card" method="post" action="surveys">' . csrf_field() . '<input type="hidden" name="action" value="create">
 <label for="stitle">Title</label><input id="stitle" name="title" maxlength="120" required>
 <label for="sintro">Introduction <span class="opt">(optional)</span></label><textarea id="sintro" name="intro" rows="3" maxlength="2000"></textarea>
 <label for="sdead">Closes at the end of</label><input id="sdead" name="deadline" type="date" required min="' . date('Y-m-d', time() + 86400) . '">' . $qs . '
-<p class="hint">This saves a draft. You can check it before sending. Owners’ answers are counted without names.</p><button class="btn" type="submit">Save draft</button></form></section>';
+<p class="hint">This saves a draft. You can check it before sending. Owners’ answers are counted without names.</p><button class="btn" type="submit">Save draft</button></form>');
 }
+$html .= '</section>';
 page('Surveys', $html, 200, $board ? 'Write and send surveys to owners. Results show totals, not names.' : 'Surveys from the EACA Board. Answers are counted without names.');

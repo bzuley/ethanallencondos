@@ -55,15 +55,16 @@ $options = '<option value="">Choose one</option>';
 foreach (TODO_TYPES as $t) $options .= '<option>' . h($t) . '</option>';
 
 $html = flash() . ($error ? msg(h($error), 'error') : '')
-  . '<section class="admin-sec"><h2>Open <span class="count">' . count($open) . '</span></h2>'
-  . ($open ? implode('', array_map('todo_row', $open)) : '<p class="hint">Nothing waiting.</p>') . '</section>'
-  . '<section class="admin-sec"><h2>Add an item</h2><form class="form-card" method="post" action="admin-todo">' . csrf_field() . '
+  . '<section class="admin-sec">'
+  . ($open ? implode('', array_map('todo_row', $open)) : '<p class="soft">Nothing waiting.</p>')
+  . add_form('Add an item', !$open || $error, '<form class="form-card" method="post" action="admin-todo">' . csrf_field() . '
 <input type="hidden" name="action" value="add">
 <label for="type">What is it?</label><select id="type" name="type" required>' . $options . '</select>
 <label for="unit">Home <span class="opt">(optional)</span></label><select id="unit" name="unit">' . unit_options('', 'No particular home') . '</select>
 <label for="date">Date received</label><input type="date" id="date" name="date" required value="' . date('Y-m-d') . '">
 <label for="text">Notes <span class="opt">(optional)</span></label><textarea id="text" name="text" rows="4" maxlength="2000"></textarea>
-<button type="submit" class="btn">Add to the list</button></form></section>'
-  . ($done ? '<section class="admin-sec"><details><summary>Done (' . count($done) . ')</summary>' . implode('', array_map('todo_row', $done)) . '</details></section>' : '');
+<button type="submit" class="btn">Add to the list</button></form>')
+  . ($done ? '<details><summary>Done (' . count($done) . ')</summary>' . implode('', array_map('todo_row', $done)) . '</details>' : '') . '</section>'
+  . '<p><a class="panel-link" href="styles">Style guide <span aria-hidden="true">→</span></a></p>';
 
 page('Admin to do', $html, 200, 'Only administrators can see this list.', 'Admin <em>to do</em>');

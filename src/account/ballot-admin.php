@@ -335,27 +335,8 @@ $measureRows = '<div id="items">' . $measureRow(0) . '</div>'
 
 $html = flash()
   . (!$board ? $testNote : '')
-  . '<section class="admin-sec"><h2>Ballots</h2>' . ($list ?: '<p class="soft">No ballots yet.</p>') . '</section>'
-  . (function () {
-    // Start the log with what is already on file, the first time this page is opened.
-    if (!is_file(audit_file())) bal_update(function (&$d) {});
-    $c = audit_check(bal_load());
-    if (!$c['entries']) return '';
-    return '<section class="admin-sec" id="change-log"><h2>Change log</h2>'
-      . ($c['problems'] ? msg('<strong>Problem found.</strong> ' . implode(' ', array_map('h', $c['problems'])), 'error') : '<p>' . $c['entries'] . ' entries. Every line checks out, and every ballot on file matches the log.</p>')
-      . '<p class="soft">Every change to ballots is added to this log and never rewritten. Each line carries a code made from the line before it, so a changed or removed line shows up here. Vote receipts emailed to owners include the latest code. Current code: <strong>' . h(audit_code($c['head'])) . '</strong></p>'
-      . '<p><a class="panel-link" href="ballot-admin?log=1">Download the change log <span aria-hidden="true">→</span></a></p></section>';
-  })()
-  . '<section class="admin-sec" id="voters"><h2>Email voters</h2><p class="soft">Owners without a portal account can vote by email. Each accepts the agreement from an emailed link before receiving ballots. Owners who choose neither email nor the portal get paper ballots.</p>' . $voterRows . '
-<form class="form-card" method="post" action="ballot-admin">' . csrf_field() . '<input type="hidden" name="action" value="voter_add">
-  <label for="vname">Owner’s name</label><input id="vname" name="name" required maxlength="100">
-  <label for="vunit">Unit</label><select id="vunit" name="unit" required>' . $unitOpts . '</select>
-  <label for="vemail">Email</label><input id="vemail" name="email" type="email" required>
-  ' . ($board ? '<label class="check"><input type="checkbox" name="test" value="1"> Test voter (receives test ballots only)</label>' : '<p class="soft">As an administrator, you can add test voters only.</p>') . '
-  <button class="btn" type="submit">Save and email the agreement</button>
-</form></section>'
-  . '<section class="admin-sec"><h2>New ballot</h2>
-<form class="form-card ballot-new" method="post" action="ballot-admin">' . csrf_field() . '
+  . '<section class="admin-sec">' . ($list ?: '<p class="soft">No ballots yet.</p>')
+  . add_form('New ballot', !$list, '<form class="form-card ballot-new" method="post" action="ballot-admin">' . csrf_field() . '
   <input type="hidden" name="action" value="create">
   <label for="title">Title</label><input id="title" name="title" required maxlength="120" placeholder="e.g., Exterior door repainting">
   <label for="intro">Explanation (optional)</label><textarea id="intro" name="intro" rows="4" maxlength="3000"></textarea>
@@ -366,7 +347,25 @@ $html = flash()
   <label for="info">How an owner can share information about the vote with all owners</label><textarea id="info" name="info" rows="2" maxlength="500" required placeholder="e.g., Email a statement to the property manager by March 1. It will be sent to all owners within 2 days."></textarea>
   ' . ($board ? '<label class="check"><input type="checkbox" name="test" value="1"> Test ballot (not official, emailed only to you)</label>' : '') . '
   <button class="btn" type="submit">Save draft</button>
-</form></section>
-<p class="soft">Rules built in: owners opt in to electronic ballots, one vote per unit (most of the unit’s voting owners decide, an even split abstains), paper ballots recorded by the EACA Board, typed answers, the signed-in owner recorded on each ballot, no changes after submitting, a deadline at least 3 days after sending, a quorum of at least 4 of 19 units (Bylaws § 2.10), and records kept for one year (27A V.S.A. §§ 3-110(d), 3-118 · Bylaws § 2.12). Budgets and special assessments are considered at a meeting of the owners (27A V.S.A. § 3-123), so don’t use a ballot for those without advice.</p>';
+</form>') . '</section>'
+  . '<section class="admin-sec" id="voters"><h2>Email voters</h2><p class="soft">Owners without a portal account can vote by email. Each accepts the agreement from an emailed link before receiving ballots. Owners who choose neither email nor the portal get paper ballots.</p>' . $voterRows . '
+<form class="form-card" method="post" action="ballot-admin">' . csrf_field() . '<input type="hidden" name="action" value="voter_add">
+  <label for="vname">Owner’s name</label><input id="vname" name="name" required maxlength="100">
+  <label for="vunit">Unit</label><select id="vunit" name="unit" required>' . $unitOpts . '</select>
+  <label for="vemail">Email</label><input id="vemail" name="email" type="email" required>
+  ' . ($board ? '<label class="check"><input type="checkbox" name="test" value="1"> Test voter (receives test ballots only)</label>' : '<p class="soft">As an administrator, you can add test voters only.</p>') . '
+  <button class="btn" type="submit">Save and email the agreement</button>
+</form></section>'
+  . (function () {
+    // Start the log with what is already on file, the first time this page is opened.
+    if (!is_file(audit_file())) bal_update(function (&$d) {});
+    $c = audit_check(bal_load());
+    if (!$c['entries']) return '';
+    return '<section class="admin-sec" id="change-log"><h2>Change log</h2>'
+      . ($c['problems'] ? msg('<strong>Problem found.</strong> ' . implode(' ', array_map('h', $c['problems'])), 'error') : '<p>' . $c['entries'] . ' entries. Every line checks out, and every ballot on file matches the log.</p>')
+      . '<p class="soft">Every change to ballots is added to this log and never rewritten. Each line carries a code made from the line before it, so a changed or removed line shows up here. Vote receipts emailed to owners include the latest code. Current code: <strong>' . h(audit_code($c['head'])) . '</strong></p>'
+      . '<p><a class="panel-link" href="ballot-admin?log=1">Download the change log <span aria-hidden="true">→</span></a></p></section>';
+  })()
+  . '<p class="soft">Rules built in: owners opt in to electronic ballots, one vote per unit (most of the unit’s voting owners decide, an even split abstains), paper ballots recorded by the EACA Board, typed answers, the signed-in owner recorded on each ballot, no changes after submitting, a deadline at least 3 days after sending, a quorum of at least 4 of 19 units (Bylaws § 2.10), and records kept for one year (27A V.S.A. §§ 3-110(d), 3-118 · Bylaws § 2.12). Budgets and special assessments are considered at a meeting of the owners (27A V.S.A. § 3-123), so don’t use a ballot for those without advice.</p>';
 
 page('Manage ballots', $html, 200, $board ? 'Prepare and send a vote without a meeting.' : 'Test the ballot tool. Only EACA Board members can send official ballots.');
