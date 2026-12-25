@@ -153,15 +153,23 @@ foreach (array_reverse($d['surveys']) as $s) {
 }
 $html = flash() . '<section class="admin-sec">' . ($rows ?: '<p class="soft">No surveys yet.</p>');
 if ($board) {
-  $qs = '';
-  for ($k = 0; $k < QMAX; $k++) {
-    $types = '';
-    foreach (QTYPES as $v => $l) $types .= '<option value="' . $v . '">' . $l . '</option>';
-    $block = '<label for="qt' . $k . '">Question ' . ($k + 1) . '</label><input id="qt' . $k . '" name="qt[' . $k . ']" maxlength="300"' . ($k === 0 ? ' required' : '') . '>'
+  $types = '';
+  foreach (QTYPES as $v => $l) $types .= '<option value="' . $v . '">' . $l . '</option>';
+  $question = function ($k) use ($types) {
+    return '<fieldset class="measure"><legend>Question ' . ($k + 1) . '</legend>'
+      . '<input name="qt[' . $k . ']" maxlength="300" required aria-label="Question">'
       . '<label for="qk' . $k . '">Type</label><select id="qk' . $k . '" name="qk[' . $k . ']">' . $types . '</select>'
-      . '<label for="qo' . $k . '">Choices <span class="opt">(one per line, not needed for a written answer)</span></label><textarea id="qo' . $k . '" name="qo[' . $k . ']" rows="3"></textarea>';
-    $qs .= $k === 0 ? '<div class="survey-qe">' . $block . '</div>' : '<details class="survey-qe"><summary>Add question ' . ($k + 1) . '</summary>' . $block . '</details>';
-  }
+      . '<label for="qo' . $k . '">Choices <span class="opt">(one per line, not needed for a written answer)</span></label><textarea id="qo' . $k . '" name="qo[' . $k . ']" rows="3"></textarea>'
+      . ($k ? '<button type="button" class="mini remove-item">Remove question</button>' : '') . '</fieldset>';
+  };
+  // One question to start. "Add a question" copies the template, up to QMAX, as on Manage ballots.
+  $qs = '<div id="items">' . $question(0) . '</div><template id="itemTpl">' . $question(99) . '</template>'
+    . '<button type="button" class="mini add-item" id="addItem">+ Add a question</button><p class="hint" id="itemMax">Up to ' . QMAX . ' questions.</p>'
+    . '<script>(function(){var max=' . QMAX . ',box=document.getElementById("items"),tpl=document.getElementById("itemTpl").innerHTML,add=document.getElementById("addItem"),note=document.getElementById("itemMax");'
+    . 'function renum(){var f=box.querySelectorAll("fieldset");f.forEach(function(x,k){x.querySelector("legend").textContent="Question "+(k+1);x.querySelector("input").name="qt["+k+"]";[["select","qk"],["textarea","qo"]].forEach(function(p){var n=x.querySelector(p[0]);x.querySelector("label[for="+n.id+"]").htmlFor=p[1]+k;n.id=p[1]+k;n.name=p[1]+"["+k+"]";});});'
+    . 'add.hidden=f.length>=max;note.textContent=f.length>=max?"That’s the limit of "+max+" questions.":"Up to "+max+" questions.";}'
+    . 'add.addEventListener("click",function(){box.insertAdjacentHTML("beforeend",tpl);renum();box.lastElementChild.querySelector("input").focus();});'
+    . 'box.addEventListener("click",function(e){if(e.target.classList.contains("remove-item")){e.target.closest("fieldset").remove();renum();if(!add.hidden)add.focus();}});})();</script>';
   $html .= add_form('New survey', !$rows, '<form class="form-card" method="post" action="surveys">' . csrf_field() . '<input type="hidden" name="action" value="create">
 <label for="stitle">Title</label><input id="stitle" name="title" maxlength="120" required>
 <label for="sintro">Introduction <span class="opt">(optional)</span></label><textarea id="sintro" name="intro" rows="3" maxlength="2000"></textarea>

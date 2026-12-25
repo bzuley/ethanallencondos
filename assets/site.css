@@ -1080,8 +1080,6 @@ fieldset.via{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}
 /* Surveys */
 .survey-q{border:0;padding:0;margin:0 0 14px}
 .survey-q legend{font-weight:650;margin-bottom:6px}
-.survey-qe{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.survey-qe summary{cursor:pointer;font-weight:650;color:var(--accent)}
 .form-card select{font-size:1rem;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:46px}
 .survey-res{margin:18px 0}.survey-res h3{font-size:1.0625rem;margin:0 0 8px}
 .survey-bar{display:grid;grid-template-columns:minmax(0,1fr) 40% 2.5em;gap:10px;align-items:center;margin:6px 0}
