@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $name = preg_replace('/[^\w .()\-]+/u', '_', basename((string) $f['name']));
         $doc = ['id' => $fid, 'stored' => "$fid.$ext", 'name' => $name, 'title' => $title, 'category' => $cat, 'date' => $date, 'm' => $me['id'], 'by' => display_name($me), 't' => time(), 'status' => 'pending', 'added' => '', 'body' => $body, 'code' => $code, 'year' => $year, 'creator' => $creator];
         lib_update(function (&$d) use ($doc) { $d['docs'][] = $doc; });
-        if (!$admin) mail_admins('A document is waiting for approval', display_name($me) . " added a document to the library: $title\n\nIt stays hidden until an administrator approves it (sign in first):\n" . abs_url(account_url('add-document')));
+        if (!$admin) push_admins('Document waiting for approval', "\u{201C}" . mb_substr($title, 0, 80) . "\u{201D} from " . display_name($me) . '. Tap to check it.', account_url('add-document#waiting'));
         flash($admin ? 'Saved privately. Check the file and its number below, then approve it to publish.' : 'Sent for approval. It appears in the library once an administrator approves it.');
       } else flash('The file didn’t save. Please try again.');
     }
@@ -112,7 +112,7 @@ foreach (array_reverse(lib_read()['docs']) as $x) {
 $opts = '';
 foreach ($cats as $c) $opts .= '<option>' . h($c) . '</option>';
 $html = flash()
-  . ($rows['pending'] ? '<section class="admin-sec"><h2>Waiting for approval</h2>' . $rows['pending'] . '</section>' : '')
+  . ($rows['pending'] ? '<section class="admin-sec" id="waiting"><h2>Waiting for approval</h2>' . $rows['pending'] . '</section>' : '')
   . '<section class="admin-sec">
 <p class="soft">Check the file first. Leave out anything with a homeowner’s private information, such as account balances, phone numbers or email addresses.</p>
 <form class="form-card" method="post" action="add-document" enctype="multipart/form-data">' . csrf_field() . '<input type="hidden" name="action" value="add">

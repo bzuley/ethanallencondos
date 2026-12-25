@@ -46,6 +46,8 @@ if (isset($_GET['open'])) {
   }
   // Administrators: people waiting for an account.
   $acctPending = empty($me['admin']) ? 0 : count(array_filter(db_read()['members'], function ($m) { return $m['status'] === 'pending'; }));
+  // Administrators: documents waiting to go in the library.
+  $docsPending = empty($me['admin']) || is_limited($me) ? 0 : count(array_filter(lib_read()['docs'], function ($x) { return $x['status'] === 'pending'; }));
   // Surveys this member hasn't answered, and committees with new messages.
   $surveys = [];
   if (!is_limited($me)) foreach (srv_load()['surveys'] as $s) if ($s['status'] === 'open' && !srv_answered($s, $me)) $surveys[] = ['url' => account_url('surveys?id=' . $s['id']), 'title' => $s['title'], 'deadline' => date('M j', $s['deadline'])];
@@ -71,7 +73,7 @@ if (isset($_GET['open'])) {
   }
   $pushOn = false;
   foreach ((push_read()['subs'] ?? []) as $sub) if (($sub['m'] ?? '') === $me['id']) { $pushOn = true; break; }
-  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaItems' => $agendaItems, 'recsPending' => $recsPending, 'acctPending' => $acctPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  echo json_encode(['ballots' => $list, 'optedIn' => !empty($me['ebal']), 'ballotChosen' => isset($me['ballot_via']) || !empty($me['ebal']), 'pushOn' => $pushOn, 'agendaItems' => $agendaItems, 'recsPending' => $recsPending, 'acctPending' => $acctPending, 'docsPending' => $docsPending, 'surveys' => $surveys, 'committees' => $committees, 'notices' => $notices, 'documents' => lib_feed($me), 'acked' => array_values(array_filter($me['acked'] ?? [], function ($a) { return strpos($a, 'doc:') === 0; })), 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
   exit;
 }
 

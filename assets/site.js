@@ -304,7 +304,7 @@
   if ($("todo")) Promise.all([
     getJSON("../account/ballots?open=1").catch(() => ({})),
     getJSON("data/documents.json").catch(() => ({ documents: [] })),
-  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaItems = [], recsPending, acctPending = 0, surveys = [], committees = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
+  ]).then(([{ ballots = [], optedIn, ballotChosen = true, pushOn = true, agendaItems = [], recsPending, acctPending = 0, docsPending = 0, surveys = [], committees = [], notices = [], acked = [], csrf = "", documents: added = [] }, { documents: listed = [] }]) => {
     const documents = listed.concat(added);
     const NEW_DOC_CATS = ["Meeting minutes", "Meeting agendas", "Ballot results", "Budgets", "Financial reports", "EACA policies", "Rules and regulations"];
     let seen = [];
@@ -323,6 +323,7 @@
       ["EACA Board review", agendaItems.map((x) => ["issues?show=agenda", esc(x.title), "Agenda item · " + esc(x.note)])],
       ["Approvals", [
         acctPending > 0 && ["../account/neighbors#requests", "Account requests", "Waiting for your approval", null, acctPending],
+        docsPending > 0 && ["../account/add-document#waiting", "Documents to add", "Check and approve for the library", null, docsPending],
         recsPending > 0 && ["directory#recommendations", "Recommendations", "Waiting for your approval", null, recsPending],
       ].filter(Boolean)],
       ["Account setup", [
