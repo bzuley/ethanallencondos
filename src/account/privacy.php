@@ -31,7 +31,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 </ul></section>
 
 <section class="admin-sec"><h2>Where it is kept</h2>
-<p>On the site’s web host, in a folder outside the public part of the website. Emails from the site are sent through the same host.</p>
+<p>On the site’s web host, in a folder outside the public part of the website. Emails from the site are sent through the same host. Approved library documents, with the name of who added them, are kept with the site’s files in a private GitHub repository.</p>
 <p>The site has no ads, no tracking and no analytics, and it doesn’t load anything from other websites. It doesn’t sell or share your information.</p>
 <p>The site sets one cookie, to keep you signed in for up to 30 days.</p>
 </section>
@@ -44,7 +44,7 @@ $html = '<section class="admin-sec"><h2>What the site keeps</h2>
 <li>The ballot change log is kept, so past votes can be checked.</li>
 <li>Committee messages and documents are kept until the person who added them or an EACA Board member removes them, or the committee is removed.</li>
 <li>Surveys and their answers are kept until an EACA Board member deletes the survey.</li>
-<li>Documents added to the library are kept until an administrator removes them.</li>
+<li>Documents added to the library are kept until an administrator removes them. Approved ones are also kept with the site’s files on GitHub, which keeps past versions.</li>
 <li>Corrections are kept until the site administrator deletes them. You can ask for yours to be deleted.</li>
 </ul>
 <p>To see your information, correct it, or have your account removed, email <a href="mailto:' . h(ADMIN_EMAIL) . '">' . h(ADMIN_EMAIL) . '</a>.</p>

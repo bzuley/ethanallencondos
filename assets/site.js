@@ -311,7 +311,9 @@
     try { seen = JSON.parse(localStorage.getItem("seenDocs") || "[]"); } catch (e) {}
     // New = posted and dated in the last year, so older records added to the library don't show. Each stays until acknowledged.
     const year = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
-    const newDocs = document.documentElement.dataset.access === "limited" ? [] : documents.filter((d) => d.file && d.added >= year && (d.date || "") >= year && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file) && !acked.includes("doc:" + d.file))
+    const newDocs = document.documentElement.dataset.access === "limited" ? [] : documents.filter((d) => d.file && d.added >= year && (d.date || "") >= year && NEW_DOC_CATS.includes(d.category) && !seen.includes(d.file) && !acked.includes("doc:" + d.file)
+      // A document added through the site keeps its "seen" mark when it moves to the permanent files.
+      && !(d.lib && [...seen, ...acked].some((x) => String(x).endsWith("add-document?get=" + d.lib))))
       .sort((x, y) => y.date.localeCompare(x.date));
     // Grouped, each with how many are left. Messages count every unread message.
     const groups = [

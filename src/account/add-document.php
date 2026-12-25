@@ -24,6 +24,9 @@ if (isset($_GET['get'])) {
     readfile($path);
     exit;
   }
+  // A file that has moved into the site's own files.
+  $to = lib_moved()[(string) $_GET['get']] ?? null;
+  if ($to) redirect(portal_url($to));
   page('Not found', '<p>That document isn’t available.</p>', 404);
   exit;
 }
@@ -84,8 +87,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     });
     flash('Document removed.');
   }
+  lib_sync();
   redirect(account_url('add-document'));
 }
+lib_sync();
 
 $btn = function ($action, $id, $label, $confirm = '') {
   return '<form method="post" action="add-document"' . ($confirm ? ' onsubmit="return confirm(\'' . h($confirm) . '\')"' : '') . '>' . csrf_field() . '<input type="hidden" name="action" value="' . $action . '"><input type="hidden" name="id" value="' . h($id) . '"><button class="btn" type="submit">' . $label . '</button></form>';
@@ -126,6 +131,6 @@ $html = flash()
   <label for="creator">Creator, if known</label><input id="creator" name="creator" maxlength="80">
   <button class="btn" type="submit">' . ($admin ? 'Save for review' : 'Send for approval') . '</button>
 </form></section>'
-  . ($rows['approved'] ? '<section class="admin-sec"><h2>In the library</h2>' . $rows['approved'] . '</section>' : '');
+  . ($rows['approved'] ? '<section class="admin-sec"><h2>In the library</h2><p class="soft">Each night these move to the site’s permanent files with the other documents. After that they no longer show here, so remove a mistake the same day.</p>' . $rows['approved'] . '</section>' : '');
 
 page('Add a document', $html, 200, 'Add a file to the Document library.');

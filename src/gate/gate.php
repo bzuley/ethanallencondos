@@ -38,6 +38,7 @@ if (is_limited($member) && $rel !== null) {
 
 $types = ['html' => 'text/html; charset=utf-8', 'json' => 'application/json', 'pdf' => 'application/pdf', 'webp' => 'image/webp',
   'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'txt' => 'text/plain; charset=utf-8', 'csv' => 'text/csv; charset=utf-8',
+  'doc' => 'application/msword', 'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
 $file = null;
 if ($rel !== null && isset($types[$ext]) && preg_match('#^[A-Za-z0-9._\- /]+$#', $rel) && !preg_match('#(^|/)\.#', $rel)) {

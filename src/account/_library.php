@@ -47,9 +47,51 @@ function lib_number($x, $used) {
   return $call;
 }
 
+// Approved files move into the site's own files (docs/ and data/documents.json on GitHub), like every other document.
+// They are set out in a blocked folder that the nightly "Library" job on GitHub can read. Waiting files are never put there.
+// Once the site is published with a file in place, the copies here are deleted.
+function lib_out_dir() {
+  $d = rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/.library-out';
+  if (!is_dir($d)) @mkdir($d, 0755, true);
+  if (!is_file("$d/.htaccess")) @file_put_contents("$d/.htaccess", "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+  return $d;
+}
+// Files already among the site's own, by the id they had here.
+function lib_moved() {
+  static $m = null;
+  if ($m === null) {
+    $m = [];
+    foreach ((json_decode((string) @file_get_contents(dirname(__DIR__) . '/portal/data/documents.json'), true)['documents'] ?? []) as $x)
+      if (!empty($x['lib']) && is_file(dirname(__DIR__) . '/portal/' . $x['file'])) $m[$x['lib']] = $x['file'];
+  }
+  return $m;
+}
+function lib_sync() {
+  $moved = lib_moved();
+  $isMoved = function ($x) use ($moved) { return $x['status'] === 'approved' && isset($moved[$x['id']]); };
+  if (array_filter(lib_read()['docs'], $isMoved)) lib_update(function (&$d) use ($isMoved) {
+    foreach ($d['docs'] as $x) if ($isMoved($x)) @unlink(lib_dir() . '/' . basename($x['stored']));
+    $d['docs'] = array_values(array_filter($d['docs'], function ($x) use ($isMoved) { return !$isMoved($x); }));
+  });
+  $list = [];
+  foreach (lib_read()['docs'] as $x) if ($x['status'] === 'approved' && is_file(lib_dir() . '/' . basename($x['stored'])))
+    $list[] = ['lib' => $x['id'], 'stored' => basename($x['stored']), 'category' => $x['category'], 'title' => $x['title'], 'date' => $x['date'], 'added' => $x['added'], 'call' => $x['call'] ?? '', 'creator' => $x['creator'] ?? '', 'source' => 'Added by ' . $x['by']];
+  $out = rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/.library-out';
+  $json = json_encode(['documents' => $list], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  if (!$list && !is_dir($out)) return;
+  if ((string) @file_get_contents("$out/index.json") === $json) return;
+  $out = lib_out_dir();
+  if (!is_file("$out/.htaccess")) return; // never set files out unprotected
+  $keep = array_column($list, 'stored');
+  foreach (glob("$out/*") ?: [] as $f) if (basename($f) !== 'index.json' && !in_array(basename($f), $keep, true)) @unlink($f);
+  foreach ($keep as $f) if (!is_file("$out/$f")) @copy(lib_dir() . "/$f", "$out/$f");
+  @file_put_contents("$out/index.json", $json, LOCK_EX);
+}
+
 // Approved files, in the shape the Document library lists. Restricted owners get none.
 function lib_feed($m) {
   if (is_limited($m)) return [];
+  lib_sync();
   $out = [];
   foreach (lib_read()['docs'] as $x) if ($x['status'] === 'approved') $out[] = ['category' => $x['category'], 'title' => $x['title'], 'date' => $x['date'], 'added' => $x['added'],
     'file' => account_url('add-document?get=' . $x['id']), 'source' => 'Added by ' . $x['by'], 'call' => $x['call'] ?? '', 'creator' => $x['creator'] ?? ''];

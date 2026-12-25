@@ -16,6 +16,8 @@ Independent homeowner resource for the Ethan Allen Condominium, Essex, Vermont. 
 
 Pushing to `main` builds and uploads the site to Namecheap via `.github/workflows/deploy.yml`.
 
+Documents added and approved on the site are copied into `docs/` and `data/documents.json` each night by `.github/workflows/library.yml`, which then publishes the site. To run it sooner: Actions, Library, Run workflow. Fetch `main` before pushing, since this job commits to it.
+
 ## Coming-soon mode
 
 While the file `COMING_SOON` exists in the repo root, the live site shows only `src/coming-soon.html`. Delete `COMING_SOON` to publish the full site.

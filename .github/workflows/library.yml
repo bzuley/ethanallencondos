@@ -1,0 +1,56 @@
+# Each night, copies documents approved on the site into docs/ and data/documents.json, then publishes the site.
+# The site sets approved files out in .library-out, a folder blocked from the web. Files waiting for approval are never there.
+name: Library
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: library
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch approved documents
+        id: fetch
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/lib"
+          get() { curl --silent --show-error --ssl-reqd --retry 3 --max-time 180 --user "$FTP_USERNAME:$FTP_PASSWORD" -o "$RUNNER_TEMP/lib/$1" "ftp://$FTP_SERVER/.library-out/$1"; }
+          code=0; get index.json || code=$?
+          # 9 and 78: the folder or list isn't there yet, so nothing has been approved.
+          if [ "$code" = 9 ] || [ "$code" = 78 ]; then echo "Nothing to add."; exit 0; fi
+          [ "$code" = 0 ] || exit "$code"
+          node scripts/import-library.mjs "$RUNNER_TEMP/lib" --list > "$RUNNER_TEMP/list"
+          while read -r f; do get "$f"; done < "$RUNNER_TEMP/list"
+          [ -s "$RUNNER_TEMP/list" ] && echo "new=1" >> "$GITHUB_OUTPUT" || echo "Nothing to add."
+      - name: Add them and publish
+        if: steps.fetch.outputs.new == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/import-library.mjs "$RUNNER_TEMP/lib"
+          node build.mjs
+          git add docs data/documents.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Library: add documents approved on the site"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
