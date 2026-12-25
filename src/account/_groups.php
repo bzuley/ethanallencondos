@@ -89,6 +89,14 @@ function srv_key() {
 function srv_who($m, $sid) { return hash_hmac('sha256', $m['id'] . '|' . $sid, srv_key()); }
 function srv_answered($s, $m) { return in_array(srv_who($m, $s['id']), $s['responded'] ?? [], true); }
 
+// Which surveys a member sees. The EACA Board sees all. Owners see open surveys, and closed ones only if
+// their account had started before the survey closed.
+function srv_shows($s, $m) {
+  if (is_board_member($m)) return true;
+  if ($s['status'] === 'open') return true;
+  return $s['status'] === 'closed' && ($s['closed'] ?? $s['deadline']) >= strtotime($m['joined'] ?? $m['created'] ?? '2000-01-01');
+}
+
 // Closes surveys past their deadline. Returns true if any changed.
 function srv_close_due(&$d) {
   $changed = false;

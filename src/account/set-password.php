@@ -25,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if ($t && $t['p'] === 'verify') $t = null;
       $j = $t ? find_member($db, 'id', $t['m']) : null;
       if ($j === null) return null;
+      // The first password starts the account. A later reset keeps the original date.
+      if (empty($db['members'][$j]['hash'])) $db['members'][$j]['joined'] = date('c');
       $db['members'][$j]['hash'] = password_hash($p1, PASSWORD_DEFAULT);
       $db['members'][$j]['status'] = 'active';
       $db['members'][$j]['pwv'] = ($db['members'][$j]['pwv'] ?? 0) + 1;

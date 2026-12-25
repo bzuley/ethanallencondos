@@ -100,7 +100,7 @@ $d = srv_load();
 $i = $id !== '' ? find_survey($d, $id) : null;
 $state = function ($s) { return $s['status'] === 'draft' ? 'Draft' : ($s['status'] === 'open' ? 'Open until ' . date('M j, Y', $s['deadline']) : 'Closed ' . date('M j, Y', $s['closed'] ?? $s['deadline'])); };
 
-if ($i !== null && ($d['surveys'][$i]['status'] !== 'draft' || $board)) {
+if ($i !== null && srv_shows($d['surveys'][$i], $me)) {
   $s = $d['surveys'][$i];
   $html = flash() . '<section class="admin-sec"><p class="soft">' . h($state($s)) . '</p>' . ($s['intro'] !== '' ? '<p>' . nl2br(h($s['intro'])) . '</p>' : '') . '</section>';
   $answered = srv_answered($s, $me);
@@ -147,7 +147,7 @@ if ($i !== null && ($d['surveys'][$i]['status'] !== 'draft' || $board)) {
 
 $rows = '';
 foreach (array_reverse($d['surveys']) as $s) {
-  if ($s['status'] === 'draft' && !$board) continue;
+  if (!srv_shows($s, $me)) continue;
   $tag = $s['status'] === 'open' ? (srv_answered($s, $me) ? '<span class="tag">Answered</span>' : '<span class="tag wait">Answer</span>') : '';
   $rows .= '<div class="acct-row"><div><strong><a href="surveys?id=' . h($s['id']) . '">' . h($s['title']) . '</a></strong><span class="when">' . h($state($s)) . '</span></div>' . $tag . '</div>';
 }
