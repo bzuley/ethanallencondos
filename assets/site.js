@@ -1040,6 +1040,31 @@ ${x.pending ? "" : `        <div class="issue-votes">
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
 })();
 
+/* Installed app on Android: the keyboard slides over the page instead of resizing it. Resizing left a gap that filled
+   with the app's background color (purple, to match the logo on the opening screen). The page gets room at the bottom
+   while the keyboard is open, and the field being typed in stays above it. */
+(function () {
+  var vk = navigator.virtualKeyboard;
+  if (!vk || !window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches) return;
+  vk.overlaysContent = true;
+  var kb = 0;
+  function reveal() {
+    var f = document.activeElement;
+    if (!kb || !f || !f.matches("input,textarea,select,[contenteditable]")) return;
+    var r = f.getBoundingClientRect(), bar = document.querySelector(".appbar");
+    var top = (bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0) + 12, bottom = window.innerHeight - kb - 16;
+    // A field taller than the space shows from its top.
+    var by = r.bottom > bottom ? Math.min(r.bottom - bottom, r.top - top) : r.top < top ? r.top - top : 0;
+    if (by) window.scrollBy({ top: by, behavior: "instant" });
+  }
+  vk.addEventListener("geometrychange", function () {
+    kb = vk.boundingRect.height;
+    document.body.style.paddingBottom = kb ? kb + "px" : "";
+    reveal();
+  });
+  document.addEventListener("focusin", function () { requestAnimationFrame(reveal); });
+})();
+
 /* App opening screen: remove it once it has faded. */
 (function () {
   var s = document.getElementById("splash");
