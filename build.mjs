@@ -17,8 +17,10 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, ex
 const BANDS = {
   "index.html": "chickadees-snow", "guide.html": "brick-house-sunlit", "governance.html": "tower-moonlit",
   "finances.html": "cardinal-snow", "fees.html": "red-maple-autumn", "maintenance.html": "water-main-crew-soft", "participation.html": "orange-lilies", "upper-tier.html": "sunset-brick-hall",
-  "documents.html": "chickadee-autumn", "calendar.html": "vermont-winter-evening", "schedule.html": "chapel-evening", "contact.html": "chipmunk",
+  "documents.html": "little-library", "calendar.html": "vermont-winter-evening", "schedule.html": "chapel-evening", "contact.html": "chickadee-autumn",
   "faq.html": "honeybee-daylily", "bylaws.html": "forest-stream", "search.html": "spring-flowers", "history.html": "cavalry", "directory.html": "garden-path-hostas", "issues.html": "golden-beech", "first-week.html": "robin", "declaration.html": "winter-night-brick", "declaration-bylaws.html": "stables-blue-sky", };
+// Photos that need a different part showing when a wide screen crops them.
+const BAND_POS = { "chickadee-autumn": "center 25%" };
 const NAV_ICONS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
@@ -156,7 +158,7 @@ const render = (dir, file, portal) => {
   // Portal pages open with a full-width header: the title and lede over a softened photo.
   if (portal) body = body.replace(/^\s*(<h1>[\s\S]*?<\/h1>\s*<p[^>]*class="lede"[^>]*>[\s\S]*?<\/p>(?:\s*<form class="[^"]*hero-search[\s\S]*?<\/form>\s*<p id="pageCount"[^>]*><\/p>)?)/, (_, head) => {
     const img = BANDS[file] || "brick-homes-spring";
-    return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt="" fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>${reviewed ? `\n<p class="cite" data-reviewed="${file.replace(".html", "")}">Last reviewed <span>${reviewed}</span></p>` : ""}`;
+    return `\n<header class="hero hero-page"><div class="hero-photo"><picture><source media="(max-width: 800px)" srcset="../assets/img/${img}-800.webp"><img src="../assets/img/${img}-1600.webp" alt=""${BAND_POS[img] ? ` style="object-position:${BAND_POS[img]}"` : ""} fetchpriority="high"></picture></div><div class="hero-text">${head}</div></header>${reviewed ? `\n<p class="cite" data-reviewed="${file.replace(".html", "")}">Last reviewed <span>${reviewed}</span></p>` : ""}`;
   });
   // Drawer menu: Home and Member portal, then the portal's pages under a label.
   const pre = portal ? "" : "portal/";
