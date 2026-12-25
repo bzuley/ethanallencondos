@@ -9,8 +9,10 @@ $me = require_member();
 $board = is_board_member($me);
 $id = (string) ($_GET['id'] ?? $_POST['id'] ?? '');
 const QMAX = 8;
-// New questions are all Yes or No with an optional comment (kept as the question's id plus "_c"). Older surveys may use the other types.
-const QTYPES = ['yn' => 'Yes or No', 'one' => 'Choose one', 'many' => 'Choose any', 'text' => 'Written answer'];
+const CMAX = 8;
+// New questions are Yes or No, or multiple choice ("one"). Either can have a comment box ('comment'), kept as the question's
+// id plus "_c". Older surveys may use the other types.
+const QTYPES = ['yn' => 'Yes or No', 'one' => 'Multiple choice', 'many' => 'Choose any', 'text' => 'Written answer'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   check_csrf();
@@ -27,14 +29,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       foreach ($s['questions'] as $q) {
         $v = $_POST['q'][$q['id']] ?? null;
         if ($q['type'] === 'text') { $v = trim(mb_substr((string) $v, 0, 2000)); if ($v !== '') $ans[$q['id']] = $v; }
-        elseif ($q['type'] === 'yn') {
-          if (is_string($v) && in_array($v, $q['options'], true)) $ans[$q['id']] = $v;
-          $c = $_POST['c'][$q['id']] ?? '';
-          $c = is_string($c) ? trim(mb_substr($c, 0, 2000)) : '';
-          if ($c !== '') $ans[$q['id'] . '_c'] = $c;
-        }
-        elseif ($q['type'] === 'one') { if (is_string($v) && in_array($v, $q['options'], true)) $ans[$q['id']] = $v; }
+        elseif ($q['type'] !== 'many') { if (is_string($v) && in_array($v, $q['options'], true)) $ans[$q['id']] = $v; }
         else { $v = array_values(array_intersect($q['options'], (array) $v)); if ($v) $ans[$q['id']] = $v; }
+        $c = empty($q['comment']) ? '' : ($_POST['c'][$q['id']] ?? '');
+        $c = is_string($c) ? trim(mb_substr($c, 0, 2000)) : '';
+        if ($c !== '') $ans[$q['id'] . '_c'] = $c;
       }
       if (!$ans) return 'Answer at least one question.';
       // Answers go in at a random place, apart from the list of who answered.
@@ -57,7 +56,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     for ($k = 0; $k < QMAX; $k++) {
       $text = clean($_POST['qt'][$k] ?? '', 300);
       if ($text === '') continue;
-      $qs[] = ['id' => new_id(), 'text' => $text, 'type' => 'yn', 'options' => ['Yes', 'No']];
+      $type = ($_POST['qk'][$k] ?? '') === 'one' ? 'one' : 'yn';
+      $opts = ['Yes', 'No'];
+      if ($type === 'one') {
+        $opts = array_slice(array_values(array_unique(array_filter(array_map(function ($o) { return is_string($o) ? clean($o, 120) : ''; }, (array) ($_POST['qo'][$k] ?? [])), 'strlen'))), 0, CMAX);
+        if (count($opts) < 2) { flash('Question ' . ($k + 1) . ' needs at least two different choices.'); redirect(account_url('surveys?new=1#new')); }
+      }
+      $qs[] = ['id' => new_id(), 'text' => $text, 'type' => $type, 'options' => $opts, 'comment' => !empty($_POST['qc'][$k])];
     }
     if ($title === '' || !$qs) { flash('Add a title and at least one question.'); redirect(account_url('surveys?new=1#new')); }
     if (!$deadline || $deadline <= time()) { flash('Choose a closing date in the future.'); redirect(account_url('surveys?new=1#new')); }
@@ -114,7 +119,7 @@ if ($i !== null && srv_shows($d['surveys'][$i], $me)) {
       $form .= '<fieldset class="survey-q"><legend>' . ($k + 1) . '. ' . h($q['text']) . '</legend>';
       if ($q['type'] === 'text') $form .= '<textarea name="q[' . h($q['id']) . ']" rows="3" maxlength="2000" aria-label="Your answer"></textarea>';
       else foreach ($q['options'] as $o) $form .= '<label class="check"><input type="' . ($q['type'] === 'many' ? 'checkbox' : 'radio') . '" name="q[' . h($q['id']) . ']' . ($q['type'] === 'many' ? '[]' : '') . '" value="' . h($o) . '"> ' . h($o) . '</label>';
-      if ($q['type'] === 'yn') $form .= '<label for="c' . h($q['id']) . '">Comment <span class="opt">(optional)</span></label><textarea id="c' . h($q['id']) . '" name="c[' . h($q['id']) . ']" rows="3" maxlength="2000"></textarea>';
+      if (!empty($q['comment'])) $form .= '<label for="c' . h($q['id']) . '">Comment <span class="opt">(optional)</span></label><textarea id="c' . h($q['id']) . '" name="c[' . h($q['id']) . ']" rows="3" maxlength="2000"></textarea>';
       $form .= '</fieldset>';
     }
     $html .= '<section class="admin-sec"><form class="form-card" method="post" action="surveys">' . csrf_field() . '<input type="hidden" name="id" value="' . h($s['id']) . '"><input type="hidden" name="action" value="answer">' . $form
@@ -125,7 +130,7 @@ if ($i !== null && srv_shows($d['surveys'][$i], $me)) {
   if ($board) {
     $res = '';
     foreach ($s['questions'] as $k => $q) {
-      $res .= '<div class="survey-res"><h3>' . ($k + 1) . '. ' . h($q['text']) . ($q['type'] === 'yn' ? '' : ' <span class="soft">(' . h(QTYPES[$q['type']]) . ')</span>') . '</h3>';
+      $res .= '<div class="survey-res"><h3>' . ($k + 1) . '. ' . h($q['text']) . (in_array($q['type'], ['yn', 'one'], true) ? '' : ' <span class="soft">(' . h(QTYPES[$q['type']]) . ')</span>') . '</h3>';
       if ($q['type'] === 'text') {
         $t = array_values(array_filter(array_map(function ($a) use ($q) { return $a[$q['id']] ?? null; }, $s['answers'])));
         $res .= $t ? '<ul class="survey-text">' . implode('', array_map(function ($x) { return '<li>' . nl2br(h($x)) . '</li>'; }, $t)) . '</ul>' : '<p class="soft">No written answers.</p>';
@@ -161,18 +166,56 @@ foreach (array_reverse($d['surveys']) as $s) {
 $html = flash() . '<section class="admin-sec">' . ($rows ?: '<p class="soft">No surveys yet.</p>');
 if ($board) {
   $question = function ($k) {
+    $choice = function ($n) { return '<input name="qo[]" maxlength="120" aria-label="Choice ' . $n . '" placeholder="Choice ' . $n . '" data-choice' . ($n < 3 ? ' required' : '') . ' disabled>'; };
     return '<fieldset class="measure"><legend>Question ' . ($k + 1) . '</legend>'
-      . '<input name="qt[' . $k . ']" maxlength="300" required aria-label="Question" placeholder="e.g., Should EACA repaint the front doors in 2027?">'
+      . '<input name="qt[]" maxlength="300" required aria-label="Question" data-text>'
+      . '<label>Answer type<select name="qk[]" data-kind><option value="yn">Yes or No</option><option value="one">Multiple choice</option></select></label>'
+      . '<div class="choices" hidden>' . $choice(1) . $choice(2) . '<button type="button" class="mini add-item" data-addchoice>+ Add a choice</button></div>'
+      . '<label class="check"><input type="checkbox" name="qc[]" value="1" data-comment> Add a comment box</label>'
       . ($k ? '<button type="button" class="mini remove-item">Remove question</button>' : '') . '</fieldset>';
   };
   // One question to start. "Add a question" copies the template, up to QMAX, as on Manage ballots.
-  $qs = '<p class="hint">Owners answer each question Yes or No, and can add a comment.</p><div id="items">' . $question(0) . '</div><template id="itemTpl">' . $question(99) . '</template>'
+  $qs = '<div id="items">' . $question(0) . '</div><template id="itemTpl">' . $question(99) . '</template>'
     . '<button type="button" class="mini add-item" id="addItem">+ Add a question</button><p class="hint" id="itemMax">Up to ' . QMAX . ' questions.</p>'
-    . '<script>(function(){var max=' . QMAX . ',box=document.getElementById("items"),tpl=document.getElementById("itemTpl").innerHTML,add=document.getElementById("addItem"),note=document.getElementById("itemMax");'
-    . 'function renum(){var f=box.querySelectorAll("fieldset");f.forEach(function(x,k){x.querySelector("legend").textContent="Question "+(k+1);x.querySelector("input").name="qt["+k+"]";});'
-    . 'add.hidden=f.length>=max;note.textContent=f.length>=max?"That’s the limit of "+max+" questions.":"Up to "+max+" questions.";}'
-    . 'add.addEventListener("click",function(){box.insertAdjacentHTML("beforeend",tpl);renum();box.lastElementChild.querySelector("input").focus();});'
-    . 'box.addEventListener("click",function(e){if(e.target.classList.contains("remove-item")){e.target.closest("fieldset").remove();renum();if(!add.hidden)add.focus();}});})();</script>';
+    . '<script>(function(){var max=' . QMAX . ',cmax=' . CMAX . ',' . <<<'JS'
+box=document.getElementById("items"),tpl=document.getElementById("itemTpl").innerHTML,add=document.getElementById("addItem"),note=document.getElementById("itemMax");
+function choices(x){return [].slice.call(x.querySelectorAll("[data-choice]"));}
+// Numbers the questions, and shows the choices only for multiple choice.
+function renum(){
+  var f=box.querySelectorAll("fieldset");
+  f.forEach(function(x,k){
+    x.querySelector("legend").textContent="Question "+(k+1);
+    x.querySelector("[data-text]").name="qt["+k+"]";
+    x.querySelector("[data-kind]").name="qk["+k+"]";
+    x.querySelector("[data-comment]").name="qc["+k+"]";
+    var many=x.querySelector("[data-kind]").value==="one",c=choices(x);
+    x.querySelector(".choices").hidden=!many;
+    c.forEach(function(i){i.name="qo["+k+"][]";i.disabled=!many;});
+    x.querySelector("[data-addchoice]").hidden=c.length>=cmax;
+  });
+  add.hidden=f.length>=max;
+  note.textContent=f.length>=max?"That’s the limit of "+max+" questions.":"Up to "+max+" questions.";
+}
+add.addEventListener("click",function(){box.insertAdjacentHTML("beforeend",tpl);renum();box.lastElementChild.querySelector("[data-text]").focus();});
+box.addEventListener("change",function(e){if(e.target.matches("[data-kind]")){renum();if(e.target.value==="one")choices(e.target.closest("fieldset"))[0].focus();}});
+// Two choices that read the same are caught here, before anything typed could be lost.
+box.addEventListener("input",function(e){
+  if(!e.target.matches("[data-choice]"))return;
+  var seen={};
+  choices(e.target.closest("fieldset")).forEach(function(i){var v=i.value.trim();i.setCustomValidity(i.required&&!v?"Type a choice.":v&&seen["_"+v]?"This choice is already listed.":"");seen["_"+v]=1;});
+});
+box.addEventListener("click",function(e){
+  var x=e.target.closest("fieldset");
+  if(e.target.matches(".remove-item")){x.remove();renum();if(!add.hidden)add.focus();}
+  if(e.target.matches("[data-addchoice]")){
+    var c=choices(x),i=c[c.length-1].cloneNode();
+    i.value="";i.required=false;i.setCustomValidity("");i.placeholder="Choice "+(c.length+1);i.setAttribute("aria-label",i.placeholder);
+    e.target.before(i);renum();i.focus();
+  }
+});
+renum();
+JS
+    . '})();</script>';
   $html .= add_form('New survey', !$rows, '<form class="form-card" method="post" action="surveys">' . csrf_field() . '<input type="hidden" name="action" value="create">
 <label for="stitle">Title</label><input id="stitle" name="title" maxlength="120" required>
 <label for="sintro">Introduction <span class="opt">(optional)</span></label><textarea id="sintro" name="intro" rows="3" maxlength="2000"></textarea>
